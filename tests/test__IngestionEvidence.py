@@ -37,6 +37,7 @@ from projectkoios.references.ingestion.evidence.parsing.action import (
 from projectkoios.references.ingestion.evidence.verification.action import (
     verify_reference_evidence_source,
 )
+from projectkoios.references.reconciliation_package import canonical_json_bytes
 
 from scripts.koios_ref import main
 
@@ -47,11 +48,14 @@ def ReferenceEvidenceInput(citekey: str, path: Path) -> _ReferenceEvidenceInput:
 
 _FIXTURES = Path(__file__).parent / "fixtures" / "ingestion-reference-evidence"
 _SOURCE_BYTES = b"sanitized reference-evidence fixture source\n"
+_COMPLETE_BYTES = 3_639
+_COMPLETE_GIT_BLOB = "8d9d33993df01333846859f8cad57cf4f2a85358"
 _COMPLETE_SHA256 = (
-    "56b5d0aff7f692b27700786b8828a86240be1ecb647bac7d64ad4a152d0de405"
+    "c1f2926912d8e6d5ab80e91418b8cf7ad7bf7b63ef813f8bb1e8ba63d71fa228"
 )
-_UNSUPPORTED_SHA256 = (
-    "7ed795c742d9237434230c46b1a4e59c3ba364ce92dbf9b4f39d0b0df4f293da"
+_COMPLETE_RECORD_ID = (
+    "reference-evidence-record:sha256:"
+    "225aad8e7e74ecdac07334c8cea431a7baf014e74722fe9c5f124ba9bce5c10a"
 )
 
 
@@ -62,6 +66,11 @@ def _canonical(value: object) -> bytes:
         separators=(",", ":"),
         sort_keys=True,
     ).encode("utf-8")
+
+
+def _git_blob_id(content: bytes) -> str:
+    header = f"blob {len(content)}\0".encode()
+    return hashlib.sha1(header + content).hexdigest()
 
 
 def _reidentify(value: dict[str, object]) -> bytes:
@@ -111,21 +120,21 @@ def test__processing_evidence__cannot_be_constructed_without_adapter() -> None:
         )
 
 
-def test__ingestion_reference_evidence__producer_fixtures_are_exact() -> None:
+def test__ingestion_reference_evidence__producer_fixture_is_exact() -> None:
     complete = (_FIXTURES / "complete.json").read_bytes()
-    unsupported = (_FIXTURES / "unsupported-generation.json").read_bytes()
 
-    assert len(complete) == 3685
+    assert len(complete) == _COMPLETE_BYTES
+    assert _git_blob_id(complete) == _COMPLETE_GIT_BLOB
     assert hashlib.sha256(complete).hexdigest() == _COMPLETE_SHA256
-    assert len(unsupported) == 3686
-    assert hashlib.sha256(unsupported).hexdigest() == _UNSUPPORTED_SHA256
     record = parse_reference_evidence(complete)
     assert record.to_bytes() == complete
-    assert record.record_id == (
-        "reference-evidence-record:sha256:"
-        "4e4ff0df36dcaace4d169050407d3f4eba64c9cdb8a47f12a30ff01ffd1d33c6"
-    )
+    assert record.record_id == _COMPLETE_RECORD_ID
     assert record.contract_status == REFERENCE_EVIDENCE_CONTRACT_STATUS
+    assert record.generator_version == "1"
+    assert record.transcript.result_id == (
+        "clean-transcript-result:sha256:"
+        "a1ebb7d243702d6652fad6c691a72133b40c58e5798bd2a0f5a5f552eda7e9df"
+    )
     assert record.derivation_audit.status == "passed"
     assert record.derivation_audit.scope == (
         "recorded_producer_derivation_audit"
@@ -136,16 +145,6 @@ def test__ingestion_reference_evidence__producer_fixtures_are_exact() -> None:
         source_sha256=hashlib.sha256(_SOURCE_BYTES).hexdigest(),
         source_byte_length=len(_SOURCE_BYTES),
     )
-
-
-def test__ingestion_reference_evidence__unsupported_fixture_fails() -> None:
-    with pytest.raises(
-        IngestionEvidenceParseError,
-        match="unsupported transcript artifact generation",
-    ):
-        parse_reference_evidence(
-            (_FIXTURES / "unsupported-generation.json").read_bytes()
-        )
 
 
 @pytest.mark.parametrize(
@@ -162,11 +161,16 @@ def test__ingestion_reference_evidence__unsupported_fixture_fails() -> None:
             "generator-version",
             "unsupported reference-evidence generator version",
         ),
-        ("transcript-generation", "unsupported transcript artifact generation"),
+        ("removed-generation-key", "unknown fields"),
+        ("removed-contract-key", "unknown fields"),
+        ("removed-artifact-id-key", "unknown fields"),
+        ("missing-result-id", "missing fields"),
+        ("forged-result-id", "derivation-audit lineage is incomplete"),
         ("extraction-status", "requires completed extraction"),
         ("transcript-status", "requires automated-unreviewed"),
         ("source-media", "unsupported source media type"),
-        ("missing-lineage", "derivation-audit lineage is incomplete"),
+        ("missing-result-lineage", "derivation-audit lineage is incomplete"),
+        ("legacy-layer", "layer coverage is incomplete"),
         ("audit-coverage", "layer coverage is incomplete"),
         ("audit-status", "requires a recorded passing audit"),
         ("independent-claim", "cannot claim independent revalidation"),
@@ -188,16 +192,30 @@ def test__ingestion_reference_evidence__semantic_tampering_fails(
         value["generator_name"] = "unknown-generator"
     elif mutation == "generator-version":
         value["generator_version"] = "2"
-    elif mutation == "transcript-generation":
-        value["transcript"]["artifact_generation"] = 2
+    elif mutation == "removed-generation-key":
+        value["transcript"]["artifact_generation"] = 1
+    elif mutation == "removed-contract-key":
+        value["transcript"]["contract_version"] = "1.0"
+    elif mutation == "removed-artifact-id-key":
+        value["transcript"]["artifact_id"] = value["transcript"]["result_id"]
+    elif mutation == "missing-result-id":
+        del value["transcript"]["result_id"]
+    elif mutation == "forged-result-id":
+        value["transcript"]["result_id"] = (
+            "clean-transcript-result:sha256:" + "0" * 64
+        )
     elif mutation == "extraction-status":
         value["extraction"]["status"] = "partial"
     elif mutation == "transcript-status":
         value["transcript"]["status"] = "human-reviewed"
     elif mutation == "source-media":
         value["source"]["media_type"] = "application/octet-stream"
-    elif mutation == "missing-lineage":
+    elif mutation == "missing-result-lineage":
         value["derivation_audit"]["audited_artifact_ids"].pop()
+    elif mutation == "legacy-layer":
+        value["derivation_audit"]["audited_layer_counts"][0]["layer"] = (
+            "clean_transcript_artifacts"
+        )
     elif mutation == "audit-coverage":
         value["derivation_audit"]["audited_layer_counts"][0]["count"] = 0
     elif mutation == "audit-status":
@@ -272,6 +290,23 @@ def test__ingestion_reference_evidence__loader_binds_exact_managed_pdf(
         "ingestion-reference-evidence",
         "processing-observation",
     }
+    processing_observation = next(
+        item
+        for item in first.input_evidence
+        if item.role == "processing-observation"
+    )
+    expected_observation = canonical_json_bytes(
+        {
+            "adapter_version": "2",
+            "contract_status": "proposed",
+            "records": {"example2026": observed},
+        }
+    )
+    assert processing_observation.byte_size == len(expected_observation)
+    assert (
+        processing_observation.sha256
+        == hashlib.sha256(expected_observation).hexdigest()
+    )
     assert str(tmp_path) not in str(first.input_evidence)
 
 

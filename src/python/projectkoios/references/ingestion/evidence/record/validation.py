@@ -11,7 +11,6 @@ from ..contract import (
     REFERENCE_EVIDENCE_GENERATOR_VERSION,
     REFERENCE_EVIDENCE_MEDIA_TYPE,
     REFERENCE_EVIDENCE_SCHEMA_VERSION,
-    REFERENCE_EVIDENCE_TRANSCRIPT_GENERATION,
 )
 from ..error import IngestionEvidenceVerificationError
 from ..media import (
@@ -24,7 +23,6 @@ from .aggregate import ReferenceEvidenceRecord
 from .serialization import stable_reference_evidence_id
 
 _EXTRACTION_CONTRACT_VERSION = "2.2"
-_TRANSCRIPT_CONTRACT_VERSION = "1.0"
 _DERIVATION_AUDIT_CONTRACT_VERSION = "1.0"
 _REQUIRED_LIMITATIONS = frozenset(
     {
@@ -39,7 +37,7 @@ _REQUIRED_LIMITATIONS = frozenset(
     }
 )
 _REQUIRED_AUDIT_COUNTS = {
-    "clean_transcript_artifacts": 1,
+    "clean_transcripts": 1,
     "extraction_result": 1,
     "transcription_results": 1,
 }
@@ -110,13 +108,6 @@ def validate_reference_evidence_record(record: ReferenceEvidenceRecord) -> None:
     require_artifact_media(
         transcript.artifact, TRANSCRIPT_MEDIA_TYPE, "transcript"
     )
-    if (
-        transcript.artifact_generation
-        != REFERENCE_EVIDENCE_TRANSCRIPT_GENERATION
-    ):
-        raise ValueError("unsupported transcript artifact generation")
-    if transcript.contract_version != _TRANSCRIPT_CONTRACT_VERSION:
-        raise ValueError("unsupported clean-transcript contract version")
     if transcript.status != "automated_unreviewed":
         raise ValueError(
             "complete evidence requires automated-unreviewed transcript status"
@@ -160,8 +151,8 @@ def validate_reference_evidence_record(record: ReferenceEvidenceRecord) -> None:
     required_ids = {
         extraction.manifest_id,
         extraction.document_id,
-        transcript.artifact_id,
         transcript.structured_transcription_result_id,
+        transcript.result_id,
         *transcript.layout_result_ids,
     }
     if not required_ids <= set(audit.audited_artifact_ids):

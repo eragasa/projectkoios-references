@@ -5,9 +5,11 @@
 `projectkoios-references` owns a strict consumer adapter for the ingestion-owned
 **Proposed** contract
 `projectkoios.ingestion.reference-evidence@0.1.0`, record schema generation `1`
-and producer generator version `1`. The current transcript artifact generation
-is `1`. The producer's owner-internal transcript-batch manifest schema `2` is
-not a cross-repository contract version and is not consumed by this adapter.
+and producer generator version `1`. The transcript member binds the canonical
+clean-transcript `result_id`; it has no transcript generation or dependent
+contract-version field. The producer's owner-internal transcript-batch manifest
+schema `2` is not a cross-repository contract version and is not consumed by
+this adapter.
 
 The adapter implementation and fixture conformance are lifecycle evidence only.
 They do not accept the Proposed contract. They do not establish producer
@@ -51,7 +53,7 @@ and byte-identical canonical replay. The adapter supports only:
 - exact source SHA-256/blob identity, byte length, and PDF media type;
 - completed extraction contract `2.2`, including manifest/document,
   extractor/configuration, artifact identity, and warnings;
-- clean-transcript contract `1.0`, artifact generation `1`, status
+- exact serialized clean-transcript artifact and `result_id`, status
   `automated_unreviewed`, complete layout/transcription lineage, processor and
   configuration identity, artifact/text identity, and warnings; and
 - derivation-audit contract `1.0`, status `passed`, zero findings, complete
@@ -77,11 +79,11 @@ its recorded coverage. References verifies the record and source identity but
 does not rerun extraction or the audit. Therefore it cannot change
 `independently_revalidated` to true.
 
-Unknown contract/schema/generator/transcript generations, noncanonical or
-malformed JSON, duplicate/unknown/missing fields, unsupported or incomplete
-records, inconsistent record IDs, partial lineage, contradictory statuses,
-audit findings or missing coverage, unsafe paths, oversized inputs, and source
-mismatches are rejected.
+Unknown contract/schema/generator versions, removed legacy transcript keys,
+noncanonical or malformed JSON, duplicate/unknown/missing fields, unsupported
+or incomplete records, inconsistent record IDs, missing or forged transcript
+result lineage, contradictory statuses, audit findings or missing layer
+coverage, unsafe paths, oversized inputs, and source mismatches are rejected.
 
 ## Compatibility impact
 
@@ -100,9 +102,11 @@ version policy remains deferred to its owning issue.
 
 The exact canonical producer bytes are retained in package input evidence under
 a logical citekey-derived name. A separate deterministic processing observation
-records the adapter version, Proposed contract status, record identity, status
-projection, audit scope, and independent-revalidation flag. The package also
-binds the managed PDF digest and size and the normalized reconciliation input.
+records References adapter provenance version `2`, Proposed contract status,
+record identity, status projection, audit scope, and independent-revalidation
+flag. The producer contract/schema/generator remain `0.1.0`/`1`/`1`. The
+package also binds the managed PDF digest and size and the normalized
+reconciliation input.
 No producer workspace path is retained. The collection manifest's coverage
 claims explicitly record the Proposed contract and that independent
 revalidation was not performed.
@@ -114,14 +118,16 @@ replay retain the existing create-once package behavior.
 ## Cross-repository fixtures
 
 The consumer fixtures in
-`tests/fixtures/ingestion-reference-evidence/` are copied byte-for-byte from
-`projectkoios-ingestion@33cb03bfca85ca43b073fc85de59abd896e1c7d3`:
+`tests/fixtures/ingestion-reference-evidence/` contains the exact producer
+fixture from
+`projectkoios-ingestion@968c917601dc5f8bd9fdf46e5c98935def31b41b`:
 
-| Fixture | Producer blob | SHA-256 |
-|---|---|---|
-| `complete.json` | `6b1f167be60c5dda4c4c45862ca579441fb7e92c` | `56b5d0aff7f692b27700786b8828a86240be1ecb647bac7d64ad4a152d0de405` |
-| `unsupported-generation.json` | `1f7d7d6756d12bcdcdac892c3e7130759106c061` | `7ed795c742d9237434230c46b1a4e59c3ba364ce92dbf9b4f39d0b0df4f293da` |
+| Fixture | Producer blob | Bytes | SHA-256 | Record ID |
+|---|---|---:|---|---|
+| `complete.json` | `8d9d33993df01333846859f8cad57cf4f2a85358` | 3639 | `c1f2926912d8e6d5ab80e91418b8cf7ad7bf7b63ef813f8bb1e8ba63d71fa228` | `reference-evidence-record:sha256:225aad8e7e74ecdac07334c8cea431a7baf014e74722fe9c5f124ba9bce5c10a` |
 
-The complete fixture contains only synthetic identities. The awkward fixture
-reports transcript generation `99` and must fail. Neither fixture contains a
-source filename, private path, protected content, credential, or access detail.
+The fixture contains only synthetic identities and replays byte-for-byte.
+Removed transcript generation, contract-version, and artifact-ID keys are
+strict unknown-field mutations in tests; no legacy-shaped fixture or dual
+parser is retained. The fixture contains no source filename, private path,
+protected content, credential, or access detail.

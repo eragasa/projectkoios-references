@@ -80,9 +80,7 @@ def decode_reference_evidence_record(value: object) -> ReferenceEvidenceRecord:
         "transcript",
         {
             "artifact",
-            "artifact_generation",
-            "contract_version",
-            "artifact_id",
+            "result_id",
             "status",
             "structured_transcription_result_id",
             "layout_result_ids",
@@ -180,15 +178,8 @@ def decode_reference_evidence_record(value: object) -> ReferenceEvidenceRecord:
             artifact=decode_reference_evidence_artifact(
                 transcript["artifact"], "transcript.artifact"
             ),
-            artifact_generation=require_nonnegative_int(
-                transcript["artifact_generation"],
-                "transcript.artifact_generation",
-            ),
-            contract_version=require_text(
-                transcript["contract_version"], "transcript.contract_version"
-            ),
-            artifact_id=require_text(
-                transcript["artifact_id"], "transcript.artifact_id"
+            result_id=require_text(
+                transcript["result_id"], "transcript.result_id"
             ),
             status=require_text(transcript["status"], "transcript.status"),
             structured_transcription_result_id=require_text(

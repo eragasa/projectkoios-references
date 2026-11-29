@@ -1,17 +1,18 @@
-# Ingestion reference-evidence fixtures
+# Ingestion reference-evidence fixture
 
-The two JSON files in this directory are copied byte-for-byte from the
-`projectkoios-ingestion` producer at commit
-`33cb03bfca85ca43b073fc85de59abd896e1c7d3`.
+`complete.json` is copied byte-for-byte from the `projectkoios-ingestion`
+producer at commit `968c917601dc5f8bd9fdf46e5c98935def31b41b`.
 
-| Fixture | Producer Git blob | Bytes | SHA-256 |
-|---|---|---:|---|
-| `complete.json` | `6b1f167be60c5dda4c4c45862ca579441fb7e92c` | 3685 | `56b5d0aff7f692b27700786b8828a86240be1ecb647bac7d64ad4a152d0de405` |
-| `unsupported-generation.json` | `1f7d7d6756d12bcdcdac892c3e7130759106c061` | 3686 | `7ed795c742d9237434230c46b1a4e59c3ba364ce92dbf9b4f39d0b0df4f293da` |
+| Fixture | Producer Git blob | Bytes | SHA-256 | Record ID |
+|---|---|---:|---|---|
+| `complete.json` | `8d9d33993df01333846859f8cad57cf4f2a85358` | 3639 | `c1f2926912d8e6d5ab80e91418b8cf7ad7bf7b63ef813f8bb1e8ba63d71fa228` | `reference-evidence-record:sha256:225aad8e7e74ecdac07334c8cea431a7baf014e74722fe9c5f124ba9bce5c10a` |
 
-They contain synthetic identities and no private paths, source filenames,
-protected text, credentials, or access-control details. Fixture replay and
-consumer conformance are implementation evidence for the **Proposed**
-`projectkoios.ingestion.reference-evidence@0.1.0` contract. They do not accept
-that contract or establish independent revalidation, proofreading, scientific
-validity, rights, or publication authority.
+The fixture contains synthetic identities and no private paths, source
+filenames, protected text, credentials, or access-control details. Removed
+legacy transcript keys are exercised as strict parser mutations; no
+legacy-shaped fixture is retained.
+
+Fixture replay and consumer conformance are implementation evidence for the
+**Proposed** `projectkoios.ingestion.reference-evidence@0.1.0` contract. They do
+not accept that contract or establish independent revalidation, proofreading,
+scientific validity, rights, or publication authority.
