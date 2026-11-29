@@ -9,7 +9,7 @@ from ..record.validation import validate_reference_evidence_record
 
 
 def parse_reference_evidence(content: bytes) -> ReferenceEvidenceRecord:
-    """Parse canonical bytes under the Proposed generation-1 contract."""
+    """Parse canonical bytes under the Proposed schema-1 contract."""
 
     value = parse_json_bytes(content)
     try:

@@ -8,9 +8,7 @@ from .artifact import ReferenceEvidenceArtifact
 @dataclass(frozen=True, slots=True)
 class ReferenceEvidenceTranscript:
     artifact: ReferenceEvidenceArtifact
-    artifact_generation: int
-    contract_version: str
-    artifact_id: str
+    result_id: str
     status: str
     structured_transcription_result_id: str
     layout_result_ids: tuple[str, ...]
