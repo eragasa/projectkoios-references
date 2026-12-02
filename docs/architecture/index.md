@@ -45,6 +45,7 @@ manually maintained page count.
 - `projectkoios.references.candidate_bibliography`
 - `projectkoios.references.citation`
 - `projectkoios.references.coverage`
+- `projectkoios.references.control.layout_review`
 - `projectkoios.references.enrichment`
 - `projectkoios.references.graph`
 - `projectkoios.references.identity`

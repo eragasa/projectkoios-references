@@ -42,6 +42,14 @@ The initial [`ksdft2effmass` review seed](collections/ksdft2effmass/README.md)
 preserves the external application's citation keys and records a conservative,
 read-only local PDF discovery pass.
 
+The provisional, private, loopback-only
+[`koios-layout-review-control`](docs/layout-review-control.md) site can display
+an explicitly prepared References-local packet and append bounded page-order
+decisions without decoding Ingestion JSON or altering machine results. Its
+contracts are not canonical Ingestion review contracts, and its decisions do
+not establish transcription, readiness, scientific validity, rights, or
+publication acceptance.
+
 The installed `koios-ref` executable is backed directly by the thin
 repository operator adapter in `scripts/koios_ref.py`; it is not part of the
 `projectkoios.references` library API. It provides the first reusable

@@ -12,6 +12,7 @@ dependencies = ["projectkoios==0.0.0", "pybtex>=0.25"]
 
 [project.scripts]
 koios-ref = "scripts.koios_ref:main"
+koios-layout-review-control = "projectkoios.references.control.layout_review.cli:main"
 
 [build-system]
 requires = ["setuptools>=61.0.0"]
