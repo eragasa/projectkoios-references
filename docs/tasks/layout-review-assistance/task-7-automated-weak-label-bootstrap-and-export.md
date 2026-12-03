@@ -1,27 +1,55 @@
-# Task 7 — Automated weak-label bootstrap and strict export
+# Task 7 — Superseded automated weak-label design evidence
 
-**Status:** proposed. No new model calls or trainer execution are authorized by
-this task document. Existing Garrigue outputs remain diagnostic inputs until
-all lineage requirements below are revalidated.
+**Status:** superseded and frozen. No implementation, model execution, dataset
+construction, training, checkpointing, evaluation, or export work is authorized
+in References by this task.
 
-**Depends on:** Tasks 1 and 2. Tasks 3–6 are optional operator-facing review and
-release-validation paths, not prerequisites for automated weak-label creation,
-diagnostic tuning, or strict export.
+**Superseded by:** the Ingestion-owned `feat/ollama-layout-self-training` task.
+Ingestion owns the self-training implementation, training contracts, evaluation,
+and any later algorithm-consumption decision.
 
-## Goal
+## Ownership correction and feature freeze
 
-Use replicated, strictly validated Ollama outputs to create
-`automated_unreviewed` layout weak labels, update a separate private scoring and
-training state without a per-page human gate, evaluate diagnostic checkpoints
-without document leakage, and construct a strict export that Ingestion may
-later explicitly accept or reject when updating its deterministic layout
-algorithm.
+References retains this branch only as diagnostic and review evidence. No
+further automated-training code, weak-label dataset implementation, trainer,
+checkpoint, evaluation pipeline, or Ingestion export belongs in this repository.
 
-References owns candidate construction, validation, consensus, weak-label
-state, private diagnostic training, evaluation evidence, quarantine, and export
-construction. Ingestion owns every later consumption decision and every change
-to `bounded_geometry_v2` or another Ingestion algorithm. An export is evidence,
-not an instruction to mutate Ingestion state.
+The following existing evidence remains unchanged and diagnostic-only:
+
+- the immutable private packet and page image;
+- deterministic `LayoutReviewUnit` construction;
+- saved generation records and the complete review draft;
+- existing Ollama request/result and raw-response lineage;
+- the packaged review UI and optional human-feedback workflow; and
+- documentation, tests, screenshots, and logs already produced for review.
+
+Do not delete, rewrite, remint, promote, or migrate those artifacts as part of
+this ownership correction. In particular, the empty feedback and final-decision
+histories remain unchanged unless a separate explicit human operation is later
+authorized.
+
+References may continue to inspect immutable evidence, verify confinement and
+lineage, preserve the review UI, and provide source-backed diagnostic fixtures
+to the Ingestion-owned task. It must not make new Ollama self-training calls,
+construct automated weak-label datasets, train a layout model, create a training
+checkpoint, claim generalization, or build an Ingestion training export.
+
+## Freeze acceptance
+
+- The References worktree contains no new automated-training implementation.
+- Existing packet, drafts, saved results, UI assets, and pilot artifacts remain
+  present and byte-unchanged.
+- No model or trainer execution occurs under this task.
+- No private artifact enters Git or a redistributed package.
+- The Ingestion-owned `feat/ollama-layout-self-training` task is the sole active
+  implementation/training route.
+
+## Archived non-operative design
+
+Everything below this heading is retained only as historical design and review
+evidence so prior hashes, references, and documentation tests remain traceable.
+It is not an implementation specification and must not be used to add code,
+execute training, or create exports in References.
 
 ## Authority boundary
 

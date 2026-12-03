@@ -2,25 +2,22 @@
 
 ## Purpose
 
-This task set connects reusable layout-review scoring to the provisional
-References-local Garrigue capability. The primary path begins with deterministic
-geometry candidates and bounded replicated Ollama suggestions, validates exact
-lineage and structural consensus, persists `automated_unreviewed` weak labels,
-and may produce a strict export for later explicit Ingestion consumption.
+This task set preserves the provisional References-local Garrigue layout-review
+capability as diagnostic and review evidence. The automated weak-label,
+self-training, evaluation, and export design is superseded by the Ingestion-owned
+`feat/ollama-layout-self-training` task.
 
-A per-page or per-unit human decision is not a prerequisite for automated
-weak-label creation, diagnostic training, evaluation, or export. The existing
-HTTP and React review workflow remains an optional local inspection and
-human-feedback capability. Human feedback and final decisions retain higher,
-separate authority and are never synthesized from automated labels.
+References owns the immutable packet evidence, deterministic review units, saved
+generations and drafts, existing Ollama provenance, packaged review UI, and
+optional human-feedback workflow. It does not own further automated-training
+implementation, dataset construction, checkpoints, evaluation, or Ingestion
+exports.
 
-This work remains provisional and References-local. References owns automated
-candidate construction, validation, consensus, weak-label state, private
-diagnostic tuning, evaluation, quarantine, provenance, and strict export
-construction. Ingestion owns every later export-consumption decision and every
-change to `bounded_geometry_v2` or another deterministic Ingestion algorithm.
-Nothing here establishes transcription correctness, publication, rights,
-scientific validity, or downstream acceptance.
+Existing packet, draft, result, UI, screenshot, and pilot artifacts must remain
+unchanged. They may be inspected as diagnostic fixtures and supplied as
+source-backed evidence to the Ingestion-owned task, but they are not promoted to
+training authority. Nothing here establishes transcription correctness,
+publication, rights, scientific validity, or downstream acceptance.
 
 ## Existing foundation
 
@@ -41,9 +38,9 @@ The feature branch contains reusable assistance components under
 The current Garrigue prototype reduces 98 source blocks to 28 review units. A
 complete diagnostic draft used 19 selective Ollama requests and resumed with
 zero repeated requests. Those outputs, earlier smoke evidence, and experimental
-artifacts remain non-authoritative inputs. They may enter the automated path
-only after the new raw-response and lineage validators accept them; otherwise
-they remain diagnostic-only.
+artifacts remain non-authoritative diagnostic fixtures. References does not
+promote them into training state; any later use belongs to the Ingestion-owned
+task under its own reviewed contracts.
 
 ## Invariants
 
@@ -52,26 +49,24 @@ Every task must preserve these constraints:
 - Incoming machine, source, page, result, and block IDs remain opaque and are
   never regenerated.
 - Machine packet bytes, transcripts, geometry, and results remain immutable.
-- Automated suggestions, `automated_unreviewed` weak labels, quarantine
-  records, datasets, checkpoints, metrics, exports, human feedback, review
-  drafts, and final decisions are separate artifacts with separate authority.
-- Automated weak labels may update only the separately identified automated
-  scoring/training state after strict validation and consensus thresholds.
+- Existing automated suggestions, review drafts, human feedback, and final
+  decisions remain separate artifacts with separate authority. Historical
+  weak-label/dataset/checkpoint/export designs remain non-operative documents.
+- No automated weak-label, dataset, checkpoint, metric, or export state is added
+  to References under Task 7.
 - Human-confirmed feedback, when present, remains separately replayable and is
   never fabricated from automated output.
-- No human feedback or page decision is required to persist validated weak
-  labels, run diagnostic training, evaluate a checkpoint, or build a strict
-  export.
-- Ollama is loopback-only and is queried only through bounded, explicit calls.
-- Python validates contracts, current-state checks, exact lineage, IDs,
-  geometry, coverage, order, acyclicity, consensus, quarantine, datasets,
-  splits, metrics, and exports.
+- No human feedback or page decision is required to preserve the existing
+  diagnostic fixtures; training and export are outside References ownership.
+- The freeze authorizes no new model or trainer execution under Task 7.
+- Existing Python packet, draft, feedback, decision, and inference validation
+  remains in place; self-training validation belongs to Ingestion.
 - Existing model outputs are never silently promoted when required lineage is
   absent.
 - Citation strings are preserved but not resolved automatically.
 - Linked fragments retain their individual source IDs and source geometry.
-- Private page images, raw responses, datasets, checkpoints, and logs never
-  enter Git or redistribution artifacts.
+- Private page images, raw responses, pilot logs, and any externally owned
+  datasets or checkpoints never enter Git or redistribution artifacts.
 - No reviewer timestamp or human authority is invented.
 
 ## Execution tracks
@@ -81,13 +76,14 @@ Every task must preserve these constraints:
 1. [Private feedback root and record contract](task-1-private-feedback-root-and-record-contract.md)
 2. [Selective automated suggestions](task-2-selective-automated-suggestions.md)
 
-### Primary automated path
+### Superseded automated path
 
-7. [Automated weak-label bootstrap and strict export](task-7-automated-weak-label-bootstrap-and-export.md)
+7. [Superseded automated weak-label design evidence](task-7-automated-weak-label-bootstrap-and-export.md)
 
-Task 7 follows Task 2 despite retaining number 7 so the already-published task
-identities and evidence in Tasks 1–6 do not need to be renumbered or rewritten.
-It is the primary next tranche.
+Task 7 is frozen as non-operative historical design evidence. The active
+implementation/training route is the Ingestion-owned
+`feat/ollama-layout-self-training` task. No further automated-training code
+belongs in References.
 
 ### Optional operator-facing path
 
@@ -97,12 +93,16 @@ It is the primary next tranche.
 6. [Optional Garrigue spot-check and release validation](task-6-garrigue-pilot-and-release-validation.md)
 
 Tasks 3–6 may support inspection, aggregate escalation, explicit human feedback,
-or final decision workflows. They do not gate Task 7 and must not be presented
-as mandatory annotation work.
+or final decision workflows. They remain optional and must not be presented as
+mandatory annotation work.
 
-## Automated definition of done
+## Archived automated definition of done
 
-The primary automated path is complete when:
+The bullets below are retained only to preserve prior review traceability. They
+are superseded, non-operative, and must not be implemented in References. The
+References definition of done is the feature freeze: preserve existing evidence
+and UI, add no automated-training code, and route implementation/training to
+Ingestion.
 
 - a pre-call page manifest owns exact render/transform, unit memberships,
   shared region/column candidates, cross-unit endpoints/flow/order, and frozen
