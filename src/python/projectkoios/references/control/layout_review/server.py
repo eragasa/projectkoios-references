@@ -1,4 +1,3 @@
-# ruff: noqa: E501
 """Loopback-only stdlib website for provisional private layout review."""
 
 from __future__ import annotations
@@ -7,10 +6,13 @@ import json
 from dataclasses import dataclass
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import ClassVar
+from importlib.resources import files
+from typing import ClassVar, cast
 from urllib.parse import quote, unquote, urlsplit
 
+from .assistance import LayoutReviewFeedbackStore
 from .decision import (
+    LAYOUT_REVIEW_ATTACHMENT_ROLES,
     LayoutReviewDecisionStore,
     LayoutReviewStoredDecision,
     parse_decision_input,
@@ -23,31 +25,29 @@ from .errors import (
 )
 from .json_codec import JsonValue, parse_json_bytes
 from .limits import MAX_REQUEST_BYTES
-from .packet import LayoutReviewPacketRepository
+from .packet import (
+    LAYOUT_REVIEW_BLOCK_TYPES,
+    LayoutReviewPacketRepository,
+)
 
-_HTML = b"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Provisional Layout Review</title><link rel="stylesheet" href="/style.css"></head>
-<body><header><h1>Provisional private layout review</h1><p>CONTROL-only. Decisions do not establish transcription, readiness, scientific validity, rights, or publication acceptance.</p></header>
-<main><section class="toolbar"><label>Page <select id="page"></select></label><label>Reviewer <input id="reviewer" maxlength="512" autocomplete="off"></label><label>Notes <textarea id="notes" maxlength="8192"></textarea></label><div><button id="confirm">Confirm machine order</button><button id="reorder">Append reordered decision</button><button id="reject">Reject page result</button></div><p id="status"></p></section>
-<section class="workspace"><div><div id="canvas"><img id="image" alt="Exact private page image"><div id="overlays"></div></div></div><aside><h2>Evidence</h2><div id="evidence"></div><h2>Ordered blocks</h2><ol id="blocks"></ol></aside></section></main><script src="/app.js"></script></body></html>
-"""
-
-_CSS = b"""body{font-family:system-ui,sans-serif;margin:0;background:#f4f5f7;color:#17202a}header,main{padding:1rem 1.5rem}header{background:#202b3c;color:white}header p{max-width:70rem}.toolbar{display:grid;grid-template-columns:repeat(3,minmax(12rem,1fr));gap:.75rem;align-items:start}.toolbar textarea{display:block;width:100%;min-height:4rem}.toolbar input,.toolbar select{display:block;width:100%}.toolbar div{grid-column:1/-1}.toolbar button{margin-right:.5rem;padding:.55rem}.workspace{display:grid;grid-template-columns:minmax(0,3fr) minmax(18rem,1fr);gap:1rem;align-items:start}#canvas{position:relative;display:inline-block;max-width:100%;background:white}#image{display:block;max-width:100%;height:auto}#overlays{position:absolute;inset:0}.overlay{position:absolute;border:2px solid #d32727;background:#ffef0060;color:#111;font-weight:700;font-size:.75rem;overflow:hidden}.overlay.ambiguous{border-color:#8e44ad;background:#d7bde280}aside{background:white;padding:1rem;max-height:85vh;overflow:auto}#blocks li{margin:.4rem 0;padding:.4rem;border:1px solid #ccd1d1}#blocks button{margin-left:.35rem}.warning{color:#922b21}.ambiguity{color:#6c3483}.overlap{color:#1f618d}@media(max-width:900px){.toolbar,.workspace{grid-template-columns:1fr}}
-"""
-
-_JS = b"""'use strict';
-let review=null;let current=null;let order=[];
-const $=id=>document.getElementById(id);
-function text(tag,value,cls){const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e}
-function render(){current=review.pages.find(p=>p.page_id===$('page').value);order=current.blocks.map(b=>b.block_id);$('image').src=current.image_url;$('image').onload=draw;renderEvidence();renderBlocks()}
-function draw(){const layer=$('overlays');layer.replaceChildren();for(const b of current.blocks){const [x1,y1,x2,y2]=b.bounding_box_pixels;const e=text('div',String(b.order_index+1),'overlay'+(b.ambiguity_evidence.length?' ambiguous':''));e.style.left=(100*x1/current.image.width)+'%';e.style.top=(100*y1/current.image.height)+'%';e.style.width=(100*(x2-x1)/current.image.width)+'%';e.style.height=(100*(y2-y1)/current.image.height)+'%';e.title=b.block_id;layer.append(e)}}
-function renderEvidence(){const root=$('evidence');root.replaceChildren();root.append(text('p','Packet SHA-256: '+review.packet_sha256));root.append(text('p','Result ID: '+current.result_id));for(const v of current.ambiguity_evidence)root.append(text('p','Ambiguity: '+v,'ambiguity'));for(const v of current.warnings)root.append(text('p','Warning: '+v,'warning'));for(const b of current.blocks){for(const v of b.ambiguity_evidence)root.append(text('p','Block '+b.block_id+': '+v,'ambiguity'));for(const o of b.overlaps)root.append(text('p','Overlap '+b.block_id+' / '+o.block_id+' ('+o.intersection_ratio+'): '+o.evidence,'overlap'))}}
-function renderBlocks(){const root=$('blocks');root.replaceChildren();order.forEach((id,index)=>{const b=current.blocks.find(x=>x.block_id===id);const li=text('li',(index+1)+'. '+id+(b.text?' - '+b.text.slice(0,120):''));const up=text('button','Up');up.disabled=index===0;up.onclick=()=>move(index,-1);const down=text('button','Down');down.disabled=index===order.length-1;down.onclick=()=>move(index,1);li.append(up,down);root.append(li)})}
-function move(index,delta){[order[index],order[index+delta]]=[order[index+delta],order[index]];renderBlocks()}
-async function append(action){const reviewer=$('reviewer').value;const notes=$('notes').value;const ordered=action==='reject'?[]:(action==='confirm'?current.blocks.map(b=>b.block_id):order);const response=await fetch('/api/decisions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expected_packet_sha256:review.packet_sha256,expected_previous_sequence:review.decision_head.sequence,expected_previous_decision_sha256:review.decision_head.sha256,page_id:current.page_id,action:action,ordered_block_ids:ordered,reviewer_id:reviewer,notes:notes})});const body=await response.json();if(!response.ok){$('status').textContent=body.error;return}review.decision_head=body.decision_head;$('status').textContent='Appended sequence '+body.sequence+' ('+body.sha256+')'}
-async function start(){const response=await fetch('/api/review');review=await response.json();for(const p of review.pages){const option=document.createElement('option');option.value=p.page_id;option.textContent=(p.page_index+1)+' - '+p.page_id;$('page').append(option)}$('page').onchange=render;$('confirm').onclick=()=>append('confirm');$('reorder').onclick=()=>append('reorder');$('reject').onclick=()=>append('reject');render()}
-start().catch(()=>{$('status').textContent='Unable to load the private review packet.'});
-"""
+_STATIC_ROOT = files(__package__).joinpath("static")
+_HTML = _STATIC_ROOT.joinpath("index.html").read_bytes()
+_CSS = _STATIC_ROOT.joinpath("style.css").read_bytes()
+_JS = _STATIC_ROOT.joinpath("app.js").read_bytes()
+_FONT_MEDIA_TYPES = {
+    ".ttf": "font/ttf",
+    ".woff": "font/woff",
+    ".woff2": "font/woff2",
+}
+_STATIC_FONT_ASSETS = {
+    f"/{entry.name}": (
+        _FONT_MEDIA_TYPES[entry.name[entry.name.rfind(".") :]],
+        entry.read_bytes(),
+    )
+    for entry in _STATIC_ROOT.iterdir()
+    if entry.name.startswith("asset-")
+    and entry.name[entry.name.rfind(".") :] in _FONT_MEDIA_TYPES
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,6 +56,7 @@ class LayoutReviewControlState:
 
     packet_repository: LayoutReviewPacketRepository
     decision_store: LayoutReviewDecisionStore
+    feedback_store: LayoutReviewFeedbackStore | None = None
 
     def review_value(self) -> dict[str, JsonValue]:
         """Project a path-free browser view while preserving opaque IDs."""
@@ -69,13 +70,16 @@ class LayoutReviewControlState:
                     {
                         "ambiguity_evidence": list(block.ambiguity_evidence),
                         "block_id": block.block_id,
+                        "block_type": block.block_type,
                         "bounding_box_pixels": list(block.bounding_box_pixels),
                         "order_index": block.order_index,
                         "overlaps": [
                             {
                                 "block_id": overlap.block_id,
                                 "evidence": overlap.evidence,
-                                "intersection_ratio": overlap.intersection_ratio,
+                                "intersection_ratio": (
+                                    overlap.intersection_ratio
+                                ),
                             }
                             for overlap in block.overlaps
                         ],
@@ -93,7 +97,9 @@ class LayoutReviewControlState:
                         "sha256": page.image.sha256,
                         "width": page.image.width,
                     },
-                    "image_url": f"/api/pages/{quote(page.page_id, safe='')}/image",
+                    "image_url": (
+                        f"/api/pages/{quote(page.page_id, safe='')}/image"
+                    ),
                     "page_id": page.page_id,
                     "page_index": page.page_index,
                     "result_id": page.result_id,
@@ -101,13 +107,21 @@ class LayoutReviewControlState:
                 }
             )
         return {
-            "contract": "projectkoios.references.provisional-layout-review-control-view",
+            "attachment_roles": cast(
+                list[JsonValue], sorted(LAYOUT_REVIEW_ATTACHMENT_ROLES)
+            ),
+            "block_types": cast(
+                list[JsonValue], sorted(LAYOUT_REVIEW_BLOCK_TYPES)
+            ),
+            "contract": (
+                "projectkoios.references.provisional-layout-review-control-view"
+            ),
             "decision_head": {"sequence": head.sequence, "sha256": head.sha256},
             "machine_id": packet.machine_id,
             "packet_sha256": packet.sha256,
             "pages": pages,
             "source_id": packet.source_id,
-            "version": "0.1.0",
+            "version": "0.3.0",
         }
 
     @staticmethod
@@ -136,7 +150,7 @@ class _LayoutReviewHttpServer(ThreadingHTTPServer):
 class LayoutReviewRequestHandler(BaseHTTPRequestHandler):
     """Safe fixed-route HTTP handling for one loopback control server."""
 
-    server_version = "ProjectKoiosReferencesLayoutReview/0.1"
+    server_version = "ProjectKoiosReferencesLayoutReview/0.3"
     protocol_version = "HTTP/1.1"
     allowed_hosts: ClassVar[frozenset[str]] = frozenset(
         {"127.0.0.1", "localhost"}
@@ -171,7 +185,8 @@ class LayoutReviewRequestHandler(BaseHTTPRequestHandler):
         self.send_header(
             "Content-Security-Policy",
             "default-src 'none'; img-src 'self'; script-src 'self'; "
-            "style-src 'self'; connect-src 'self'; base-uri 'none'; "
+            "style-src 'self'; style-src-attr 'unsafe-inline'; "
+            "font-src 'self' data:; connect-src 'self'; base-uri 'none'; "
             "frame-ancestors 'none'",
         )
         self.end_headers()
@@ -210,6 +225,11 @@ class LayoutReviewRequestHandler(BaseHTTPRequestHandler):
                 self._bytes(
                     HTTPStatus.OK, "text/javascript; charset=utf-8", _JS
                 )
+            elif path == "/favicon.ico":
+                self._bytes(HTTPStatus.NO_CONTENT, "image/x-icon", b"")
+            elif path in _STATIC_FONT_ASSETS:
+                media_type, content = _STATIC_FONT_ASSETS[path]
+                self._bytes(HTTPStatus.OK, media_type, content)
             elif path == "/api/review":
                 self._json(HTTPStatus.OK, self.state.review_value())
             elif path == "/api/decisions":

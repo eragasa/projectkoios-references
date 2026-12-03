@@ -10,6 +10,9 @@ use two additional closed dimensions, actor scopes, and sequential replay
 rules described below.
 
 The current References architecture and policy boundary governs this model.
+The meanings of generated, authored, edited, and adopted text, claim support,
+and scientific acceptance are fixed by
+[Text provenance, claim support, and scientific authority](text-provenance-and-scientific-authority.md).
 Review records are immutable, content-addressed history. The SQLite catalog is
 only a rebuildable projection. Actor declarations are not self-authenticating:
 the repository process admitting a decision must verify that the named actor

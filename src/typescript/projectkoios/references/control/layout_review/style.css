@@ -1,0 +1,236 @@
+body {
+  margin: 0;
+  background: #f4f5f7;
+  color: #17202a;
+  font-family: system-ui, sans-serif;
+}
+header,
+main {
+  padding: 1rem 1.25rem;
+}
+header {
+  background: #202b3c;
+  color: white;
+}
+header p {
+  max-width: 80rem;
+}
+.page-control {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+.page-control select {
+  display: block;
+  max-width: 100%;
+}
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) minmax(20rem, 2fr);
+  gap: 0.75rem;
+  align-items: start;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: white;
+}
+.toolbar textarea,
+.toolbar input,
+.toolbar select,
+.filter-control input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+.toolbar textarea {
+  min-height: 4rem;
+}
+.attach-bar,
+.actions,
+.status {
+  grid-column: 1 / -1;
+}
+.attach-bar {
+  display: flex;
+  gap: 0.75rem;
+  align-items: end;
+  flex-wrap: wrap;
+  padding: 0.65rem;
+  background: #edf2f7;
+}
+.attach-bar label {
+  min-width: 12rem;
+}
+button {
+  padding: 0.45rem 0.65rem;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(28rem, 2fr);
+  gap: 1rem;
+  align-items: start;
+}
+.page-pane {
+  max-height: 88vh;
+  overflow: auto;
+  background: white;
+}
+.annotation-canvas {
+  display: inline-block;
+  max-width: 100%;
+}
+.page-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.review-side {
+  max-height: 88vh;
+  overflow: auto;
+  padding: 1rem;
+  background: white;
+}
+.review-side aside {
+  display: contents;
+}
+.filter-control {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: block;
+  padding-bottom: 0.5rem;
+  background: white;
+}
+.block-card {
+  padding: 0.65rem;
+  margin: 0.6rem 0;
+  background: white;
+  border: 1px solid #aeb6bf;
+  border-left: 5px solid #566573;
+}
+.block-card.active {
+  background: #ebf5fb;
+  border-color: #1f618d;
+}
+.block-card.child {
+  margin-left: 1.25rem;
+  border-left-color: #2471a3;
+}
+.block-heading {
+  font-weight: 700;
+}
+.opaque-id {
+  overflow-wrap: anywhere;
+  font: 600 0.72rem ui-monospace, monospace;
+}
+.block-card pre {
+  max-height: 14rem;
+  padding: 0.5rem;
+  overflow: auto;
+  background: #f8f9f9;
+  font: inherit;
+  line-height: 1.35;
+  white-space: pre-wrap;
+}
+.source-transcript {
+  margin: 0.45rem 0;
+}
+.markdown-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 0.65rem 0;
+}
+.markdown-workspace textarea {
+  width: 100%;
+  min-height: 16rem;
+  box-sizing: border-box;
+  padding: 0.65rem;
+  resize: vertical;
+  font: 0.9rem/1.4 ui-monospace, monospace;
+}
+.markdown-preview {
+  min-height: 2rem;
+  padding: 0.5rem 0.65rem;
+  overflow: auto;
+  background: #fbfcfc;
+  border: 1px solid #d5d8dc;
+  line-height: 1.45;
+}
+.markdown-preview > :first-child {
+  margin-top: 0;
+}
+.markdown-preview > :last-child {
+  margin-bottom: 0;
+}
+.markdown-preview table {
+  border-collapse: collapse;
+}
+.markdown-preview th,
+.markdown-preview td {
+  padding: 0.25rem 0.45rem;
+  border: 1px solid #aeb6bf;
+}
+.markdown-preview .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.controls,
+.box-inputs {
+  display: flex;
+  gap: 0.4rem;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.controls label,
+.box-inputs label {
+  font-size: 0.8rem;
+}
+.controls input[type="number"],
+.box-inputs input[type="number"] {
+  width: 5.8rem;
+}
+.controls select {
+  max-width: 10rem;
+}
+.child-list {
+  padding-top: 0.35rem;
+  margin-top: 0.5rem;
+  border-top: 1px dashed #7f8c8d;
+}
+.removed-card {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.4rem;
+  margin: 0.3rem 0;
+  border: 1px solid #aaa;
+}
+.warning {
+  color: #922b21;
+}
+.ambiguity {
+  color: #6c3483;
+}
+.overlap {
+  color: #1f618d;
+}
+details {
+  margin-top: 1rem;
+}
+summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.correction-summary {
+  font-size: 0.85rem;
+}
+@media (max-width: 1000px) {
+  .toolbar,
+  .workspace,
+  .markdown-workspace {
+    grid-template-columns: 1fr;
+  }
+  .page-pane,
+  .review-side {
+    max-height: none;
+  }
+}

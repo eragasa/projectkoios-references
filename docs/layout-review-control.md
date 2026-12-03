@@ -14,16 +14,19 @@ publication acceptance, or downstream eligibility.
 
 ## Runtime roots
 
-Supply two existing, non-overlapping directories outside every Git working
-tree:
+Supply three existing, pairwise non-overlapping directories outside every Git
+working tree:
 
 - the read-only packet root, containing canonical `packet.json` and exact PNG
-  page images; and
+  page images;
 - the decision root, containing only the app's `.append.lock` and immutable
-  decision records.
+  decision records; and
+- the feedback root, containing the feedback record lock, immutable
+  digest-linked human feedback records, canonical review drafts, and saved
+  per-unit generation progress in fixed application-owned subdirectories.
 
-Both roots must be owned by the current operator and grant no group or other
-permissions (normally mode `0700`). Roots and all files must be real local
+All three roots must be owned by the current operator and grant no group or
+other-user permissions (normally mode `0700`). Roots and all files must be real local
 paths rather than symlink aliases. Packet reads use no-follow descriptors and
 reject traversal, filesystem crossings, non-regular files, changed root
 identity, unexpected image bytes, and unsafe sizes. The server never writes the
@@ -34,20 +37,101 @@ Example startup:
 ```bash
 mkdir -m 700 /private/tmp/garrigue-layout-packet
 mkdir -m 700 /private/tmp/garrigue-layout-decisions
+mkdir -m 700 /private/tmp/garrigue-layout-feedback
 # Place canonical packet.json and its declared PNGs in the packet root.
 koios-layout-review-control \
   --packet-root /private/tmp/garrigue-layout-packet \
   --decision-root /private/tmp/garrigue-layout-decisions \
+  --feedback-root /private/tmp/garrigue-layout-feedback \
   --host 127.0.0.1 --port 8765
 ```
 
 The server accepts only a loopback bind and loopback `Host` header. It has no
 authentication and must not be proxied or exposed to another machine.
 
+## Browser client
+
+The browser editor is a TypeScript/React client under the parallel namespace
+`src/typescript/projectkoios/references/control/layout_review`. Reusable packet
+and decision types, editor state transitions, the Annotorious geometry adapter,
+and React components are kept separate. The image layer uses maintained
+[`@annotorious/react`](https://annotorious.dev/react/image-annotation/) rectangle
+editing while Project Koios owns transcript, order, type, removal, and
+parent/child meaning.
+
+Run the bounded frontend checks and build with:
+
+```bash
+cd src/typescript/projectkoios/references/control/layout_review
+npm ci
+npm run check
+npm test
+npm run build
+```
+
+The build writes `index.html`, `app.js`, `style.css`, and hashed KaTeX font
+assets into the Python package's `control/layout_review/static` directory.
+Those assets are included in the wheel and served from an import-time allowlist
+by the stdlib loopback server. Node.js, Vite, and npm dependencies are
+build-time requirements only; the private runtime does not launch a Node
+server. Annotorious receives each exact incoming block ID as the annotation
+ID, and drawing new source boxes is disabled. Geometry update and deletion
+events become provisional local correction state rather than mutating packet
+evidence.
+
+Corrected transcript text is authored as Markdown with a live React preview.
+GitHub-flavored Markdown is supported through `remark-gfm`; `$...$` and
+`$$...$$` math is rendered through KaTeX. Raw HTML is not rendered. Citation
+text is preserved as entered and is not resolved or treated as bibliographic
+acceptance. The original machine transcript remains visible and immutable.
+
+## Layout-review assistance
+
+Reusable scoring and feedback components live under
+`projectkoios.references.control.layout_review.assistance`. They do not depend
+on a particular private packet. Geometry and transcript features produce
+normalized classification scores instead of forcing every block to `text`.
+Optional automated methods, including Ollama, may provide additional scores.
+Human-confirmed classifications update method-specific comparison counts and
+confirmed-type feature profiles. Automated output remains non-authoritative.
+
+A separate child-link scoring model uses containment, alignment, distance,
+order, and mathematical-density features. Deterministic review-unit
+construction assigns every source block ID to exactly one review unit before
+any Ollama request. This limits model calls while preserving source IDs and
+geometry.
+
+For each type suggestion, the scoring model reports normalized classification
+scores, the selected type score, normalized entropy, method disagreement, and a
+review-priority score. These are review aids, not statistically calibrated
+measurements. Feedback records and final decisions
+remain separate artifacts with separate authority.
+
+The optional `LayoutReviewSuggestionGenerator` uses the shared generic
+`projectkoios.llm.inference.InferenceClient` boundary and composes the existing
+`OllamaInferenceClient`. References owns review units, prompts, image-region
+binding, Markdown safeguards, and layout-review results. The Ollama package
+continues to own loopback transport, provider limits, runtime/model
+verification, strict JSON parsing, raw-response identities, and provider
+failures. References does not reimplement or subclass those provider mechanics.
+
+`LayoutReviewDraftGenerator` writes one canonical saved-unit record immediately
+after each validated unit. A deterministic generation ID binds the packet and
+page/result IDs, feedback state, provider runtime and model identity, inference
+configuration digest, prompt version, assistance version, and image-region
+margin. Each completed automated unit additionally records the exact image
+region, prompt hash, inference request/result IDs, suggested type, score, and
+Markdown. Rerunning the same generation revalidates and reuses those records;
+it does not repeat successful model requests. Failed output is reported but is
+not accepted as saved progress. A complete canonical page draft is written only
+when the units form an exact, non-repeating partition of all page block IDs.
+Automated suggestions remain non-authoritative and are not feedback or final
+decisions.
+
 ## Packet contract
 
 The exact contract is
-`projectkoios.references.provisional-layout-review-packet@0.1.0`. JSON must be
+`projectkoios.references.provisional-layout-review-packet@0.2.0`. JSON must be
 UTF-8, compact, key-sorted, free of duplicate fields and non-finite numbers,
 and end in exactly one newline. The SHA-256 of those exact bytes is the packet
 integrity binding used by every decision.
@@ -63,6 +147,7 @@ integrity binding used by every decision.
         {
           "ambiguity_evidence":[],
           "block_id":"opaque-block-id",
+          "block_type":"paragraph",
           "bounding_box_pixels":[10.0,20.0,300.0,80.0],
           "order_index":0,
           "overlaps":[
@@ -90,13 +175,14 @@ integrity binding used by every decision.
     }
   ],
   "source_id":"opaque-source-id",
-  "version":"0.1.0"
+  "version":"0.2.0"
 }
 ```
 
 Page order and every block's contiguous `order_index` are the incoming machine
 order. References validates geometry only against the declared exact PNG raster.
-It does not infer page semantics, reconstruct IDs, select proposals, or translate
+It does not infer page meaning, reconstruct IDs, select automated suggestions,
+or translate
 private owner formats. Overlap ratios and evidence strings are displayed as
 supplied; they grant no authority.
 
@@ -106,11 +192,35 @@ overlap records per block, 20 MB per PNG, 250 MB declared aggregate PNG bytes,
 
 ## Decision contract and append behavior
 
-The browser may append `confirm`, `reorder`, or `reject`:
+The provisional decision and path-free browser-view contract version is
+`0.3.0`; the packet contract remains `0.2.0`.
 
-- `confirm` must carry the exact machine block order;
-- `reorder` must carry a changed exact permutation of all page block IDs; and
-- `reject` carries no block order.
+The browser shows the full bounded transcript for each incoming block. It can
+edit a bounded corrected Markdown replacement with a live render, move or
+resize boxes, change a controlled local block type, change top-level order,
+remove a box from the corrected view, and attach one or more incoming fragment
+blocks to a retained parent. Typical child link roles include
+`inline_equation`, `inline_citation`, `continuation`, and `footnote_marker`.
+Attached fragments retain their incoming IDs, boxes, type, and transcript but
+are excluded from top-level reading order.
+
+The browser may append `confirm`, `reorder`, `correct`, or `reject`:
+
+- `confirm` preserves all exact machine evidence;
+- `reorder` carries a changed exact permutation of all page block IDs;
+- `correct` partitions every incoming block exactly once between top-level
+  order, removed IDs, and attached child IDs, and may carry replacement
+  geometry/type and optional corrected Markdown for retained top-level or child
+  blocks; and
+- `reject` carries no correction evidence.
+
+A correction is an immutable local override. Removal is a tombstone in the
+record, not deletion. A child link records the exact parent block ID, ordered
+child block IDs, and local role; it does not concatenate transcript text,
+resolve citation identity, or reinterpret equation meaning. Bibliography
+entries can be top-level `reference_entry` blocks, while inline citations and
+inline equations should normally be child fragments of their containing text
+block.
 
 Reviewer identity is required and notes are optional. Both are bounded
 References-local metadata, not canonical reviewer evidence. No timestamp is
@@ -135,6 +245,7 @@ The fixed local routes are:
 GET  /
 GET  /style.css
 GET  /app.js
+GET  /asset-{build-digest}.{woff|woff2|ttf}
 GET  /api/review
 GET  /api/decisions
 GET  /api/pages/{opaque_page_id}/image

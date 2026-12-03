@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from .assistance import LayoutReviewFeedbackStore
 from .decision import LayoutReviewDecisionStore
 from .packet import LayoutReviewPacketRepository
 from .runtime import PrivateRuntimeRoot, require_separate_roots
@@ -21,6 +22,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--packet-root", type=Path, required=True)
     parser.add_argument("--decision-root", type=Path, required=True)
+    parser.add_argument("--feedback-root", type=Path, required=True)
     parser.add_argument("--host", choices=("127.0.0.1",), default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     return parser
@@ -37,15 +39,23 @@ def main(argv: list[str] | None = None) -> int:
     decision_root = PrivateRuntimeRoot.authorize(
         arguments.decision_root, label="private decision root"
     )
-    require_separate_roots(packet_root, decision_root)
+    feedback_root = PrivateRuntimeRoot.authorize(
+        arguments.feedback_root, label="private feedback root"
+    )
+    require_separate_roots(packet_root, decision_root, feedback_root)
     packet_repository = LayoutReviewPacketRepository.load(packet_root)
     decision_store = LayoutReviewDecisionStore(
         root=decision_root, packet_repository=packet_repository
     )
     decision_store.preflight()
+    feedback_store = LayoutReviewFeedbackStore(
+        root=feedback_root, packet_repository=packet_repository
+    )
+    feedback_store.preflight()
     state = LayoutReviewControlState(
         packet_repository=packet_repository,
         decision_store=decision_store,
+        feedback_store=feedback_store,
     )
     print(
         f"Provisional private layout review: http://{arguments.host}:{arguments.port}/",

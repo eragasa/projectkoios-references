@@ -186,6 +186,10 @@ __marimo__/
 # Graphify
 graphify-out/
 
+# Node / TypeScript build caches
+node_modules/
+.vite/
+
 # Local catalogs, provider caches, discovery plans, and worktrees
 .koios/
 .worktree/

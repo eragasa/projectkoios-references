@@ -23,7 +23,8 @@ the basename of both the reference note and local PDF. See
 the [source-backed citation graph](docs/citation-graph.md), the
 [bounded citation-key closure](docs/citation-closure.md), the
 [actor-provenanced review-state model](docs/review-state.md), the
-[course reference authority review](docs/course-reference-authority.md), the
+[text-provenance and scientific-authority vocabulary](docs/text-provenance-and-scientific-authority.md),
+the [course reference authority review](docs/course-reference-authority.md), the
 [field-level state projection model](docs/reference-state-projections.md), the
 [reference working catalog](docs/reference-catalog.md), the
 [bounded reference-I/O policy](docs/reference-io-bounds.md), the
@@ -44,9 +45,16 @@ read-only local PDF discovery pass.
 
 The provisional, private, loopback-only
 [`koios-layout-review-control`](docs/layout-review-control.md) site can display
-an explicitly prepared References-local packet and append bounded page-order
-decisions without decoding Ingestion JSON or altering machine results. Its
-contracts are not canonical Ingestion review contracts, and its decisions do
+an explicitly prepared References-local packet with block transcripts and
+append bounded Markdown transcript, order, box, type, removal, and parent/child
+corrections without
+decoding Ingestion JSON or altering machine results. Its namespaced
+TypeScript/React client uses Annotorious for rectangle interaction while the
+Python stdlib server retains validation and append authority. A reusable
+small-data scoring model combines geometry, optional local automated
+suggestions, and human-confirmed feedback to prioritize classification review
+and fragment combination. Its contracts are not canonical Ingestion review
+contracts, and its decisions do
 not establish transcription, readiness, scientific validity, rights, or
 publication acceptance.
 

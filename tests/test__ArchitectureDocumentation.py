@@ -247,6 +247,7 @@ EXPECTED_REMAINING_MODULES = {
     "projectkoios.references.citation",
     "projectkoios.references.coverage",
     "projectkoios.references.control.layout_review",
+    "projectkoios.references.control.layout_review.assistance",
     "projectkoios.references.enrichment",
     "projectkoios.references.graph",
     "projectkoios.references.identity",

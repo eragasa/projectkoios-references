@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import fcntl
 import hashlib
+import math
 import os
 import re
 import secrets
 import stat
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import cast
 
 from .errors import (
     LayoutReviewConfigurationError,
@@ -17,14 +19,32 @@ from .errors import (
     LayoutReviewStaleError,
 )
 from .json_codec import JsonValue, canonical_json_bytes, require_canonical_json
-from .limits import MAX_IDENTIFIER_BYTES, MAX_NOTES_BYTES, MAX_REVIEWER_BYTES
-from .packet import LayoutReviewPacketRepository, LayoutReviewPage
+from .limits import (
+    MAX_IDENTIFIER_BYTES,
+    MAX_MARKDOWN_BYTES,
+    MAX_NOTES_BYTES,
+    MAX_REVIEWER_BYTES,
+)
+from .packet import (
+    LAYOUT_REVIEW_BLOCK_TYPES,
+    LayoutReviewPacketRepository,
+    LayoutReviewPage,
+)
 from .runtime import PrivateRuntimeRoot
 
 DECISION_CONTRACT = "projectkoios.references.provisional-layout-review-decision"
-DECISION_VERSION = "0.1.0"
+DECISION_VERSION = "0.3.0"
 _RECORD_NAME = re.compile(r"([0-9]{20})-([0-9a-f]{64})[.]json")
 _LOCK_NAME = ".append.lock"
+LAYOUT_REVIEW_ATTACHMENT_ROLES = frozenset(
+    {
+        "inline_equation",
+        "inline_citation",
+        "continuation",
+        "footnote_marker",
+        "other_child",
+    }
+)
 
 
 class LayoutReviewDecisionAction(StrEnum):
@@ -32,7 +52,89 @@ class LayoutReviewDecisionAction(StrEnum):
 
     CONFIRM = "confirm"
     REORDER = "reorder"
+    CORRECT = "correct"
     REJECT = "reject"
+
+
+@dataclass(frozen=True, slots=True)
+class LayoutReviewBlockUpdate:
+    """One local replacement geometry/type/Markdown bound to a source ID."""
+
+    block_id: str
+    bounding_box_pixels: tuple[float, float, float, float]
+    block_type: str
+    replacement_markdown: str | None
+
+    def __post_init__(self) -> None:
+        _opaque_id(self.block_id, field="block update ID")
+        if (
+            not isinstance(self.bounding_box_pixels, tuple)
+            or len(self.bounding_box_pixels) != 4
+        ):
+            raise LayoutReviewDecisionError(
+                "block update geometry must have four values"
+            )
+        for coordinate in self.bounding_box_pixels:
+            if (
+                not isinstance(coordinate, (int, float))
+                or isinstance(coordinate, bool)
+                or not math.isfinite(float(coordinate))
+            ):
+                raise LayoutReviewDecisionError(
+                    "block update coordinates must be finite"
+                )
+        if self.block_type not in LAYOUT_REVIEW_BLOCK_TYPES:
+            raise LayoutReviewDecisionError("block update type is unsupported")
+        if self.replacement_markdown is not None:
+            _bounded_text(
+                self.replacement_markdown,
+                field="replacement_markdown",
+                maximum=MAX_MARKDOWN_BYTES,
+                empty=True,
+            )
+
+    def json_value(self) -> dict[str, JsonValue]:
+        return {
+            "block_id": self.block_id,
+            "block_type": self.block_type,
+            "bounding_box_pixels": list(self.bounding_box_pixels),
+            "replacement_markdown": self.replacement_markdown,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class LayoutReviewAttachment:
+    """One local parent/child relation retaining every incoming block ID."""
+
+    parent_block_id: str
+    child_block_ids: tuple[str, ...]
+    role: str
+
+    def __post_init__(self) -> None:
+        _opaque_id(self.parent_block_id, field="attachment parent ID")
+        if not isinstance(self.child_block_ids, tuple):
+            raise LayoutReviewDecisionError(
+                "attachment child IDs must be a tuple"
+            )
+        if not self.child_block_ids:
+            raise LayoutReviewDecisionError("attachment must contain a child")
+        for block_id in self.child_block_ids:
+            _opaque_id(block_id, field="attachment child IDs")
+        if len(set(self.child_block_ids)) != len(self.child_block_ids):
+            raise LayoutReviewDecisionError("attachment child IDs repeat")
+        if self.parent_block_id in self.child_block_ids:
+            raise LayoutReviewDecisionError(
+                "attachment parent cannot be a child"
+            )
+        if self.role not in LAYOUT_REVIEW_ATTACHMENT_ROLES:
+            raise LayoutReviewDecisionError("attachment role is unsupported")
+
+    def json_value(self) -> dict[str, JsonValue]:
+        return {
+            "child_block_ids": list(self.child_block_ids),
+            "parent_block_id": self.parent_block_id,
+            "role": self.role,
+        }
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,6 +147,9 @@ class LayoutReviewDecisionInput:
     page_id: str
     action: LayoutReviewDecisionAction
     ordered_block_ids: tuple[str, ...]
+    removed_block_ids: tuple[str, ...]
+    block_updates: tuple[LayoutReviewBlockUpdate, ...]
+    attachments: tuple[LayoutReviewAttachment, ...]
     reviewer_id: str
     notes: str
 
@@ -75,6 +180,20 @@ class LayoutReviewDecisionInput:
             raise LayoutReviewDecisionError("ordered block IDs must be a tuple")
         for block_id in self.ordered_block_ids:
             _opaque_id(block_id, field="ordered_block_ids")
+        if not isinstance(self.removed_block_ids, tuple):
+            raise LayoutReviewDecisionError("removed block IDs must be a tuple")
+        for block_id in self.removed_block_ids:
+            _opaque_id(block_id, field="removed_block_ids")
+        if not isinstance(self.block_updates, tuple) or not all(
+            isinstance(update, LayoutReviewBlockUpdate)
+            for update in self.block_updates
+        ):
+            raise LayoutReviewDecisionError("block updates must be a tuple")
+        if not isinstance(self.attachments, tuple) or not all(
+            isinstance(attachment, LayoutReviewAttachment)
+            for attachment in self.attachments
+        ):
+            raise LayoutReviewDecisionError("attachments must be a tuple")
         _bounded_text(
             self.reviewer_id,
             field="reviewer_id",
@@ -98,6 +217,9 @@ class LayoutReviewDecisionRecord:
     result_id: str
     action: LayoutReviewDecisionAction
     ordered_block_ids: tuple[str, ...]
+    removed_block_ids: tuple[str, ...]
+    block_updates: tuple[LayoutReviewBlockUpdate, ...]
+    attachments: tuple[LayoutReviewAttachment, ...]
     reviewer_id: str
     notes: str
     previous_sequence: int | None
@@ -120,6 +242,20 @@ class LayoutReviewDecisionRecord:
             raise LayoutReviewDecisionError("ordered block IDs must be a tuple")
         for block_id in self.ordered_block_ids:
             _opaque_id(block_id, field="ordered_block_ids")
+        if not isinstance(self.removed_block_ids, tuple):
+            raise LayoutReviewDecisionError("removed block IDs must be a tuple")
+        for block_id in self.removed_block_ids:
+            _opaque_id(block_id, field="removed_block_ids")
+        if not isinstance(self.block_updates, tuple) or not all(
+            isinstance(update, LayoutReviewBlockUpdate)
+            for update in self.block_updates
+        ):
+            raise LayoutReviewDecisionError("block updates must be a tuple")
+        if not isinstance(self.attachments, tuple) or not all(
+            isinstance(attachment, LayoutReviewAttachment)
+            for attachment in self.attachments
+        ):
+            raise LayoutReviewDecisionError("attachments must be a tuple")
         _bounded_text(
             self.reviewer_id,
             field="reviewer_id",
@@ -152,10 +288,17 @@ class LayoutReviewDecisionRecord:
         """Return the exact provisional canonical record value."""
         return {
             "action": self.action.value,
+            "attachments": [
+                attachment.json_value() for attachment in self.attachments
+            ],
+            "block_updates": [
+                update.json_value() for update in self.block_updates
+            ],
             "contract": DECISION_CONTRACT,
             "machine_id": self.machine_id,
             "notes": self.notes,
             "ordered_block_ids": list(self.ordered_block_ids),
+            "removed_block_ids": list(self.removed_block_ids),
             "packet_sha256": self.packet_sha256,
             "page_id": self.page_id,
             "previous_decision_sha256": self.previous_decision_sha256,
@@ -224,6 +367,69 @@ def _sha256(value: object, *, field: str, optional: bool = False) -> str | None:
     return value
 
 
+def _parse_block_update(value: JsonValue) -> LayoutReviewBlockUpdate:
+    if not isinstance(value, dict) or frozenset(value) != frozenset(
+        {
+            "block_id",
+            "bounding_box_pixels",
+            "block_type",
+            "replacement_markdown",
+        }
+    ):
+        raise LayoutReviewDecisionError("block update has unsupported fields")
+    coordinates = value["bounding_box_pixels"]
+    if not isinstance(coordinates, list) or len(coordinates) != 4:
+        raise LayoutReviewDecisionError(
+            "block update geometry must have four values"
+        )
+    numeric: list[float] = []
+    for coordinate in coordinates:
+        if not isinstance(coordinate, (int, float)) or isinstance(
+            coordinate, bool
+        ):
+            raise LayoutReviewDecisionError(
+                "block update coordinates must be finite"
+            )
+        numeric.append(float(coordinate))
+    block_type = value["block_type"]
+    replacement_markdown = value["replacement_markdown"]
+    if type(block_type) is not str:
+        raise LayoutReviewDecisionError("block update type is unsupported")
+    if replacement_markdown is not None:
+        replacement_markdown = _bounded_text(
+            replacement_markdown,
+            field="replacement_markdown",
+            maximum=MAX_MARKDOWN_BYTES,
+            empty=True,
+        )
+    return LayoutReviewBlockUpdate(
+        block_id=_opaque_id(value["block_id"], field="block update ID"),
+        bounding_box_pixels=(numeric[0], numeric[1], numeric[2], numeric[3]),
+        block_type=block_type,
+        replacement_markdown=replacement_markdown,
+    )
+
+
+def _parse_attachment(value: JsonValue) -> LayoutReviewAttachment:
+    if not isinstance(value, dict) or frozenset(value) != frozenset(
+        {"parent_block_id", "child_block_ids", "role"}
+    ):
+        raise LayoutReviewDecisionError("attachment has unsupported fields")
+    children = value["child_block_ids"]
+    role = value["role"]
+    if not isinstance(children, list) or type(role) is not str:
+        raise LayoutReviewDecisionError("attachment is invalid")
+    return LayoutReviewAttachment(
+        parent_block_id=_opaque_id(
+            value["parent_block_id"], field="attachment parent ID"
+        ),
+        child_block_ids=tuple(
+            _opaque_id(item, field="attachment child IDs") for item in children
+        ),
+        role=role,
+    )
+
+
 def parse_decision_input(value: JsonValue) -> LayoutReviewDecisionInput:
     """Parse one exact HTTP decision request without deriving owner IDs."""
     if not isinstance(value, dict) or frozenset(value) != frozenset(
@@ -234,6 +440,9 @@ def parse_decision_input(value: JsonValue) -> LayoutReviewDecisionInput:
             "page_id",
             "action",
             "ordered_block_ids",
+            "removed_block_ids",
+            "block_updates",
+            "attachments",
             "reviewer_id",
             "notes",
         }
@@ -254,11 +463,23 @@ def parse_decision_input(value: JsonValue) -> LayoutReviewDecisionInput:
             "decision action is unsupported"
         ) from error
     ordered_value = value["ordered_block_ids"]
-    if not isinstance(ordered_value, list):
-        raise LayoutReviewDecisionError("ordered block IDs must be an array")
-    ordered = tuple(
-        _opaque_id(item, field="ordered_block_ids") for item in ordered_value
-    )
+    removed_value = value["removed_block_ids"]
+    updates_value = value["block_updates"]
+    attachments_value = value["attachments"]
+    if not all(
+        isinstance(item, list)
+        for item in (
+            ordered_value,
+            removed_value,
+            updates_value,
+            attachments_value,
+        )
+    ):
+        raise LayoutReviewDecisionError("decision arrays are invalid")
+    ordered_items = cast(list[JsonValue], ordered_value)
+    removed_items = cast(list[JsonValue], removed_value)
+    update_items = cast(list[JsonValue], updates_value)
+    attachment_items = cast(list[JsonValue], attachments_value)
     return LayoutReviewDecisionInput(
         expected_packet_sha256=str(
             _sha256(value["expected_packet_sha256"], field="packet SHA-256")
@@ -271,7 +492,16 @@ def parse_decision_input(value: JsonValue) -> LayoutReviewDecisionInput:
         ),
         page_id=_opaque_id(value["page_id"], field="page_id"),
         action=action,
-        ordered_block_ids=ordered,
+        ordered_block_ids=tuple(
+            _opaque_id(item, field="ordered_block_ids")
+            for item in ordered_items
+        ),
+        removed_block_ids=tuple(
+            _opaque_id(item, field="removed_block_ids")
+            for item in removed_items
+        ),
+        block_updates=tuple(_parse_block_update(item) for item in update_items),
+        attachments=tuple(_parse_attachment(item) for item in attachment_items),
         reviewer_id=_bounded_text(
             value["reviewer_id"],
             field="reviewer_id",
@@ -288,25 +518,118 @@ def _validate_action(
     page: LayoutReviewPage,
     action: LayoutReviewDecisionAction,
     ordered_block_ids: tuple[str, ...],
+    removed_block_ids: tuple[str, ...],
+    block_updates: tuple[LayoutReviewBlockUpdate, ...],
+    attachments: tuple[LayoutReviewAttachment, ...],
 ) -> None:
     machine_order = page.block_ids()
+    machine_ids = set(machine_order)
     if action is LayoutReviewDecisionAction.CONFIRM:
-        if ordered_block_ids != machine_order:
+        if (
+            ordered_block_ids != machine_order
+            or removed_block_ids
+            or block_updates
+            or attachments
+        ):
             raise LayoutReviewDecisionError(
-                "confirm must preserve the exact machine block order"
+                "confirm must preserve exact machine evidence"
             )
-    elif action is LayoutReviewDecisionAction.REORDER:
+        return
+    if action is LayoutReviewDecisionAction.REORDER:
         if (
             ordered_block_ids == machine_order
             or len(ordered_block_ids) != len(machine_order)
             or len(set(ordered_block_ids)) != len(ordered_block_ids)
-            or set(ordered_block_ids) != set(machine_order)
+            or set(ordered_block_ids) != machine_ids
+            or removed_block_ids
+            or block_updates
+            or attachments
         ):
             raise LayoutReviewDecisionError(
                 "reorder must be a changed exact block permutation"
             )
-    elif ordered_block_ids:
-        raise LayoutReviewDecisionError("reject cannot carry a block order")
+        return
+    if action is LayoutReviewDecisionAction.REJECT:
+        if (
+            ordered_block_ids
+            or removed_block_ids
+            or block_updates
+            or attachments
+        ):
+            raise LayoutReviewDecisionError(
+                "reject cannot carry correction evidence"
+            )
+        return
+
+    ordered = set(ordered_block_ids)
+    removed = set(removed_block_ids)
+    child_ids = {
+        child
+        for attachment in attachments
+        for child in attachment.child_block_ids
+    }
+    if (
+        len(ordered) != len(ordered_block_ids)
+        or len(removed) != len(removed_block_ids)
+        or len(child_ids)
+        != sum(len(attachment.child_block_ids) for attachment in attachments)
+        or ordered & removed
+        or ordered & child_ids
+        or removed & child_ids
+        or ordered | removed | child_ids != machine_ids
+    ):
+        raise LayoutReviewDecisionError(
+            "correction must partition every incoming block exactly once"
+        )
+    if any(
+        attachment.parent_block_id not in ordered for attachment in attachments
+    ):
+        raise LayoutReviewDecisionError(
+            "attachment parents must remain top-level blocks"
+        )
+    update_ids = tuple(update.block_id for update in block_updates)
+    if len(set(update_ids)) != len(update_ids) or not set(update_ids) <= (
+        ordered | child_ids
+    ):
+        raise LayoutReviewDecisionError(
+            "block updates must name unique retained blocks"
+        )
+    by_id = {block.block_id: block for block in page.blocks}
+    changed_update = False
+    for update in block_updates:
+        x1, y1, x2, y2 = update.bounding_box_pixels
+        if (
+            x1 < 0.0
+            or y1 < 0.0
+            or x2 <= x1
+            or y2 <= y1
+            or x2 > page.image.width
+            or y2 > page.image.height
+        ):
+            raise LayoutReviewDecisionError(
+                "block update geometry exceeds the page image"
+            )
+        original = by_id[update.block_id]
+        if update.replacement_markdown == original.text:
+            raise LayoutReviewDecisionError(
+                "replacement Markdown must differ from source transcript"
+            )
+        if (
+            update.bounding_box_pixels == original.bounding_box_pixels
+            and update.block_type == original.block_type
+            and update.replacement_markdown is None
+        ):
+            raise LayoutReviewDecisionError(
+                "block update must change geometry, type, or Markdown"
+            )
+        changed_update = True
+    if not (
+        removed_block_ids
+        or attachments
+        or changed_update
+        or ordered_block_ids != machine_order
+    ):
+        raise LayoutReviewDecisionError("correction contains no change")
 
 
 def _record_from_value(value: JsonValue) -> LayoutReviewDecisionRecord:
@@ -322,6 +645,9 @@ def _record_from_value(value: JsonValue) -> LayoutReviewDecisionRecord:
             "result_id",
             "action",
             "ordered_block_ids",
+            "removed_block_ids",
+            "block_updates",
+            "attachments",
             "reviewer_id",
             "notes",
             "previous_sequence",
@@ -354,8 +680,23 @@ def _record_from_value(value: JsonValue) -> LayoutReviewDecisionRecord:
             "stored decision action is invalid"
         ) from error
     ordered_value = value["ordered_block_ids"]
-    if not isinstance(ordered_value, list):
-        raise LayoutReviewDecisionError("stored block order is invalid")
+    removed_value = value["removed_block_ids"]
+    updates_value = value["block_updates"]
+    attachments_value = value["attachments"]
+    if not all(
+        isinstance(item, list)
+        for item in (
+            ordered_value,
+            removed_value,
+            updates_value,
+            attachments_value,
+        )
+    ):
+        raise LayoutReviewDecisionError("stored correction arrays are invalid")
+    ordered_items = cast(list[JsonValue], ordered_value)
+    removed_items = cast(list[JsonValue], removed_value)
+    update_items = cast(list[JsonValue], updates_value)
+    attachment_items = cast(list[JsonValue], attachments_value)
     return LayoutReviewDecisionRecord(
         sequence=sequence,
         packet_sha256=str(
@@ -368,8 +709,14 @@ def _record_from_value(value: JsonValue) -> LayoutReviewDecisionRecord:
         action=action,
         ordered_block_ids=tuple(
             _opaque_id(item, field="ordered_block_ids")
-            for item in ordered_value
+            for item in ordered_items
         ),
+        removed_block_ids=tuple(
+            _opaque_id(item, field="removed_block_ids")
+            for item in removed_items
+        ),
+        block_updates=tuple(_parse_block_update(item) for item in update_items),
+        attachments=tuple(_parse_attachment(item) for item in attachment_items),
         reviewer_id=_bounded_text(
             value["reviewer_id"],
             field="reviewer_id",
@@ -487,7 +834,14 @@ class LayoutReviewDecisionStore:
                 raise LayoutReviewDecisionError(
                     "stored decision result ID differs from the packet"
                 )
-            _validate_action(page, record.action, record.ordered_block_ids)
+            _validate_action(
+                page,
+                record.action,
+                record.ordered_block_ids,
+                record.removed_block_ids,
+                record.block_updates,
+                record.attachments,
+            )
             if previous is None:
                 if (
                     record.previous_sequence is not None
@@ -559,7 +913,14 @@ class LayoutReviewDecisionStore:
         if request.expected_packet_sha256 != packet.sha256:
             raise LayoutReviewStaleError("client packet SHA-256 is stale")
         page = packet.page(request.page_id)
-        _validate_action(page, request.action, request.ordered_block_ids)
+        _validate_action(
+            page,
+            request.action,
+            request.ordered_block_ids,
+            request.removed_block_ids,
+            request.block_updates,
+            request.attachments,
+        )
         self.packet_repository.assert_current()
         self.packet_repository.image_bytes(page)
 
@@ -586,6 +947,9 @@ class LayoutReviewDecisionStore:
                 result_id=page.result_id,
                 action=request.action,
                 ordered_block_ids=request.ordered_block_ids,
+                removed_block_ids=request.removed_block_ids,
+                block_updates=request.block_updates,
+                attachments=request.attachments,
                 reviewer_id=request.reviewer_id,
                 notes=request.notes,
                 previous_sequence=current_sequence or None,

@@ -160,14 +160,13 @@ class PrivateRuntimeRoot:
             os.close(root_fd)
 
 
-def require_separate_roots(
-    packet_root: PrivateRuntimeRoot,
-    decision_root: PrivateRuntimeRoot,
-) -> None:
-    """Reject equal or nested packet and decision roots."""
-    if _inside(packet_root.path, decision_root.path) or _inside(
-        decision_root.path, packet_root.path
-    ):
-        raise LayoutReviewConfigurationError(
-            "packet and decision roots must be separate and non-overlapping"
-        )
+def require_separate_roots(*roots: PrivateRuntimeRoot) -> None:
+    """Reject equal or nested private capability roots."""
+    if len(roots) < 2:
+        raise ValueError("at least two private roots are required")
+    for index, left in enumerate(roots):
+        for right in roots[index + 1 :]:
+            if _inside(left.path, right.path) or _inside(right.path, left.path):
+                raise LayoutReviewConfigurationError(
+                    "private roots must be separate and non-overlapping"
+                )

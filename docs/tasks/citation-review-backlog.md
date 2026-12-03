@@ -4,7 +4,9 @@
 
 All tasks are proposed. Reference identity, citation discovery, source-asset
 presence, abstract screening, reading, claim support, and scientific acceptance
-remain separate states.
+remain separate states. Terms for generated, authored, edited, and adopted text,
+claim support, and scientific acceptance follow
+[the shared authority vocabulary](../text-provenance-and-scientific-authority.md).
 
 ## Citation graph
 
@@ -70,6 +72,68 @@ Use provider adapters to discover works that cite an accepted source.
 results are recorded; results enter the same candidate queue as backward
 citations.
 
+## Reading-artifact links and backlinks
+
+### REF-ARTIFACT-01 — Reference reading-artifact registry
+
+Observe repository-relative transcript and reading-note artifacts for one
+working or accepted reference identity. Keep artifact kind, owning repository,
+relative path, content digest, stable anchors, source version, and availability
+status separate from reference identity acceptance.
+
+**Depends on:** `REF-RECONCILE-01`.
+
+**Acceptance:** absolute paths are rejected; missing transcripts and notes remain
+representable; one artifact cannot silently claim another source version; an
+artifact observation does not imply that it was read, accepted, or scientifically
+validated.
+
+### REF-BACKLINK-01 — Transcript citation links and reciprocal backlinks
+
+Project each source-located citation occurrence through its reviewed
+bibliography binding to the cited reference's transcript artifact. Emit both a
+forward link from the citing transcript occurrence and a reciprocal backlink at
+the cited transcript without using the source's numeric bibliography label as a
+cross-document identity.
+
+**Depends on:** `REF-GRAPH-03`, `REF-RECONCILE-01`, `REF-ARTIFACT-01`,
+`REF-PROVENANCE-01`.
+
+**Acceptance:** every link retains the exact citation-occurrence identity, source
+blob digest, page or stable transcript anchor, bibliography-observation identity,
+and target artifact identity; multi-reference citation locations remain separate
+edges; unavailable targets remain unresolved rather than receiving invented
+paths; generated navigation does not rewrite source transcripts or assert claim
+support.
+
+### REF-BACKLINK-02 — Explicit reading-note links and reciprocal backlinks
+
+Observe explicit discussion of a cited work in a reading note and project a
+forward note-to-note link plus a reciprocal backlink. Do not automatically copy
+every source-paper citation into the reading-note graph when the citing note does
+not discuss that reference.
+
+**Depends on:** `REF-BACKLINK-01`, `REF-PROVENANCE-01`, `REF-REVIEW-01`.
+
+**Acceptance:** each link identifies the explicit citing-note anchor and target
+reading-note artifact; generated links remain distinct from authored note text;
+absence of a note or explicit discussion produces no note-to-note edge; a link
+does not establish endorsement, evidentiary support, reading completion, or
+scientific acceptance.
+
+### REF-BACKLINK-03 — Deterministic backlink projection and validator
+
+Export transcript and reading-note links as a deterministic, non-authoritative
+projection and validate it against current citation occurrences, reviewed
+reference bindings, artifact digests, and anchors across owning repositories.
+
+**Depends on:** `REF-BACKLINK-01`, `REF-BACKLINK-02`, `REF-EXPORT-01`.
+
+**Acceptance:** reruns are idempotent; stale content digests, missing anchors,
+wrong source versions, duplicate edges, absolute paths, and links that bypass a
+reviewed reference binding fail with actionable diagnostics; superseded
+projections remain distinguishable from current source evidence.
+
 ## Metadata and abstracts
 
 ### REF-METADATA-01 — Provider protocol and OpenAlex adapter
@@ -113,6 +177,22 @@ Record inclusion, exclusion, or unresolved decisions against a review question.
 recorded; screening does not set `read` or `claim-support-checked`.
 
 ## Review state and evidence
+
+### REF-PROVENANCE-01 — Text provenance, editing, and adoption records
+
+Implement segment- or artifact-level records for source-observed, generated,
+and human-authored text; human edit transitions; and explicit exact-revision
+adoption. Keep text production, revision, and adoption as independent evidence.
+
+**Depends on:** the
+[text-provenance and scientific-authority vocabulary](../text-provenance-and-scientific-authority.md).
+
+**Acceptance:** every record binds exact content and parent revision identities;
+generated text retains producer, inputs, and configuration or prompt evidence;
+human edits identify their changed scope without claiming authorship of
+unchanged generated text; adoption is explicit and cannot be inferred from an
+accept button, commit, merge, link, or publication; mixed-origin files retain
+segment-level provenance.
 
 ### REF-REVIEW-01 — Review-state transition policy
 

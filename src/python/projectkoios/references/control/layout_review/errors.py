@@ -19,3 +19,11 @@ class LayoutReviewDecisionError(LayoutReviewControlError):
 
 class LayoutReviewStaleError(LayoutReviewDecisionError):
     """The packet or append head changed since the client read it."""
+
+
+class LayoutReviewFeedbackError(LayoutReviewControlError):
+    """A feedback record or derived scoring state is invalid."""
+
+
+class LayoutReviewFeedbackStaleError(LayoutReviewFeedbackError):
+    """The packet, review draft, or feedback state changed before append."""

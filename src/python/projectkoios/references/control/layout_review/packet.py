@@ -24,7 +24,24 @@ from .limits import (
 from .runtime import PrivateRuntimeRoot
 
 PACKET_CONTRACT = "projectkoios.references.provisional-layout-review-packet"
-PACKET_VERSION = "0.1.0"
+PACKET_VERSION = "0.2.0"
+LAYOUT_REVIEW_BLOCK_TYPES = frozenset(
+    {
+        "text",
+        "heading",
+        "paragraph",
+        "list",
+        "table",
+        "figure",
+        "caption",
+        "equation",
+        "footnote",
+        "header",
+        "footer",
+        "reference_entry",
+        "other",
+    }
+)
 
 
 def _object(value: JsonValue, *, field: str) -> dict[str, JsonValue]:
@@ -86,6 +103,12 @@ def _ratio(value: JsonValue, *, field: str) -> float:
     return result
 
 
+def _block_type(value: JsonValue, *, field: str) -> str:
+    if type(value) is not str or value not in LAYOUT_REVIEW_BLOCK_TYPES:
+        raise LayoutReviewPacketError(f"{field} is not a supported block type")
+    return value
+
+
 def _sha256(value: JsonValue, *, field: str) -> str:
     if (
         type(value) is not str
@@ -134,6 +157,7 @@ class LayoutReviewBlock:
     block_id: str
     order_index: int
     bounding_box_pixels: tuple[float, float, float, float]
+    block_type: str
     text: str
     ambiguity_evidence: tuple[str, ...]
     overlaps: tuple[LayoutReviewOverlap, ...]
@@ -254,6 +278,7 @@ def _parse_block(
                 "block_id",
                 "order_index",
                 "bounding_box_pixels",
+                "block_type",
                 "text",
                 "ambiguity_evidence",
                 "overlaps",
@@ -299,6 +324,7 @@ def _parse_block(
             maximum=MAX_BLOCKS_PER_PAGE - 1,
         ),
         bounding_box_pixels=(x1, y1, x2, y2),
+        block_type=_block_type(item["block_type"], field="block.block_type"),
         text=_text(item["text"], field="block.text", maximum=MAX_TEXT_BYTES),
         ambiguity_evidence=_evidence(
             item["ambiguity_evidence"], field="block.ambiguity_evidence"
