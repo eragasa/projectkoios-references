@@ -113,8 +113,11 @@ The primary automated path is complete when:
   `paragraph`, or `other` as targets;
 - every replica has strict packet/image/unit/prompt/model/runtime/raw-response
   lineage;
+- every active group child has one pre-call fragment-label slot containing all
+  eligible positives plus context-bound `none`, while parents and removals have
+  no fragment target;
 - automatic acceptance requires explicit three-replica structural consensus and
-  confidence thresholds;
+  head-specific confidence thresholds;
 - conflicts, low confidence, malformed output, and incomplete lineage are
   quarantined without blocking unrelated units;
 - accepted records are labeled `automated_unreviewed` and update only automated

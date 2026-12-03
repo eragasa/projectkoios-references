@@ -111,8 +111,11 @@ text-bearing group. The eligible parent group labels are exactly `prose`,
 `heading`, `list`, `table`, `caption`, `footnote`, `header`, `footer`, and
 `reference_entry`. An isolated inline-equation or citation fragment with no
 deterministic eligible parent candidate is quarantined; it is never promoted to
-a top-level group. A number or inline/citation fragment that cannot be anchored
-to immutable source evidence is quarantined rather than invented.
+a top-level group. Embedded inline-equation, citation, and equation-number
+semantics require deterministic pre-call splitting into active child source
+fragments and cannot attach to an unsplit group parent. A number or
+inline/citation fragment that cannot be anchored to immutable source evidence
+is quarantined rather than invented.
 
 Page-level layout evidence uses deterministic candidate IDs for regions,
 columns, and flow. Region roles are exactly `body`, `header`, `footer`,
@@ -156,17 +159,35 @@ exact fields:
   "unit_index": 0,
   "source_fragments": [
     {
-      "source_fragment_id": "layout-source-fragment:sha256:<digest>",
+      "source_fragment_id": "layout-source-fragment:sha256:<parent-digest>",
       "source_id": "<opaque>",
       "document_id": "<opaque>",
       "page_id": "<opaque>",
-      "source_block_id": "<opaque>",
+      "source_block_id": "<parent-block-opaque>",
       "start_utf8_byte": 0,
-      "end_utf8_byte": 1,
-      "source_text_sha256": "<digest>",
+      "end_utf8_byte": 10,
+      "source_text_sha256": "<parent-text-digest>",
       "incoming_machine_type": "text",
       "source_bounding_box": [0.0, 0.0, 1.0, 1.0],
-      "source_geometry_sha256": "<digest>",
+      "source_geometry_sha256": "<parent-geometry-digest>",
+      "derivation": {
+        "kind": "source_block",
+        "parent_source_fragment_id": null,
+        "anchor_manifest_sha256": null
+      }
+    },
+    {
+      "source_fragment_id": "layout-source-fragment:sha256:<child-digest>",
+      "source_id": "<opaque>",
+      "document_id": "<opaque>",
+      "page_id": "<opaque>",
+      "source_block_id": "<child-block-opaque>",
+      "start_utf8_byte": 0,
+      "end_utf8_byte": 3,
+      "source_text_sha256": "<child-text-digest>",
+      "incoming_machine_type": "text",
+      "source_bounding_box": [0.0, 0.0, 1.0, 1.0],
+      "source_geometry_sha256": "<child-geometry-digest>",
       "derivation": {
         "kind": "source_block",
         "parent_source_fragment_id": null,
@@ -174,22 +195,14 @@ exact fields:
       }
     }
   ],
-  "split_candidates": [
-    {
-      "split_candidate_id": "layout-split-candidate:sha256:<digest>",
-      "source_id": "<opaque>",
-      "document_id": "<opaque>",
-      "page_id": "<opaque>",
-      "source_block_id": "<opaque>",
-      "result_source_fragment_ids": ["layout-source-fragment:sha256:<digest>"],
-      "utf8_boundaries": [0, 1],
-      "geometry_candidate_ids": ["layout-geometry-candidate:sha256:<digest>"]
-    }
-  ],
+  "split_candidates": [],
   "geometry_candidates": [
     {
       "geometry_candidate_id": "layout-geometry-candidate:sha256:<digest>",
-      "source_fragment_ids": ["layout-source-fragment:sha256:<digest>"],
+      "source_fragment_ids": [
+        "layout-source-fragment:sha256:<parent-digest>",
+        "layout-source-fragment:sha256:<child-digest>"
+      ],
       "bounding_box_pixels": [0.0, 0.0, 1.0, 1.0],
       "derivation": "source_union"
     }
@@ -211,10 +224,10 @@ exact fields:
   "group_candidates": [
     {
       "group_candidate_id": "layout-group-candidate:sha256:<digest>",
-      "parent_source_fragment_id": "layout-source-fragment:sha256:<digest>",
+      "parent_source_fragment_id": "layout-source-fragment:sha256:<parent-digest>",
       "child_links": [
         {
-          "child_source_fragment_id": "layout-source-fragment:sha256:<digest>",
+          "child_source_fragment_id": "layout-source-fragment:sha256:<child-digest>",
           "role": "equation_number"
         }
       ],
@@ -231,7 +244,7 @@ exact fields:
       "document_id": "<opaque>",
       "page_id": "<opaque>",
       "source_block_id": "<opaque>",
-      "source_fragment_id": "layout-source-fragment:sha256:<digest>",
+      "source_fragment_id": "layout-source-fragment:sha256:<child-digest>",
       "start_utf8_byte": 0,
       "end_utf8_byte": 3,
       "geometry_candidate_id": "layout-geometry-candidate:sha256:<digest>"
@@ -239,23 +252,37 @@ exact fields:
   ],
   "fragment_label_candidates": [
     {
-      "fragment_label_candidate_id": "layout-fragment-label-candidate:sha256:<digest>",
+      "fragment_label_candidate_id": "layout-fragment-label-candidate:sha256:<positive-digest>",
       "training_state": "positive",
       "fragment_label": "equation_number",
       "parent_group_candidate_id": "layout-group-candidate:sha256:<digest>",
+      "assignment_role": "equation_number",
       "required_role": "equation_number",
-      "source_fragment_id": "layout-source-fragment:sha256:<digest>",
+      "source_fragment_id": "layout-source-fragment:sha256:<child-digest>",
       "geometry_candidate_id": "layout-geometry-candidate:sha256:<digest>",
       "equation_number_candidate_id": "layout-equation-number-candidate:sha256:<digest>"
+    },
+    {
+      "fragment_label_candidate_id": "layout-fragment-label-candidate:sha256:<none-digest>",
+      "training_state": "none",
+      "fragment_label": null,
+      "parent_group_candidate_id": "layout-group-candidate:sha256:<digest>",
+      "assignment_role": "equation_number",
+      "required_role": null,
+      "source_fragment_id": "layout-source-fragment:sha256:<child-digest>",
+      "geometry_candidate_id": "layout-geometry-candidate:sha256:<digest>",
+      "equation_number_candidate_id": null
     }
   ],
   "fragment_label_slots": [
     {
       "fragment_label_slot_id": "layout-fragment-label-slot:sha256:<digest>",
-      "source_fragment_id": "layout-source-fragment:sha256:<digest>",
+      "source_fragment_id": "layout-source-fragment:sha256:<child-digest>",
       "parent_group_candidate_id": "layout-group-candidate:sha256:<digest>",
+      "assignment_role": "equation_number",
       "fragment_label_candidate_ids": [
-        "layout-fragment-label-candidate:sha256:<digest>"
+        "layout-fragment-label-candidate:sha256:<none-digest>",
+        "layout-fragment-label-candidate:sha256:<positive-digest>"
       ]
     }
   ],
@@ -270,26 +297,36 @@ exact fields:
   "removal_candidates": [
     {
       "removal_candidate_id": "layout-removal-candidate:sha256:<digest>",
-      "source_fragment_id": "layout-source-fragment:sha256:<digest>",
+      "source_fragment_id": "layout-source-fragment:sha256:<child-digest>",
       "reason": "duplicate_machine_fragment"
     }
   ],
   "structure_candidates": [
     {
       "structure_candidate_id": "layout-structure-candidate:sha256:<digest>",
-      "active_source_fragment_ids": ["layout-source-fragment:sha256:<digest>"],
+      "active_source_fragment_ids": [
+        "layout-source-fragment:sha256:<parent-digest>",
+        "layout-source-fragment:sha256:<child-digest>"
+      ],
       "fragment_assignments": [
         {
-          "source_fragment_id": "layout-source-fragment:sha256:<digest>",
+          "source_fragment_id": "layout-source-fragment:sha256:<parent-digest>",
           "assignment": "group_parent",
           "group_candidate_id": "layout-group-candidate:sha256:<digest>",
           "role": null,
           "removal_candidate_id": null
+        },
+        {
+          "source_fragment_id": "layout-source-fragment:sha256:<child-digest>",
+          "assignment": "group_child",
+          "group_candidate_id": "layout-group-candidate:sha256:<digest>",
+          "role": "equation_number",
+          "removal_candidate_id": null
         }
       ],
       "group_candidate_ids": ["layout-group-candidate:sha256:<digest>"],
-      "fragment_label_candidate_ids": [
-        "layout-fragment-label-candidate:sha256:<digest>"
+      "active_fragment_label_slot_ids": [
+        "layout-fragment-label-slot:sha256:<digest>"
       ],
       "split_candidate_ids": [],
       "removal_candidate_ids": [],
@@ -329,19 +366,29 @@ exactly.
 
 Fragment-label candidate `training_state` is exactly `positive` or `none`.
 Positive candidates use one of the three semantic fragment labels and its exact
-role: `inline_equation`/`inline_equation`, `citation`/`citation_marker`, or
-`equation_number`/`equation_number`. A positive equation number has a non-null
-equation-number candidate and a `display_equation` parent; the other positives
-have a null equation-number candidate and one eligible text-bearing parent. A
-`none` candidate has null fragment label, role, and equation-number candidate
-but retains the source fragment, candidate parent context, and geometry for
-negative training. Every candidate is constructed before inference.
+required role: `inline_equation`/`inline_equation`,
+`citation`/`citation_marker`, or `equation_number`/`equation_number`. A positive
+equation number has a non-null equation-number candidate and a
+`display_equation` parent; the other positives have a null equation-number
+candidate and one eligible text-bearing parent. A `none` candidate has null
+fragment label, required role, and equation-number candidate, but retains the
+same source fragment, candidate parent, group-child assignment role, and
+geometry context for negative training. Every candidate is constructed before
+inference.
 
-Each fragment-label slot groups the exact positive candidates eligible for one
-source-fragment/parent context plus exactly one `none` candidate. Replica score
-maps contain every candidate ID in that slot, no others, and sum to one. The
-selected candidate, score, entropy, and later divergence metrics are therefore
-head-specific without allowing the model to invent a label.
+Each fragment-label slot groups all and only the positive candidates eligible
+for one source-fragment/parent/assignment-role context plus exactly one
+context-bound `none` candidate. Replica score maps contain every candidate ID in
+that slot, no others, and sum to one. The selected candidate is exactly one of
+those IDs. The selected score, entropy, and later divergence metrics are
+therefore head-specific without allowing the model to invent a label.
+
+A pre-enumerated slot becomes active only when the selected structure assigns
+its source fragment as `group_child` under the slot's parent and assignment
+role. Every active group child has exactly one active slot and produces exactly
+one accepted or quarantined fragment-head record, including `none` negatives.
+Group parents use only the twelve-label group head. Removals have no active
+fragment-label slot and produce no fragment-head record.
 
 One model call produces one canonical replica candidate. Its exact top-level
 and nested fields are:
@@ -415,12 +462,13 @@ and nested fields are:
     "fragment_label_predictions": [
       {
         "fragment_label_slot_id": "layout-fragment-label-slot:sha256:<digest>",
-        "selected_fragment_label_candidate_id": "layout-fragment-label-candidate:sha256:<digest>",
+        "selected_fragment_label_candidate_id": "layout-fragment-label-candidate:sha256:<positive-digest>",
         "candidate_scores": {
-          "layout-fragment-label-candidate:sha256:<digest>": 1.0
+          "layout-fragment-label-candidate:sha256:<none-digest>": 0.02,
+          "layout-fragment-label-candidate:sha256:<positive-digest>": 0.98
         },
-        "selected_score": 1.0,
-        "normalized_entropy": 0.0
+        "selected_score": 0.98,
+        "normalized_entropy": 0.141441
       }
     ],
     "split_candidate_ids": [],
@@ -546,9 +594,10 @@ head-specific record. The example is a positive equation number:
   "fragment_label": "equation_number",
   "parent_unit_weak_label_id": "layout-weak-label:sha256:<digest>",
   "parent_group_candidate_id": "layout-group-candidate:sha256:<digest>",
+  "assignment_role": "equation_number",
   "required_role": "equation_number",
   "fragment_label_slot_id": "layout-fragment-label-slot:sha256:<digest>",
-  "fragment_label_candidate_id": "layout-fragment-label-candidate:sha256:<digest>",
+  "fragment_label_candidate_id": "layout-fragment-label-candidate:sha256:<positive-digest>",
   "source_fragment_id": "layout-source-fragment:sha256:<digest>",
   "equation_number_candidate_id": "layout-equation-number-candidate:sha256:<digest>",
   "binding_kind": "dedicated_child",
@@ -631,13 +680,23 @@ record:
   "successor_edge_candidate_ids": [
     "layout-flow-edge-candidate:sha256:<digest>"
   ],
-  "source_fragment_ids": ["layout-source-fragment:sha256:<digest>"],
+  "source_fragment_ids": [
+    "layout-source-fragment:sha256:<parent-digest>",
+    "layout-source-fragment:sha256:<child-digest>"
+  ],
   "fragment_assignments": [
     {
-      "source_fragment_id": "layout-source-fragment:sha256:<digest>",
+      "source_fragment_id": "layout-source-fragment:sha256:<parent-digest>",
       "assignment": "group_parent",
       "group_candidate_id": "layout-group-candidate:sha256:<digest>",
       "role": null,
+      "removal_candidate_id": null
+    },
+    {
+      "source_fragment_id": "layout-source-fragment:sha256:<child-digest>",
+      "assignment": "group_child",
+      "group_candidate_id": "layout-group-candidate:sha256:<digest>",
+      "role": "equation_number",
       "removal_candidate_id": null
     }
   ],
@@ -655,8 +714,10 @@ fragment selected by its structure candidates has exactly one
 `fragment_assignment`: retained-group parent, retained-group child with one
 closed role, or enumerated removal. Active split source fragments replace their
 unsplit whole-block fragment alternative, and fragment labeling does not create
-another assignment. All referenced candidate IDs must be pre-enumerated, every
-region/column assignment is total for retained groups, precedence is acyclic,
+another assignment. Every group-child assignment has exactly one fragment weak
+label, including `none`; group-parent and removal assignments have none. All
+referenced candidate IDs must be pre-enumerated, every region/column assignment
+is total for retained groups, precedence is acyclic,
 and successor edges form one source-anchored reading-flow path per disconnected
 page region. No page record is assembled from a mixture of accepted and
 quarantined structural units. Unit labels that are independently valid may
@@ -690,6 +751,11 @@ records. Initial reason codes are exactly:
 - `fragment_parent_missing`;
 - `fragment_parent_ineligible`;
 - `fragment_none_semantic_present`;
+- `fragment_slot_incomplete`;
+- `fragment_slot_inactive`;
+- `fragment_slot_missing`;
+- `fragment_score_map_invalid`;
+- `embedded_semantic_unsplit_parent`;
 - `unsupported_source_machine_type`;
 - `unsupported_semantic_label`;
 - `display_equation_number_missing`;
@@ -731,8 +797,9 @@ A candidate cannot enter the weak-label dataset unless all validators pass:
 4. **Candidate-set validator:** the manifest contains the complete immutable
    source-fragment registry and every structure, group, split, removal, geometry,
    equation-number, fragment-label, fragment-label-slot, region, column, and
-   flow ID. Replica output
-   selects only IDs and group/fragment scores; any model-defined or echoed
+   flow ID. Every slot contains all eligible positive IDs plus exactly one
+   context-bound `none` ID. Replica output selects only IDs and complete
+   per-slot scores; any model-defined or echoed
    source-fragment object, candidate object, shortened ID, omitted ID, or
    duplicate ID fails.
 5. **Split validator:** every fragment binds source/document/page/block
@@ -746,18 +813,23 @@ A candidate cannot enter the weak-label dataset unless all validators pass:
 7. **Fragment-assignment validator:** every active source fragment in the
    selected structure has exactly one `fragment_assignment`: retained-group
    parent, retained-group child with one closed role, or enumerated removal.
-   Active split source fragments replace their unsplit whole-block fragment
-   alternative and partition the same source bytes exactly; fragment-label
-   records do not create another assignment.
+   Every active group child activates exactly one matching fragment-label slot
+   and target. Group parents activate only the twelve-label group head; removals
+   activate neither a slot nor a fragment target. Active split source fragments
+   replace their unsplit whole-block fragment alternative and partition the same
+   source bytes exactly; fragment-label records do not create another
+   assignment.
 8. **Fragment validator:** no self-links, duplicate children, multiple parents,
    unsupported roles, role/label mismatch, or links outside the fixed page are
    permitted. Every `display_equation` group has exactly one accepted
    `equation_number` fragment label bound to that parent and one deterministic
    equation-number candidate. Positive `inline_equation` and `citation` labels
    require their exact roles and an eligible text-bearing parent. The `none`
-   state has no semantic label or role. An embedded number requires a distinct
-   pre-call anchored split source fragment. An isolated inline equation or
-   citation without an eligible parent is quarantined.
+   state has no semantic label or required role. Embedded inline-equation,
+   citation, or equation-number semantics require a distinct deterministic
+   pre-call split child fragment and cannot attach to an unsplit group parent.
+   An isolated inline equation or citation without an eligible parent is
+   quarantined.
 9. **Region/column validator:** every retained top-level group has exactly one
    pre-enumerated region and column assignment, each with complete source and
    geometry lineage.
@@ -821,9 +893,10 @@ Automatic acceptance requires all of the following:
 
 - all three replicas pass every strict validator;
 - all three return the same discrete structural signature: selected structure,
-  group candidate IDs, every group label, fragment-label candidate IDs,
-  split/removal candidate IDs, geometry candidates, region/column candidates,
-  and precedence/successor edge candidate IDs;
+  group candidate IDs, every group label, active fragment-label slot IDs,
+  selected fragment-label candidate IDs, split/removal candidate IDs, geometry
+  candidates, region/column candidates, and precedence/successor edge candidate
+  IDs;
 - every retained group in each replica reports group-label score at least
   `0.90`;
 - the mean group-label score across matched groups and replicas is at least
@@ -832,10 +905,12 @@ Automatic acceptance requires all of the following:
   most `0.20`;
 - maximum pairwise Jensen-Shannon divergence between complete twelve-label
   group score vectors is at most `0.05`;
-- every fragment-label slot has per-replica selected score at least `0.90`,
-  mean selected score at least `0.95`, mean normalized entropy at most `0.20`,
-  maximum pairwise Jensen-Shannon divergence at most `0.05`, and exact
-  three-of-three selected candidate-ID agreement;
+- every active group-child slot, and no inactive/parent/removal slot, appears in
+  each replica; its score map covers every slot candidate ID exactly once and
+  sums to one; selected score is at least `0.90`, mean selected score is at least
+  `0.95`, mean normalized entropy is at most `0.20`, maximum pairwise
+  Jensen-Shannon divergence is at most `0.05`, and selected candidate-ID
+  agreement is exactly three-of-three;
 - every selected geometry, region, column, split, and flow candidate has exact
   three-of-three candidate-ID agreement; and
 - no deterministic safeguard, provider check, or lineage check reports a
@@ -1117,8 +1192,13 @@ Fake-client and contract tests must prove at least:
   quarantine isolated fragments without eligible parents;
 - `display_equation_body` is accepted only inside a display-equation group, and
   the removed ambiguous role `equation_body` is rejected;
-- fragment-head `none` has null semantic label/role/equation-number fields and
-  remains a negative state rather than a semantic label;
+- every pre-call fragment-label slot contains all eligible positive candidate
+  IDs plus exactly one context-bound `none` candidate;
+- every active slot replica score map covers all and only its candidate IDs,
+  sums to one, and selects one pre-enumerated ID;
+- fragment-head `none` has null semantic label/required-role/equation-number
+  fields while retaining the same source-fragment, parent, assignment-role, and
+  geometry context, and remains a negative state rather than a semantic label;
 - an unnumbered display equation is quarantined with
   `display_equation_number_missing` under the first-contract scope;
 - split fragments bind source/document/page/block IDs, use valid UTF-8 anchor
@@ -1135,6 +1215,11 @@ Fake-client and contract tests must prove at least:
   group parent, group child with one closed role, or removal, validates split
   alternatives by source-byte partition, and proves fragment labels do not add
   another assignment;
+- every active group child activates exactly one slot and accepted/quarantined
+  target, while group parents, removals, and inactive potential slots produce no
+  fragment-head record;
+- embedded inline-equation, citation, and equation-number semantics require
+  deterministic split child fragments and reject unsplit-parent attachment;
 - prior generic equation/order/box/role outputs remain diagnostic-only;
 - three fake replicas must agree on every semantic and structural candidate ID;
 - group-head and fragment-head threshold/metric calculations remain separate,
@@ -1154,6 +1239,9 @@ Fake-client and contract tests must prove at least:
   complete raw lineage.
 - Display-equation, inline-equation, citation, equation-number, parent-role, and
   source-span invariants are exact.
+- Fragment-label slots are complete pre-call candidate partitions and activate
+  one-for-one only for selected group-child assignments; parents and removals
+  never produce fragment-head targets.
 - Page-level region, column, precedence, and successor targets are distinct,
   candidate-selected, complete, and graph-valid.
 - Low-confidence, conflicting, malformed, stale, or incomplete items are
@@ -1178,8 +1266,11 @@ record, unknown or excluded target label, unknown fragment role, any
 replica-defined or echoed source-fragment/candidate object, free provider
 coordinates, unanchored split, unanchored or missing display-equation number,
 numbered inline equation, an isolated inline-equation/citation fragment without
-an eligible parent, a semantic label attached to `none`, incomplete fragment
-assignment, invalid region/column
+an eligible parent, a semantic label attached to `none`, an incomplete slot
+candidate set or score map, a fragment target for a parent/removal/inactive
+slot, a group child without exactly one fragment target, embedded semantics
+attached to an unsplit parent, incomplete fragment assignment, invalid
+region/column
 assignment, cyclic or non-covering flow graph, repeated unit across splits,
 source-family leakage, a bootstrap checkpoint presented as evaluated or
 exportable, insufficient corpus for a `held_out_evaluated` checkpoint,

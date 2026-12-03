@@ -45,8 +45,10 @@ and package quality without requiring a human page decision.
   definitions and replicas select only candidate IDs and head-specific scores.
 - Verify the twelve-label retained-group vocabulary; separate fragment head for
   inline equations, citations, equation numbers, and non-semantic `none`;
-  parent-role invariants; source-anchored splits; deterministic geometry
-  selection; and distinct region/column/pairwise-flow targets.
+  complete positive-plus-none slot score maps; one active slot/target per
+  group-child assignment; no parent/removal target; parent-role invariants;
+  source-anchored splits; deterministic geometry selection; and distinct
+  region/column/pairwise-flow targets.
 - Verify conflicts and low-confidence items enter quarantine and do not update
   training state.
 - Verify candidate, dataset, split, checkpoint, and metric identities replay
