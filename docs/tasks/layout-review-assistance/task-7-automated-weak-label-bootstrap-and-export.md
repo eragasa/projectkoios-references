@@ -44,7 +44,7 @@ promoted.
 
 Incoming packet block types remain immutable source evidence. They are never
 rewritten or reminted. The trainable retained-group type head has exactly
-fourteen canonical labels:
+twelve canonical labels:
 
 - `prose`;
 - `heading`;
@@ -52,20 +52,19 @@ fourteen canonical labels:
 - `table`;
 - `figure`;
 - `caption`;
-- `inline_equation`;
 - `display_equation`;
-- `citation`;
 - `footnote`;
 - `header`;
 - `footer`;
 - `page_number`; and
 - `reference_entry`.
 
-The fifteenth trainable target is the separate fragment-level label
-`equation_number`. It is never a retained-group type and never appears in the
-fourteen-label group score map. An accepted equation-number fragment target is
-bound to one retained parent `display_equation` group and one deterministic
-source-backed equation-number candidate.
+The separate fragment semantic head has exactly three positive labels:
+`inline_equation`, `citation`, and `equation_number`. It also has an explicit
+`none` negative training state, which is not a canonical semantic label and is
+not counted among the fifteen semantic labels. None of the three fragment
+labels may appear in a retained-group score map or be promoted to a top-level
+group.
 
 Incoming machine labels `text` and `paragraph` both map only to the canonical
 `prose` evidence feature. They are not separate targets. Incoming `other`
@@ -77,8 +76,9 @@ Child-fragment roles are closed and semantic:
 - `body_continuation`;
 - `heading_continuation`;
 - `list_item`;
-- `equation_body`;
+- `display_equation_body`;
 - `equation_number`;
+- `inline_equation`;
 - `citation_marker`;
 - `figure_body`;
 - `figure_caption`;
@@ -90,20 +90,29 @@ Child-fragment roles are closed and semantic:
 - `footer_fragment`; and
 - `page_number_fragment`.
 
-There is no generic `continuation` or `other_child` role. Role compatibility
-with the selected canonical label is validated exactly. `reference_entry` is a
-bibliography item and remains distinct from in-text `citation`; `page_number`
-remains distinct from a running `header`, running `footer`, or removal.
+There is no generic `continuation`, `equation_body`, or `other_child` role. Role
+compatibility with the selected group and fragment label is validated exactly.
+`display_equation_body` is used only for additional body fragments inside a
+`display_equation` group. `reference_entry` remains distinct from in-text
+`citation`; `page_number` remains distinct from a running `header`, running
+`footer`, or removal.
 
 Every accepted `display_equation` binds exactly one source-backed
-`equation_number` fragment target. The number may be a dedicated child source
+`equation_number` fragment label. The number may be a dedicated child source
 fragment with role `equation_number` or a distinct source fragment materialized
 pre-call by a deterministic source-anchored split of an embedded span. Its
-document, page,
-source block, UTF-8 span, and deterministic geometry-candidate lineage are
-explicit. An accepted `inline_equation` binds no equation-number fragment. A
-number that cannot be anchored to immutable source evidence is quarantined
-rather than invented.
+document, page, source block, UTF-8 span, and deterministic geometry-candidate
+lineage are explicit.
+
+An accepted `inline_equation` is a child source fragment with role
+`inline_equation` under an eligible text-bearing group. An accepted `citation`
+is a child source fragment with role `citation_marker` under an eligible
+text-bearing group. The eligible parent group labels are exactly `prose`,
+`heading`, `list`, `table`, `caption`, `footnote`, `header`, `footer`, and
+`reference_entry`. An isolated inline-equation or citation fragment with no
+deterministic eligible parent candidate is quarantined; it is never promoted to
+a top-level group. A number or inline/citation fragment that cannot be anchored
+to immutable source evidence is quarantined rather than invented.
 
 Page-level layout evidence uses deterministic candidate IDs for regions,
 columns, and flow. Region roles are exactly `body`, `header`, `footer`,
@@ -228,13 +237,26 @@ exact fields:
       "geometry_candidate_id": "layout-geometry-candidate:sha256:<digest>"
     }
   ],
-  "fragment_target_candidates": [
+  "fragment_label_candidates": [
     {
-      "fragment_target_candidate_id": "layout-fragment-target-candidate:sha256:<digest>",
+      "fragment_label_candidate_id": "layout-fragment-label-candidate:sha256:<digest>",
+      "training_state": "positive",
       "fragment_label": "equation_number",
       "parent_group_candidate_id": "layout-group-candidate:sha256:<digest>",
+      "required_role": "equation_number",
       "source_fragment_id": "layout-source-fragment:sha256:<digest>",
+      "geometry_candidate_id": "layout-geometry-candidate:sha256:<digest>",
       "equation_number_candidate_id": "layout-equation-number-candidate:sha256:<digest>"
+    }
+  ],
+  "fragment_label_slots": [
+    {
+      "fragment_label_slot_id": "layout-fragment-label-slot:sha256:<digest>",
+      "source_fragment_id": "layout-source-fragment:sha256:<digest>",
+      "parent_group_candidate_id": "layout-group-candidate:sha256:<digest>",
+      "fragment_label_candidate_ids": [
+        "layout-fragment-label-candidate:sha256:<digest>"
+      ]
     }
   ],
   "flow_edge_candidates": [
@@ -266,8 +288,8 @@ exact fields:
         }
       ],
       "group_candidate_ids": ["layout-group-candidate:sha256:<digest>"],
-      "fragment_target_candidate_ids": [
-        "layout-fragment-target-candidate:sha256:<digest>"
+      "fragment_label_candidate_ids": [
+        "layout-fragment-label-candidate:sha256:<digest>"
       ],
       "split_candidate_ids": [],
       "removal_candidate_ids": [],
@@ -304,6 +326,22 @@ assignment enum is exactly `group_parent`, `group_child`, or `removal`.
 removal field; `removal` has one removal candidate ID and null group/role fields.
 The assignments must reproduce the selected group and removal candidates
 exactly.
+
+Fragment-label candidate `training_state` is exactly `positive` or `none`.
+Positive candidates use one of the three semantic fragment labels and its exact
+role: `inline_equation`/`inline_equation`, `citation`/`citation_marker`, or
+`equation_number`/`equation_number`. A positive equation number has a non-null
+equation-number candidate and a `display_equation` parent; the other positives
+have a null equation-number candidate and one eligible text-bearing parent. A
+`none` candidate has null fragment label, role, and equation-number candidate
+but retains the source fragment, candidate parent context, and geometry for
+negative training. Every candidate is constructed before inference.
+
+Each fragment-label slot groups the exact positive candidates eligible for one
+source-fragment/parent context plus exactly one `none` candidate. Replica score
+maps contain every candidate ID in that slot, no others, and sum to one. The
+selected candidate, score, entropy, and later divergence metrics are therefore
+head-specific without allowing the model to invent a label.
 
 One model call produces one canonical replica candidate. Its exact top-level
 and nested fields are:
@@ -343,14 +381,12 @@ and nested fields are:
         "canonical_layout_label": "display_equation",
         "classification_scores": {
           "caption": 0.0,
-          "citation": 0.0,
           "display_equation": 1.0,
           "figure": 0.0,
           "footer": 0.0,
           "footnote": 0.0,
           "header": 0.0,
           "heading": 0.0,
-          "inline_equation": 0.0,
           "list": 0.0,
           "page_number": 0.0,
           "prose": 0.0,
@@ -362,14 +398,12 @@ and nested fields are:
         "method_disagreement_score": 0.0,
         "deterministic_baseline_scores": {
           "caption": 0.0,
-          "citation": 0.0,
           "display_equation": 1.0,
           "figure": 0.0,
           "footer": 0.0,
           "footnote": 0.0,
           "header": 0.0,
           "heading": 0.0,
-          "inline_equation": 0.0,
           "list": 0.0,
           "page_number": 0.0,
           "prose": 0.0,
@@ -378,10 +412,15 @@ and nested fields are:
         }
       }
     ],
-    "fragment_target_predictions": [
+    "fragment_label_predictions": [
       {
-        "fragment_target_candidate_id": "layout-fragment-target-candidate:sha256:<digest>",
-        "score": 1.0
+        "fragment_label_slot_id": "layout-fragment-label-slot:sha256:<digest>",
+        "selected_fragment_label_candidate_id": "layout-fragment-label-candidate:sha256:<digest>",
+        "candidate_scores": {
+          "layout-fragment-label-candidate:sha256:<digest>": 1.0
+        },
+        "selected_score": 1.0,
+        "normalized_entropy": 0.0
       }
     ],
     "split_candidate_ids": [],
@@ -430,30 +469,37 @@ and nested fields are:
 
 Unknown fields are rejected. Arrays whose order has meaning retain that order;
 validator entries and score-map keys use canonical sorting. Complete
-group classification score maps contain exactly the fourteen retained-group
+group classification score maps contain exactly the twelve retained-group
 labels and sum to one. A group prediction may instead select literal `abstain`,
 which always quarantines that target and is never inserted into a score map or
 training record.
 
-Every source fragment, structure, group, split, removal, geometry, equation-number,
-fragment-target, region, column, and flow candidate ID must occur in the bound
+Every source fragment, structure, group, split, removal, geometry,
+equation-number, fragment-label, fragment-label-slot, region, column, and flow
+candidate ID must
+occur in the bound
 candidate-set manifest. The replica selects IDs and emits group-head scores; it
 does not emit or echo source-fragment definitions, coordinates, source offsets,
 group definitions, child-link definitions, regions, or columns. Any such
 model-defined or echoed object is an unknown field and is quarantined.
 
 The selected group candidate owns parent/child membership and semantic roles.
-Its child source fragments partition its non-parent source fragments. Every retained group has its own
-complete fourteen-label group score maps and confidence values. A selected
-`display_equation` group must have exactly one selected fragment-target
-candidate whose manifest definition has `fragment_label: "equation_number"`,
-that parent group ID, and one source-backed equation-number candidate. An
-`inline_equation` or non-display group must have none. For an embedded number,
-a deterministic pre-call split must materialize a distinct anchored source fragment;
-otherwise the candidate is unavailable and the result is quarantined. This
-first contract intentionally excludes truly unnumbered display equations; they
-use `abstain` and quarantine reason `display_equation_number_missing`. No
-synthetic number is allowed. Precedence and successor selections reference
+Its child source fragments partition its non-parent source fragments. Every
+retained group has its own complete twelve-label group score maps and confidence
+values. A selected `display_equation` group must have exactly one positive
+fragment-label candidate whose definition has
+`fragment_label: "equation_number"`, required role `equation_number`, that
+parent group ID, and one source-backed equation-number candidate. Positive
+`inline_equation` and `citation` candidates require their exact roles and an
+eligible text-bearing parent. A source fragment with no positive fragment
+semantics selects a pre-call `none` candidate for negative training. For an
+embedded number, deterministic pre-call splitting must materialize a distinct
+anchored source fragment; otherwise the candidate is unavailable and the result
+is quarantined. This first contract intentionally excludes truly unnumbered
+display equations; they use `abstain` and quarantine reason
+`display_equation_number_missing`. Isolated inline equations and citations with
+no eligible parent use quarantine, not `none` and not a top-level group. No
+synthetic fragment is allowed. Precedence and successor selections reference
 pre-enumerated flow-edge candidate IDs only.
 
 Three replica candidates produce exactly one aggregate record:
@@ -475,8 +521,10 @@ Three replica candidates produce exactly one aggregate record:
     "mean_group_label_score": 0.95,
     "mean_group_normalized_entropy": 0.20,
     "maximum_group_pairwise_js_divergence": 0.05,
-    "minimum_fragment_target_score": 0.90,
-    "mean_fragment_target_score": 0.95
+    "minimum_fragment_label_score": 0.90,
+    "mean_fragment_label_score": 0.95,
+    "mean_fragment_normalized_entropy": 0.20,
+    "maximum_fragment_pairwise_js_divergence": 0.05
   },
   "threshold_profile_id": "layout-weak-label-thresholds:sha256:<digest>",
   "validator_set_id": "layout-validator-set:sha256:<digest>",
@@ -485,8 +533,8 @@ Three replica candidates produce exactly one aggregate record:
 }
 ```
 
-Each accepted equation-number fragment additionally produces this canonical
-head-specific target record:
+Every accepted fragment-head result additionally produces this canonical
+head-specific record. The example is a positive equation number:
 
 ```json
 {
@@ -494,10 +542,13 @@ head-specific target record:
   "version": "0.1.0",
   "fragment_weak_label_id": "layout-fragment-weak-label:sha256:<digest>",
   "authority_status": "automated_unreviewed",
+  "training_state": "positive",
   "fragment_label": "equation_number",
   "parent_unit_weak_label_id": "layout-weak-label:sha256:<digest>",
-  "parent_display_group_candidate_id": "layout-group-candidate:sha256:<digest>",
-  "fragment_target_candidate_id": "layout-fragment-target-candidate:sha256:<digest>",
+  "parent_group_candidate_id": "layout-group-candidate:sha256:<digest>",
+  "required_role": "equation_number",
+  "fragment_label_slot_id": "layout-fragment-label-slot:sha256:<digest>",
+  "fragment_label_candidate_id": "layout-fragment-label-candidate:sha256:<digest>",
   "source_fragment_id": "layout-source-fragment:sha256:<digest>",
   "equation_number_candidate_id": "layout-equation-number-candidate:sha256:<digest>",
   "binding_kind": "dedicated_child",
@@ -515,9 +566,11 @@ head-specific target record:
     "candidate_ids": ["<seed-17>", "<seed-43>", "<seed-101>"],
     "replicas_required": 3,
     "replicas_passed": 3,
-    "exact_fragment_target_agreement": true,
-    "minimum_fragment_target_score": 0.90,
-    "mean_fragment_target_score": 0.95
+    "exact_fragment_label_agreement": true,
+    "minimum_fragment_label_score": 0.90,
+    "mean_fragment_label_score": 0.95,
+    "mean_fragment_normalized_entropy": 0.20,
+    "maximum_fragment_pairwise_js_divergence": 0.05
   },
   "threshold_profile_id": "layout-weak-label-thresholds:sha256:<digest>",
   "validator_set_id": "layout-validator-set:sha256:<digest>"
@@ -526,9 +579,16 @@ head-specific target record:
 
 The fragment record is not a top-level group and does not add another source
 fragment assignment. Its source fragment already has exactly one `group_child`
-assignment. For `embedded_span`, deterministic pre-call splitting must create a
-distinct anchored source fragment in the candidate-set registry; otherwise no
-fragment target candidate exists and the unit is quarantined.
+assignment under the named parent. Positive records use one of the three
+semantic labels and their required roles. Inline-equation and citation records
+have null `equation_number_candidate_id` and `binding_kind`; equation-number
+records require both. A `none` record has
+`training_state: "none"` and null `fragment_label`, `required_role`,
+`equation_number_candidate_id`, and `binding_kind`; it is a negative head state,
+not a sixteenth semantic label. For an embedded equation number, deterministic
+pre-call splitting must create a distinct anchored source fragment in the
+candidate-set registry; otherwise no positive candidate exists and the unit is
+quarantined.
 
 A complete accepted page additionally produces this canonical page-layout
 record:
@@ -627,6 +687,9 @@ records. Initial reason codes are exactly:
 - `split_partition_invalid`;
 - `child_link_invalid`;
 - `fragment_role_invalid`;
+- `fragment_parent_missing`;
+- `fragment_parent_ineligible`;
+- `fragment_none_semantic_present`;
 - `unsupported_source_machine_type`;
 - `unsupported_semantic_label`;
 - `display_equation_number_missing`;
@@ -638,10 +701,12 @@ records. Initial reason codes are exactly:
 - `lineage_incomplete`;
 - `candidate_limit_exceeded`;
 - `replica_disagreement`;
-- `selected_label_score_below_threshold`;
-- `entropy_above_threshold`;
-- `divergence_above_threshold`;
-- `fragment_target_score_below_threshold`;
+- `group_label_score_below_threshold`;
+- `group_entropy_above_threshold`;
+- `group_divergence_above_threshold`;
+- `fragment_label_score_below_threshold`;
+- `fragment_entropy_above_threshold`;
+- `fragment_divergence_above_threshold`;
 - `geometry_candidate_disagreement`; and
 - `validator_warning`.
 
@@ -658,13 +723,15 @@ A candidate cannot enter the weak-label dataset unless all validators pass:
 2. **Packet validator:** current packet, page image, machine/source/document/
    page/result IDs, source block IDs, source order, transcripts, incoming
    machine labels, and geometry match the bound immutable evidence.
-3. **Ontology validator:** retained-group targets equal the closed fourteen-label
-   vocabulary; the separate fragment head accepts only `equation_number`;
-   `text`, `paragraph`, and `other` remain source evidence only; `abstain` always
+3. **Ontology validator:** retained-group targets equal the closed twelve-label
+   vocabulary; the separate fragment head accepts positive `inline_equation`,
+   `citation`, and `equation_number`, plus non-semantic `none`; `text`,
+   `paragraph`, and `other` remain source evidence only; `abstain` always
    quarantines; unknown labels and roles fail closed.
 4. **Candidate-set validator:** the manifest contains the complete immutable
    source-fragment registry and every structure, group, split, removal, geometry,
-   equation-number, fragment-target, region, column, and flow ID. Replica output
+   equation-number, fragment-label, fragment-label-slot, region, column, and
+   flow ID. Replica output
    selects only IDs and group/fragment scores; any model-defined or echoed
    source-fragment object, candidate object, shortened ID, omitted ID, or
    duplicate ID fails.
@@ -680,15 +747,17 @@ A candidate cannot enter the weak-label dataset unless all validators pass:
    selected structure has exactly one `fragment_assignment`: retained-group
    parent, retained-group child with one closed role, or enumerated removal.
    Active split source fragments replace their unsplit whole-block fragment
-   alternative and partition the same source bytes exactly; fragment targets do
-   not create another assignment.
+   alternative and partition the same source bytes exactly; fragment-label
+   records do not create another assignment.
 8. **Fragment validator:** no self-links, duplicate children, multiple parents,
    unsupported roles, role/label mismatch, or links outside the fixed page are
    permitted. Every `display_equation` group has exactly one accepted
-   `equation_number` fragment target bound to that parent and one deterministic
-   equation-number candidate; `inline_equation` and all non-display groups have
-   none. An embedded number requires a distinct pre-call anchored split source
-   fragment.
+   `equation_number` fragment label bound to that parent and one deterministic
+   equation-number candidate. Positive `inline_equation` and `citation` labels
+   require their exact roles and an eligible text-bearing parent. The `none`
+   state has no semantic label or role. An embedded number requires a distinct
+   pre-call anchored split source fragment. An isolated inline equation or
+   citation without an eligible parent is quarantined.
 9. **Region/column validator:** every retained top-level group has exactly one
    pre-enumerated region and column assignment, each with complete source and
    geometry lineage.
@@ -724,8 +793,8 @@ Candidate enumeration includes:
 - the current deterministic review unit;
 - bounded local parent alternatives among geometrically adjacent source blocks;
 - bounded attach/detach alternatives using the closed semantic fragment roles;
-- the fourteen retained-group semantic labels, the separate
-  `equation_number` fragment target, and non-trainable `abstain`;
+- the twelve retained-group semantic labels, the three positive fragment
+  labels, the fragment-head `none` state, and non-trainable `abstain`;
 - source-anchored split alternatives only when packet-bound segment anchors
   exist and bind source/document/page/block identities;
 - deterministic geometry candidates derived from immutable source boxes and
@@ -752,7 +821,7 @@ Automatic acceptance requires all of the following:
 
 - all three replicas pass every strict validator;
 - all three return the same discrete structural signature: selected structure,
-  group candidate IDs, every group label, fragment-target candidate IDs,
+  group candidate IDs, every group label, fragment-label candidate IDs,
   split/removal candidate IDs, geometry candidates, region/column candidates,
   and precedence/successor edge candidate IDs;
 - every retained group in each replica reports group-label score at least
@@ -761,11 +830,12 @@ Automatic acceptance requires all of the following:
   `0.95`;
 - mean group-head normalized entropy across matched groups and replicas is at
   most `0.20`;
-- maximum pairwise Jensen-Shannon divergence between complete fourteen-label
+- maximum pairwise Jensen-Shannon divergence between complete twelve-label
   group score vectors is at most `0.05`;
-- every selected equation-number fragment target has per-replica score at least
-  `0.90`, mean score at least `0.95`, and exact three-of-three target-ID
-  agreement;
+- every fragment-label slot has per-replica selected score at least `0.90`,
+  mean selected score at least `0.95`, mean normalized entropy at most `0.20`,
+  maximum pairwise Jensen-Shannon divergence at most `0.05`, and exact
+  three-of-three selected candidate-ID agreement;
 - every selected geometry, region, column, split, and flow candidate has exact
   three-of-three candidate-ID agreement; and
 - no deterministic safeguard, provider check, or lineage check reports a
@@ -794,8 +864,9 @@ No prior suggestion is directly migrated into the new weak-label contract:
 
 - incoming machine `text`, `paragraph`, and `other` values are copied only into
   immutable evidence features;
-- prior generic `equation` output does not imply `inline_equation`,
-  `display_equation`, or `equation_number`;
+- prior generic `equation` output does not imply group `display_equation` or
+  fragment `inline_equation`/`equation_number`, and prior citation-like text does
+  not imply fragment `citation`;
 - prior absolute order indexes, free bounding boxes, generic continuation roles,
   and unanchored split ideas are non-authoritative diagnostics;
 - a prior equation number is usable only when its exact source block/span and
@@ -847,11 +918,12 @@ The trainer configuration binds:
 - software and runtime identities.
 
 Training targets are separate heads or separately identified models for: the
-fourteen-label retained-group type head; the `equation_number` fragment target
-head; other closed semantic fragment roles; source-anchored split candidate
-selection; deterministic geometry candidate selection; page region; page
-column; pairwise precedence; and immediate successor. Coverage, loss, confidence,
-and evaluation metrics are reported per head and are never pooled. Missing
+twelve-label retained-group type head; the four-state fragment semantic head
+(`inline_equation`, `citation`, `equation_number`, and non-semantic `none`);
+other closed semantic fragment roles; source-anchored split candidate selection;
+deterministic geometry candidate selection; page region; page column; pairwise
+precedence; and immediate successor. Coverage, loss, confidence, and evaluation
+metrics are reported per head and are never pooled. Missing
 target heads are reported, not imputed. `text`, `paragraph`, `other`, and
 `abstain` are never trainer target classes.
 
@@ -925,8 +997,8 @@ private corpus must contain at least:
 - four train documents, one validation document, and one untouched test
   document, with no work or source family crossing splits;
 - at least twenty accepted examples for every trained retained-group label;
-- at least fifty positive and fifty negative examples when the
-  `equation_number` fragment head is trained; and
+- at least fifty accepted examples for each trained positive fragment label and
+  at least fifty accepted `none` examples for the fragment head; and
 - at least fifty positive and fifty negative examples for every other trained
   fragment-link or flow-edge head.
 
@@ -945,9 +1017,10 @@ when:
 - retained-group macro F1 improves by at least `0.03`;
 - no evaluated retained-group label F1 decreases by more than `0.02`;
 - retained-group multiclass log loss improves by at least `0.02`;
-- when the equation-number fragment head is trained, its F1 improves by at
-  least `0.03` with no precision or recall decrease greater than `0.02`;
-- every other trained fragment, region, column, precedence, or successor head
+- when the fragment semantic head is trained, its macro F1 improves by at least
+  `0.03`, its multiclass log loss improves by at least `0.02`, and no positive
+  label precision or recall decreases by more than `0.02`;
+- every other trained fragment-role, region, column, precedence, or successor head
   reports its own F1/log-loss change and no precision or recall decrease greater
   than `0.02`;
 - abstention, quarantine, class coverage, and corpus limitations are reported;
@@ -967,8 +1040,9 @@ Construct one canonical, content-addressed export containing only:
 - source packet/image/unit identities without private paths or image bytes;
 - accepted `automated_unreviewed` canonical semantic labels and exact
   confidence/consensus fields;
-- source-backed equation-number, split, semantic-fragment, deterministic
-  geometry, region, column, precedence, and successor identities;
+- source-backed inline-equation, citation, equation-number, `none`, split,
+  semantic-role, deterministic geometry, region, column, precedence, and
+  successor identities;
 - immutable incoming machine labels as evidence, never remapped target labels;
 - quarantine and abstention counts, without exporting quarantined or excluded
   targets as labels;
@@ -1023,22 +1097,28 @@ fixed training seeds per configuration.
 
 Fake-client and contract tests must prove at least:
 
-- exact acceptance of all fourteen retained-group labels plus the separate
-  `equation_number` fragment target, and rejection of unknown, `text`,
+- exact acceptance of all twelve retained-group labels, all three positive
+  fragment labels, and fragment-head `none`, plus rejection of unknown, `text`,
   `paragraph`, and `other` targets;
 - the pre-call manifest owns complete source-fragment definitions and any
   replica-emitted or echoed source-fragment/candidate object is rejected;
 - deterministic source-evidence mapping of incoming `text` and `paragraph` to
   the `prose` feature without changing packet bytes;
 - `abstain` and unsupported machine evidence produce quarantine, never a target;
-- `citation`, `reference_entry`, `page_number`, `header`, and `footer` remain
-  pairwise distinct;
+- fragment `citation`, group `reference_entry`, group `page_number`, group
+  `header`, and group `footer` remain pairwise distinct;
 - `display_equation` accepts exactly one dedicated-child or embedded-span
   source-backed equation-number fragment record and rejects zero, two,
   invented, or unanchored targets;
 - an embedded equation number requires a deterministic pre-call split that
   materializes its distinct source fragment;
-- `inline_equation` rejects every equation-number binding;
+- fragment `inline_equation` and `citation` accept only their exact roles and
+  eligible text-bearing parents, reject every equation-number binding, and
+  quarantine isolated fragments without eligible parents;
+- `display_equation_body` is accepted only inside a display-equation group, and
+  the removed ambiguous role `equation_body` is rejected;
+- fragment-head `none` has null semantic label/role/equation-number fields and
+  remains a negative state rather than a semantic label;
 - an unnumbered display equation is quarantined with
   `display_equation_number_missing` under the first-contract scope;
 - split fragments bind source/document/page/block IDs, use valid UTF-8 anchor
@@ -1067,11 +1147,13 @@ Fake-client and contract tests must prove at least:
 - Automated candidate, quarantine, dataset, checkpoint, metric, and export
   artifacts have separate contracts and roots.
 - Accepted records are labeled `automated_unreviewed` everywhere.
-- Every accepted retained group uses one of the fourteen group labels, every
-  accepted equation number uses the separate fragment contract, neither head
-  trains `text`, `paragraph`, or `other`, and both have three-of-three agreement
-  plus complete raw lineage.
-- Display/inline equation-number invariants and source-span lineage are exact.
+- Every accepted retained group uses one of the twelve group labels; every
+  accepted inline equation, citation, or equation number uses the separate
+  fragment contract; `none` remains non-semantic; neither head trains `text`,
+  `paragraph`, or `other`; and both heads have three-of-three agreement plus
+  complete raw lineage.
+- Display-equation, inline-equation, citation, equation-number, parent-role, and
+  source-span invariants are exact.
 - Page-level region, column, precedence, and successor targets are distinct,
   candidate-selected, complete, and graph-valid.
 - Low-confidence, conflicting, malformed, stale, or incomplete items are
@@ -1093,9 +1175,11 @@ Fake-client and contract tests must prove at least:
 Stop on any non-loopback provider, model/runtime digest mismatch, source-ID or
 packet mutation, missing raw-response identity, validator bypass, noncanonical
 record, unknown or excluded target label, unknown fragment role, any
-replica-defined or echoed source-fragment/candidate object, free provider coordinates,
-unanchored split, unanchored or missing display-equation number,
-numbered inline equation, incomplete fragment assignment, invalid region/column
+replica-defined or echoed source-fragment/candidate object, free provider
+coordinates, unanchored split, unanchored or missing display-equation number,
+numbered inline equation, an isolated inline-equation/citation fragment without
+an eligible parent, a semantic label attached to `none`, incomplete fragment
+assignment, invalid region/column
 assignment, cyclic or non-covering flow graph, repeated unit across splits,
 source-family leakage, a bootstrap checkpoint presented as evaluated or
 exportable, insufficient corpus for a `held_out_evaluated` checkpoint,

@@ -107,9 +107,10 @@ The primary automated path is complete when:
 - pre-call candidate manifests own complete immutable source-fragment definitions
   and deterministically enumerate split, geometry, region, column, and
   pairwise-flow candidates; replicas select IDs only;
-- learned targets use the fourteen-label retained-group head with canonical
-  `prose` plus the separate `equation_number` fragment head, and never train
-  incoming `text`, `paragraph`, or `other` as targets;
+- learned targets use the twelve-label retained-group head with canonical
+  `prose` plus the separate fragment head for `inline_equation`, `citation`,
+  `equation_number`, and non-semantic `none`, and never train incoming `text`,
+  `paragraph`, or `other` as targets;
 - every replica has strict packet/image/unit/prompt/model/runtime/raw-response
   lineage;
 - automatic acceptance requires explicit three-replica structural consensus and
