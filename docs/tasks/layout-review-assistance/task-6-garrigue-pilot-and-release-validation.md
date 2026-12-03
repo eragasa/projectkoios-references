@@ -1,46 +1,65 @@
-# Task 6 — Garrigue pilot and release validation
+# Task 6 — Optional Garrigue spot-check and release validation
 
-**Status:** proposed
+**Status:** proposed, optional operator-facing and release-validation path. It is
+not a per-page annotation gate and does not block Task 7.
 
-**Depends on:** Tasks 1–5
+**Depends on:** Tasks 1, 2, and 7 for automated evidence; Tasks 3–5 only when
+the optional HTTP/UI/human-feedback path is exercised
 
 ## Goal
 
-Run the complete private Garrigue review workflow and verify confinement,
-resumability, immutable evidence, explicit human authority, and package quality.
+Validate the private Garrigue automated-assistance artifacts, confinement,
+resumability, immutable evidence, optional aggregate human spot-check behavior,
+and package quality without requiring a human page decision.
 
 ## Pilot setup
 
 - Use the exact private packet and page image already verified for the pilot.
-- Create fresh private decision and feedback roots.
-- Confirm both histories are empty.
-- Start the loopback server with all three authorized roots.
-- Generate the first review draft using selective unit requests.
+- Preserve the existing packet, saved generations, drafts, and empty human
+  histories as immutable pilot evidence.
+- Authorize fresh private automated candidate, quarantine, dataset,
+  raw-response, checkpoint, metric, and log roots when Task 7 is implemented.
+- Validate existing outputs against the new lineage contract before treating
+  any as candidate replicas.
+- Do not repeat a validated model call merely to exercise the site.
 
-## Review checks
+## Optional aggregate spot checks
 
-- Compare source blocks, deterministic review units, automated suggestions, and
-  final reviewed units.
-- Record the reduction from source blocks to review units.
+- Compare source blocks, deterministic review units, automated suggestions,
+  accepted weak labels, and quarantine reasons at aggregate level.
+- Record the reduction from source blocks to review units and the accepted,
+  quarantined, failed, and abstained counts.
 - Confirm no suggestion invents a source ID or silently deletes a fragment.
-- Review representative header, prose, equation, footnote, and ambiguous units.
-- Exercise accept, edit, reject, child-link, unlink, geometry, order, removal,
-  Markdown, equation, and citation-string behavior.
+- If operator time is available, spot-check representative or anomalous header,
+  prose, equation, footnote, and conflict groups.
+- A spot-check may escalate an aggregate defect or quarantine class; absence of
+  a spot-check cannot block weak-label persistence or export.
 
-## Scoring checks
+## Automated scoring and evaluation checks
 
-- Confirm and reject representative classifications and child links.
-- Verify method comparison counts and child-link scores move as expected.
-- Verify unreviewed priority changes while reviewed units remain stable.
-- Restart the server and verify identical reconstructed scoring state.
+- Verify only strict three-replica consensus records update the
+  `automated_unreviewed` scoring state.
+- Verify conflicts and low-confidence items enter quarantine and do not update
+  training state.
+- Verify candidate, dataset, split, checkpoint, and metric identities replay
+  deterministically.
+- Verify Tier 1 may create one reproducible private `bootstrap_smoke` checkpoint
+  from accepted Garrigue weak labels.
+- Verify the checkpoint reports `diagnostic_corpus_incomplete`,
+  `generalization_not_evaluated`, `export_eligible: false`, and ineligibility for
+  Ingestion consumption, with no improvement or accuracy claim.
+- When the minimum multi-document corpus exists, verify document-level leakage
+  checks and frozen-geometry-baseline regression metrics.
 
 ## Authority checks
 
-- Confirm feedback records append while final-decision history remains empty.
-- Build and validate a final-decision request without submitting it.
-- Confirm feedback records do not imply transcription, publication, rights,
-  scientific, or downstream acceptance.
-- Submit a final decision only with separate explicit authorization.
+- Confirm automated candidates and weak labels append without changing feedback
+  or final-decision histories.
+- Confirm every accepted label is explicitly `automated_unreviewed`.
+- Confirm weak labels, checkpoints, and exports do not imply transcription,
+  human review, publication, rights, scientific, or downstream acceptance.
+- Exercise human feedback or build a final-decision request only when separately
+  requested; do not submit a final decision merely to validate the capability.
 
 ## Validation matrix
 
@@ -53,10 +72,13 @@ Run:
 - frontend production build;
 - installed-wheel import and static-asset tests;
 - browser smoke tests;
-- packet/decision/feedback root confinement tests;
-- stale packet, review-draft, feedback, and decision tests;
-- concurrent feedback and decision append tests; and
-- real loopback Ollama tests with exact model digest verification.
+- packet/decision/feedback and automated-root confinement tests;
+- stale packet, candidate, replica, dataset, export, review-draft, feedback, and
+  decision tests;
+- concurrent automated-record, feedback, and decision append tests;
+- split-leakage and geometry-baseline regression tests; and
+- bounded real loopback Ollama tests with exact model digest verification only
+  after the Task 7 implementation review.
 
 ## Evidence to retain
 
@@ -64,24 +86,30 @@ Keep private pilot evidence outside Git:
 
 - packet and image digests;
 - validated review draft and digest;
-- feedback sequence and digest;
-- model, runtime, prompt, request, and result identities;
+- unchanged feedback and decision sequence/digest state;
+- model, runtime, prompt, request, result, and raw-response identities;
+- candidate, consensus, quarantine, dataset, split, checkpoint, metric, and
+  export identities when available;
 - browser smoke screenshots;
 - bounded server and generation logs; and
 - final decision state.
 
 ## Acceptance
 
-- The operator reviews one meaningful unit at a time.
-- Reviewed units remain stable after later feedback.
+- Automated validation and consensus operate without a per-page human gate.
+- Optional human spot-check absence does not block weak-label state or export.
 - Restart and resume do not repeat validated Ollama work.
-- Every source ID appears exactly once in the reviewed draft.
-- Decision history changes only through explicit submission.
-- No private packet, suggestion, feedback, or decision artifact enters Git.
+- Every source ID appears exactly once in every accepted page projection.
+- Garrigue remains diagnostic-only until the minimum leakage-safe corpus exists.
+- Feedback and decision histories change only through separate explicit human
+  submission.
+- No private packet, response, suggestion, weak-label, dataset, checkpoint,
+  feedback, or decision artifact enters Git.
 
 ## Stop conditions
 
 Stop on any root-confinement failure, unexpected ID mutation, changed packet or
-model digest, malformed feedback chain, review-draft mismatch, unbounded Ollama
-request, reviewed-unit mutation, or browser path that bypasses Python
-validation.
+model digest, incomplete raw lineage, validator bypass, malformed automated or
+human chain, review-draft mismatch, split leakage, geometry-baseline regression,
+unbounded Ollama request, private artifact redistribution, or browser path that
+bypasses Python validation.

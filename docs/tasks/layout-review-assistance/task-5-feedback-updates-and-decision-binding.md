@@ -1,14 +1,17 @@
-# Task 5 — Feedback updates and final-decision binding
+# Task 5 — Optional human-feedback updates and final-decision binding
 
-**Status:** proposed
+**Status:** proposed, optional operator-facing path. This task is not a
+prerequisite for automated weak-label creation, diagnostic training,
+evaluation, or strict export in Task 7.
 
-**Depends on:** Tasks 1–4
+**Depends on:** Tasks 1–4 when the human-review workflow is used
 
 ## Goal
 
-Use explicit human feedback to improve suggestions for unreviewed units while
-keeping reviewed units stable and binding the final decision to the exact
-reviewed evidence.
+Optionally use explicit human feedback to improve separately identified
+human-confirmed suggestions while keeping reviewed units stable and binding any
+later human final decision to the exact reviewed evidence. Absence of human
+feedback does not block the automated path.
 
 ## Update sequence
 
@@ -24,8 +27,11 @@ After a feedback record is appended:
 
 ## Authority rules
 
-- Human-confirmed classifications and child-link decisions control scoring
-  updates for this provisional capability.
+- Human-confirmed classifications and child-link decisions control only the
+  human-confirmed scoring state for this optional path.
+- `automated_unreviewed` weak labels, automated scoring/training state, and
+  strict exports remain separate and are neither promoted nor overwritten by
+  implication.
 - Geometry, Ollama, and confirmed-type profiles remain separately visible.
 - Method comparison is updated per class rather than collapsed into one score.
 - Low-data classes retain smoothing and require review when scores are low.
@@ -57,7 +63,8 @@ Extend final decisions to bind:
 A decision may still be created without automated assistance, but that absence
 must be explicit rather than represented by an ambiguous missing digest.
 Feedback records do not grant publication, scientific, rights, or downstream
-acceptance authority.
+acceptance authority. A final human decision is not required for Task 7 and is
+never inferred from an automated export.
 
 ## Acceptance
 
@@ -71,6 +78,7 @@ acceptance authority.
 
 ## Stop conditions
 
-Stop if scoring updates would overwrite reviewed work, model/prompt identities
-cannot be distinguished, or a final decision could reference missing or stale
-review-draft evidence.
+Stop if scoring updates would overwrite reviewed work, merge human-confirmed
+and `automated_unreviewed` state, make human review a prerequisite for the
+automated path, fail to distinguish model/prompt identities, or allow a final
+decision to reference missing or stale review-draft evidence.
