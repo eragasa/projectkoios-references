@@ -44,19 +44,15 @@ preserves the external application's citation keys and records a conservative,
 read-only local PDF discovery pass.
 
 The provisional, private, loopback-only
-[`koios-layout-review-control`](docs/layout-review-control.md) site can display
-an explicitly prepared References-local packet with block transcripts and
-append bounded Markdown transcript, order, box, type, removal, and parent/child
-corrections without
-decoding Ingestion JSON or altering machine results. Its namespaced
-TypeScript/React client uses Annotorious for rectangle interaction while the
-Python stdlib server retains validation and append authority. A reusable
-small-data scoring model combines geometry, optional local automated
-suggestions, and human-confirmed feedback to prioritize classification review
-and fragment combination. Its contracts are not canonical Ingestion review
-contracts, and its decisions do
-not establish transcription, readiness, scientific validity, rights, or
-publication acceptance.
+[`koios-layout-review-control`](docs/layout-review-control.md) implementation is
+frozen prototype and diagnostic evidence. Annotation ownership has migrated to
+the Ingestion-owned `feat/ollama-layout-self-training` work. The References
+server, packaged TypeScript/React UI, review tasks, packets, drafts, and existing
+Ollama provenance remain unchanged until verified Ingestion parity; they are not
+an active annotation workflow or authority. After parity they are retired
+directly, with no compatibility facade or period of dual operation. Their
+historical decisions do not establish transcription, readiness, scientific
+validity, rights, or publication acceptance.
 
 The installed `koios-ref` executable is backed directly by the thin
 repository operator adapter in `scripts/koios_ref.py`; it is not part of the

@@ -14,10 +14,23 @@ implementation, dataset construction, checkpoints, evaluation, or Ingestion
 exports.
 
 Existing packet, draft, result, UI, screenshot, and pilot artifacts must remain
-unchanged. They may be inspected as diagnostic fixtures and supplied as
-source-backed evidence to the Ingestion-owned task, but they are not promoted to
-training authority. Nothing here establishes transcription correctness,
-publication, rights, scientific validity, or downstream acceptance.
+unchanged until the Ingestion-owned implementation reaches parity. They may be
+inspected as diagnostic fixtures and supplied as source-backed evidence, but
+they are not an active annotation workflow or authority and are not promoted to
+training authority. After parity is verified, References schedules direct
+retirement of the prototype; it will not provide a compatibility facade or run
+both annotation implementations in parallel. Nothing here establishes
+transcription correctness, publication, rights, scientific validity, or
+downstream acceptance.
+
+## Ownership migration and lifecycle
+
+Tasks 1–7 and the packaged control UI are frozen prototype/diagnostic evidence.
+No task in this sequence is an active product workflow, annotation authority,
+or implementation backlog. Preserve the source and private artifacts unchanged
+until Ingestion parity is demonstrated. Retirement follows parity as a separate,
+explicit cleanup change with no compatibility facade, proxy, adapter, or period
+of dual operation.
 
 ## Existing foundation
 
@@ -71,12 +84,12 @@ Every task must preserve these constraints:
 
 ## Execution tracks
 
-### Foundation
+### Frozen prototype foundation
 
 1. [Private feedback root and record contract](task-1-private-feedback-root-and-record-contract.md)
 2. [Selective automated suggestions](task-2-selective-automated-suggestions.md)
 
-### Superseded automated path
+### Frozen superseded automated path
 
 7. [Superseded automated weak-label design evidence](task-7-automated-weak-label-bootstrap-and-export.md)
 
@@ -85,16 +98,17 @@ implementation/training route is the Ingestion-owned
 `feat/ollama-layout-self-training` task. No further automated-training code
 belongs in References.
 
-### Optional operator-facing path
+### Frozen prototype UI and operator path
 
 3. [Review-draft and feedback HTTP API](task-3-review-draft-and-feedback-http-api.md)
 4. [Focused React review workflow](task-4-focused-react-review-workflow.md)
 5. [Optional human-feedback updates and final-decision binding](task-5-feedback-updates-and-decision-binding.md)
 6. [Optional Garrigue spot-check and release validation](task-6-garrigue-pilot-and-release-validation.md)
 
-Tasks 3–6 may support inspection, aggregate escalation, explicit human feedback,
-or final decision workflows. They remain optional and must not be presented as
-mandatory annotation work.
+Tasks 1–7 are retained only for diagnostic traceability. Tasks 3–6 document the
+frozen UI/operator prototype; they are not available as an active annotation or
+decision-authority path. Do not extend or operate them in parallel with the
+Ingestion-owned replacement.
 
 ## Archived automated definition of done
 

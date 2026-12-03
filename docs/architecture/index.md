@@ -62,6 +62,12 @@ manually maintained page count.
 - `scripts.koios_ref`
 - `scripts.verify_taxonomy_milestone`
 
+The two layout-review entries remain listed only because their frozen prototype
+source and packaged UI are intentionally preserved until verified parity with
+the Ingestion-owned `feat/ollama-layout-self-training` work. They are not active
+architecture migration targets or annotation authority. Retirement follows
+parity by direct removal, without a compatibility facade or dual operation.
+
 [`test__ArchitectureDocumentation.py`](../../tests/test__ArchitectureDocumentation.py)
 validates only this touched slice, including exact coverage, links,
 reachability, and Mermaid presence.

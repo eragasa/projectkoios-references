@@ -10,9 +10,11 @@ and any later algorithm-consumption decision.
 
 ## Ownership correction and feature freeze
 
-References retains this branch only as diagnostic and review evidence. No
-further automated-training code, weak-label dataset implementation, trainer,
-checkpoint, evaluation pipeline, or Ingestion export belongs in this repository.
+References retains this branch only as diagnostic and review evidence. Tasks
+1–7 and the packaged control UI are frozen prototype evidence, not an active
+annotation workflow or authority. No further automated-training code,
+weak-label dataset implementation, trainer, checkpoint, evaluation pipeline, or
+Ingestion export belongs in this repository.
 
 The following existing evidence remains unchanged and diagnostic-only:
 
@@ -23,10 +25,15 @@ The following existing evidence remains unchanged and diagnostic-only:
 - the packaged review UI and optional human-feedback workflow; and
 - documentation, tests, screenshots, and logs already produced for review.
 
-Do not delete, rewrite, remint, promote, or migrate those artifacts as part of
-this ownership correction. In particular, the empty feedback and final-decision
-histories remain unchanged unless a separate explicit human operation is later
-authorized.
+Do not delete, rewrite, remint, promote, or migrate those artifacts before the
+Ingestion-owned implementation reaches verified parity. In particular, the
+empty feedback and final-decision histories remain unchanged. The frozen UI is
+not authorized for new annotation or decision-authority operation.
+
+After parity, References schedules direct retirement of the prototype source,
+entry point, and packaged UI assets through a separate explicit cleanup change.
+There will be no compatibility facade, proxy, adapter, or period of dual
+operation between the References prototype and the Ingestion-owned workflow.
 
 References may continue to inspect immutable evidence, verify confinement and
 lineage, preserve the review UI, and provide source-backed diagnostic fixtures
@@ -38,11 +45,13 @@ checkpoint, claim generalization, or build an Ingestion training export.
 
 - The References worktree contains no new automated-training implementation.
 - Existing packet, drafts, saved results, UI assets, and pilot artifacts remain
-  present and byte-unchanged.
+  present and byte-unchanged until verified Ingestion parity.
 - No model or trainer execution occurs under this task.
 - No private artifact enters Git or a redistributed package.
 - The Ingestion-owned `feat/ollama-layout-self-training` task is the sole active
-  implementation/training route.
+  implementation/training and annotation-ownership route.
+- Prototype retirement occurs only after parity and uses direct removal, not a
+  compatibility facade or dual operation.
 
 ## Archived non-operative design
 

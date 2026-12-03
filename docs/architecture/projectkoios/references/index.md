@@ -5,6 +5,20 @@ bibliographic observations and candidates, accepted identity replay, source
 assets, and deterministic projections without deciding scientific support,
 manuscript use, rights clearance, or publication acceptance.
 
+## Frozen layout-review prototype
+
+`projectkoios.references.control.layout_review`, its assistance package, CLI,
+loopback server, and packaged control UI are frozen prototype/diagnostic
+evidence. Annotation ownership has migrated to the Ingestion-owned
+`feat/ollama-layout-self-training` work. They are not an active References
+workflow or authority.
+
+Preserve the implementation and existing packet, draft, result, UI, and pilot
+evidence unchanged until verified Ingestion parity. After parity, retire the
+References prototype directly through a separate cleanup change. Do not create a
+compatibility facade or operate References and Ingestion annotation paths in
+parallel.
+
 ## Documented modules
 
 - [`asset.application`](asset/application/index.md) — runtime-neutral,

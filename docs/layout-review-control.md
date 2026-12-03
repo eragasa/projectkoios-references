@@ -1,18 +1,28 @@
-# Provisional private layout-review control
+# Frozen provisional private layout-review control
 
-`koios-layout-review-control` is a bounded, References-local, CONTROL-only
-website for inspecting an already prepared private layout packet. It is not a
-canonical Ingestion review contract and does not import or decode
-`projectkoios-ingestion` JSON. A packet producer must copy only the explicitly
-selected display evidence into the schema below while preserving every incoming
-machine, source, page, result, and block ID verbatim.
+**Status:** frozen prototype and diagnostic evidence. Annotation ownership has
+migrated to the Ingestion-owned `feat/ollama-layout-self-training` work. This
+References-local server and packaged UI are not an active annotation workflow,
+product surface, or decision authority.
 
-A decision records local review metadata only. It does not alter the machine
-result and does not establish transcription correctness, reading readiness,
-scientific validity, rights clearance, canonical reference identity,
-publication acceptance, or downstream eligibility.
+Preserve the source, packaged assets, immutable packet, saved generations,
+review drafts, existing Ollama provenance, and private pilot artifacts unchanged
+until the Ingestion implementation reaches verified parity. Do not use the UI
+to create new annotation or decision-authority records during the freeze.
 
-## Runtime roots
+After parity, retire the References entry point, server, and UI directly through
+a separate explicit cleanup change. Do not introduce a compatibility facade,
+proxy, adapter, or period of dual operation.
+
+The material below documents the frozen prototype for reproducibility and
+forensic review only. Historically, `koios-layout-review-control` was a bounded,
+References-local, CONTROL-only website for inspecting an already prepared
+private layout packet. It was never a canonical Ingestion review contract and
+did not establish transcription correctness, reading readiness, scientific
+validity, rights clearance, canonical reference identity, publication
+acceptance, or downstream eligibility.
+
+## Historical runtime roots
 
 Supply three existing, pairwise non-overlapping directories outside every Git
 working tree:
@@ -49,7 +59,7 @@ koios-layout-review-control \
 The server accepts only a loopback bind and loopback `Host` header. It has no
 authentication and must not be proxied or exposed to another machine.
 
-## Browser client
+## Frozen browser client
 
 The browser editor is a TypeScript/React client under the parallel namespace
 `src/typescript/projectkoios/references/control/layout_review`. Reusable packet
@@ -85,7 +95,7 @@ GitHub-flavored Markdown is supported through `remark-gfm`; `$...$` and
 text is preserved as entered and is not resolved or treated as bibliographic
 acceptance. The original machine transcript remains visible and immutable.
 
-## Layout-review assistance
+## Frozen layout-review assistance
 
 Reusable scoring and feedback components live under
 `projectkoios.references.control.layout_review.assistance`. They do not depend
@@ -128,7 +138,7 @@ when the units form an exact, non-repeating partition of all page block IDs.
 Automated suggestions remain non-authoritative and are not feedback or final
 decisions.
 
-## Packet contract
+## Historical packet contract
 
 The exact contract is
 `projectkoios.references.provisional-layout-review-packet@0.2.0`. JSON must be
@@ -190,7 +200,7 @@ Hard bounds include 8 MB packet JSON, 256 pages, 4,096 blocks per page, 256
 overlap records per block, 20 MB per PNG, 250 MB declared aggregate PNG bytes,
 50,000 pixels per dimension, and bounded IDs/text/evidence.
 
-## Decision contract and append behavior
+## Historical decision contract and append behavior
 
 The provisional decision and path-free browser-view contract version is
 `0.3.0`; the packet contract remains `0.2.0`.
@@ -237,7 +247,7 @@ complete decision chain under an exclusive local append lock. Changed packet or
 image evidence, a stale head, broken chain, unsupported root entry, or unavailable
 atomic filesystem primitive stops the append.
 
-## HTTP surface
+## Historical HTTP surface
 
 The fixed local routes are:
 
