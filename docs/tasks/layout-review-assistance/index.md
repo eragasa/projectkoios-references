@@ -104,9 +104,10 @@ as mandatory annotation work.
 
 The primary automated path is complete when:
 
-- pre-call candidate manifests own complete immutable source-fragment definitions
-  and deterministically enumerate split, geometry, region, column, and
-  pairwise-flow candidates; replicas select IDs only;
+- a pre-call page manifest owns exact render/transform, unit memberships,
+  shared region/column candidates, cross-unit endpoints/flow/order, and frozen
+  page baseline evidence; bound unit manifests own source fragments and local
+  candidates; replicas select IDs only;
 - learned targets use the twelve-label retained-group head with canonical
   `prose` plus the separate fragment head for `inline_equation`, `citation`,
   `equation_number`, and non-semantic `none`, and never train incoming `text`,
@@ -118,8 +119,11 @@ The primary automated path is complete when:
   no fragment target;
 - automatic acceptance requires explicit three-replica structural consensus and
   head-specific confidence thresholds;
-- conflicts, low confidence, malformed output, and incomplete lineage are
-  quarantined without blocking unrelated units;
+- closed unit/fragment/page/auxiliary quarantines preserve raw lineage and
+  explicitly named independently valid subtargets without blocking unrelated
+  units;
+- diagnostic Markdown failure is auxiliary-only and cannot block structural
+  training targets;
 - accepted records are labeled `automated_unreviewed` and update only automated
   scoring/training state;
 - private dataset, checkpoint, metric, log, and raw-response roots are confined
@@ -129,10 +133,12 @@ The primary automated path is complete when:
 - Tier 1 may produce one private, non-exportable `bootstrap_smoke` checkpoint
   from validated Garrigue weak labels without claiming accuracy, improvement,
   generalization, or Ingestion eligibility;
-- Tier 2 held-out evaluation is leakage-safe and compared with the frozen
-  geometry baseline;
-- the one-page Garrigue corpus is reported as diagnostic and corpus-incomplete
-  rather than a generalization result;
+- Tier 2 uses accepted targets only, split-specific per-head coverage, multiple
+  untouched test source-family clusters, frozen pre-call baselines, clustered
+  confidence inference, and one-shot test access;
+- the first Garrigue run is reported as diagnostic and corpus-incomplete, and
+  because it covers at most 19 of 28 units it creates no accepted page weak
+  label without a separately validated path for the remainder;
 - strict export carries exact lineage, weak-label authority, coverage,
   quarantine, evaluation, and limitation evidence without private bytes or
   paths;

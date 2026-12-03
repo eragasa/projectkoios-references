@@ -41,16 +41,21 @@ and package quality without requiring a human page decision.
   image, source, document, page, unit, candidate-set, prompt, model, runtime,
   raw-response, threshold, and validator lineage update the
   `automated_unreviewed` scoring state.
-- Verify the pre-call manifest owns complete immutable source-fragment
-  definitions and replicas select only candidate IDs and head-specific scores.
+- Verify the pre-call page manifest owns render/transform, unit memberships,
+  shared page candidates, cross-unit flow/order, and frozen baseline evidence;
+  bound unit manifests own source fragments and replicas select only candidate
+  IDs and head-specific scores.
 - Verify the twelve-label retained-group vocabulary; separate fragment head for
   inline equations, citations, equation numbers, and non-semantic `none`;
   complete positive-plus-none slot score maps; one active slot/target per
   group-child assignment; no parent/removal target; parent-role invariants;
   source-anchored splits; deterministic geometry selection; and distinct
   region/column/pairwise-flow targets.
-- Verify conflicts and low-confidence items enter quarantine and do not update
-  training state.
+- Verify conflicts and low-confidence items enter canonical scoped quarantine,
+  independently valid retained subtargets are explicit, and auxiliary Markdown
+  failure does not change valid structural targets.
+- Verify target counts, empty-head null/not-applicable semantics, distinct
+  group-union/fragment geometry, and unique page order.
 - Verify candidate, dataset, split, checkpoint, and metric identities replay
   deterministically.
 - Verify Tier 1 may create one reproducible private `bootstrap_smoke` checkpoint
@@ -58,8 +63,11 @@ and package quality without requiring a human page decision.
 - Verify the checkpoint reports `diagnostic_corpus_incomplete`,
   `generalization_not_evaluated`, `export_eligible: false`, and ineligibility for
   Ingestion consumption, with no improvement or accuracy claim.
-- When the minimum multi-document corpus exists, verify document-level leakage
-  checks and frozen-geometry-baseline regression metrics.
+- Verify a 19-of-28-unit run produces an incomplete page quarantine and no
+  accepted page weak label.
+- When the minimum multi-document corpus exists, verify accepted-only,
+  split-specific per-head coverage, multiple test source-family clusters,
+  one-shot test access, and clustered baseline-regression confidence metrics.
 
 ## Authority checks
 

@@ -92,6 +92,11 @@ Child-fragment roles are closed and semantic:
 
 There is no generic `continuation`, `equation_body`, or `other_child` role. Role
 compatibility with the selected group and fragment label is validated exactly.
+The semantic roles are exactly `inline_equation`, `citation_marker`, and
+`equation_number`; they require their matching positive fragment labels. The
+remaining closed roles are non-semantic for the fragment head and may accept
+`none`. A `none` selection in a semantic-role slot is quarantined with
+`fragment_none_semantic_role_invalid`; it is never accepted as a negative.
 `display_equation_body` is used only for additional body fragments inside a
 `display_equation` group. `reference_entry` remains distinct from in-text
 `citation`; `page_number` remains distinct from a running `header`, running
@@ -140,14 +145,187 @@ the candidate-set manifest.
 
 ## Structured candidate and weak-label contracts
 
-Before any call, Python persists one canonical candidate-set manifest with these
-exact fields:
+After deterministic page decomposition but before unit candidate manifests or
+any model call, Python persists one canonical page-level candidate manifest:
+
+```json
+{
+  "contract": "projectkoios.references.provisional-layout-page-candidate-set",
+  "version": "0.1.0",
+  "page_candidate_set_id": "layout-page-candidate-set:sha256:<digest>",
+  "source": {
+    "packet_sha256": "<digest>",
+    "machine_id": "<opaque>",
+    "source_id": "<opaque>",
+    "document_id": "<opaque>",
+    "page_id": "<opaque>",
+    "result_id": "<opaque>"
+  },
+  "render": {
+    "image_sha256": "<digest>",
+    "image_width_pixels": 1190,
+    "image_height_pixels": 1684,
+    "source_page_width_points": 595.0,
+    "source_page_height_points": 842.0,
+    "source_to_image_affine": [2.0, 0.0, 0.0, 2.0, 0.0, 0.0],
+    "render_configuration_sha256": "<digest>",
+    "coordinate_space": "image_pixels_top_left"
+  },
+  "unit_memberships": [
+    {
+      "unit_membership_id": "layout-unit-membership:sha256:<unit-0-digest>",
+      "unit_index": 0,
+      "unit_block_ids": ["<opaque-0>"],
+      "source_fragment_ids": [
+        "layout-source-fragment:sha256:<parent-digest>",
+        "layout-source-fragment:sha256:<child-digest>"
+      ],
+      "image_region": [0, 0, 100, 100]
+    },
+    {
+      "unit_membership_id": "layout-unit-membership:sha256:<unit-1-digest>",
+      "unit_index": 1,
+      "unit_block_ids": ["<opaque-1>"],
+      "source_fragment_ids": [
+        "layout-source-fragment:sha256:<other-digest>"
+      ],
+      "image_region": [0, 100, 100, 200]
+    }
+  ],
+  "group_endpoints": [
+    {
+      "page_group_endpoint_id": "layout-page-group-endpoint:sha256:<endpoint-0-digest>",
+      "unit_membership_id": "layout-unit-membership:sha256:<unit-0-digest>",
+      "endpoint_index": 0,
+      "eligible_source_fragment_ids": [
+        "layout-source-fragment:sha256:<parent-digest>",
+        "layout-source-fragment:sha256:<child-digest>"
+      ]
+    },
+    {
+      "page_group_endpoint_id": "layout-page-group-endpoint:sha256:<endpoint-1-digest>",
+      "unit_membership_id": "layout-unit-membership:sha256:<unit-1-digest>",
+      "endpoint_index": 0,
+      "eligible_source_fragment_ids": [
+        "layout-source-fragment:sha256:<other-digest>"
+      ]
+    }
+  ],
+  "page_geometry_candidates": [
+    {
+      "geometry_candidate_id": "layout-geometry-candidate:sha256:<page-digest>",
+      "bounding_box_pixels": [0.0, 0.0, 100.0, 200.0],
+      "derivation": "page_source_geometry"
+    }
+  ],
+  "region_candidates": [
+    {
+      "region_candidate_id": "layout-region-candidate:sha256:<digest>",
+      "region_role": "body",
+      "geometry_candidate_id": "layout-geometry-candidate:sha256:<page-digest>"
+    }
+  ],
+  "column_candidates": [
+    {
+      "column_candidate_id": "layout-column-candidate:sha256:<digest>",
+      "region_candidate_id": "layout-region-candidate:sha256:<digest>",
+      "geometry_candidate_id": "layout-geometry-candidate:sha256:<page-digest>"
+    }
+  ],
+  "flow_edge_candidates": [
+    {
+      "flow_edge_candidate_id": "layout-flow-edge-candidate:sha256:<successor-digest>",
+      "kind": "successor",
+      "from_page_group_endpoint_id": "layout-page-group-endpoint:sha256:<endpoint-0-digest>",
+      "to_page_group_endpoint_id": "layout-page-group-endpoint:sha256:<endpoint-1-digest>"
+    }
+  ],
+  "order_candidates": [
+    {
+      "order_candidate_id": "layout-page-order-candidate:sha256:<digest>",
+      "page_group_endpoint_ids": [
+        "layout-page-group-endpoint:sha256:<endpoint-0-digest>",
+        "layout-page-group-endpoint:sha256:<endpoint-1-digest>"
+      ],
+      "precedence_edge_candidate_ids": [],
+      "successor_edge_candidate_ids": [
+        "layout-flow-edge-candidate:sha256:<successor-digest>"
+      ]
+    }
+  ],
+  "baseline_evidence": {
+    "feature_schema_version": "<version>",
+    "feature_extractor_sha256": "<digest>",
+    "baseline_id": "layout-baseline:sha256:<digest>",
+    "baseline_implementation_version": "<version>",
+    "baseline_configuration_sha256": "<digest>",
+    "region_predictions": [
+      {
+        "page_group_endpoint_id": "layout-page-group-endpoint:sha256:<endpoint-0-digest>",
+        "selected_region_candidate_id": "layout-region-candidate:sha256:<digest>"
+      },
+      {
+        "page_group_endpoint_id": "layout-page-group-endpoint:sha256:<endpoint-1-digest>",
+        "selected_region_candidate_id": "layout-region-candidate:sha256:<digest>"
+      }
+    ],
+    "column_predictions": [
+      {
+        "page_group_endpoint_id": "layout-page-group-endpoint:sha256:<endpoint-0-digest>",
+        "selected_column_candidate_id": "layout-column-candidate:sha256:<digest>"
+      },
+      {
+        "page_group_endpoint_id": "layout-page-group-endpoint:sha256:<endpoint-1-digest>",
+        "selected_column_candidate_id": "layout-column-candidate:sha256:<digest>"
+      }
+    ],
+    "flow_predictions": [
+      {
+        "flow_edge_candidate_id": "layout-flow-edge-candidate:sha256:<successor-digest>",
+        "score": 1.0
+      }
+    ],
+    "selected_page_geometry_candidate_ids": [
+      "layout-geometry-candidate:sha256:<page-digest>"
+    ],
+    "selected_order_candidate_id": "layout-page-order-candidate:sha256:<digest>",
+    "head_applicability": {
+      "page_geometry": "applicable",
+      "region": "applicable",
+      "column": "applicable",
+      "precedence": "not_applicable",
+      "successor": "applicable",
+      "order": "applicable"
+    }
+  },
+  "enumeration": {
+    "version": "<version>",
+    "configuration_sha256": "<digest>",
+    "unit_count": 2
+  }
+}
+```
+
+The page manifest owns exact render bytes, dimensions, coordinate transform,
+unit membership, shared page geometry, regions, columns, cross-unit group
+endpoints, flow edges, order candidates, and page-head baseline evidence.
+Page-geometry derivation is exactly `page_source_geometry`. Unit candidate
+manifests bind the page identity and one membership ID; they do not redefine
+page-shared candidates. Page validation accepts a reading order only when the
+selected retained endpoints and validated precedence/successor edges yield one
+unique total order. A cyclic, disconnected, incomplete, or multiply sortable
+partial order produces page quarantine and no accepted page weak label.
+
+Before any unit call, Python also persists one canonical unit candidate-set
+manifest with these exact fields:
 
 ```json
 {
   "contract": "projectkoios.references.provisional-layout-candidate-set",
   "version": "0.1.0",
   "candidate_set_id": "layout-candidate-set:sha256:<digest>",
+  "page_candidate_set_id": "layout-page-candidate-set:sha256:<digest>",
+  "unit_membership_id": "layout-unit-membership:sha256:<unit-0-digest>",
   "source": {
     "packet_sha256": "<digest>",
     "machine_id": "<opaque>",
@@ -168,7 +346,7 @@ exact fields:
       "end_utf8_byte": 10,
       "source_text_sha256": "<parent-text-digest>",
       "incoming_machine_type": "text",
-      "source_bounding_box": [0.0, 0.0, 1.0, 1.0],
+      "source_bounding_box": [0.0, 0.0, 80.0, 100.0],
       "source_geometry_sha256": "<parent-geometry-digest>",
       "derivation": {
         "kind": "source_block",
@@ -186,7 +364,7 @@ exact fields:
       "end_utf8_byte": 3,
       "source_text_sha256": "<child-text-digest>",
       "incoming_machine_type": "text",
-      "source_bounding_box": [0.0, 0.0, 1.0, 1.0],
+      "source_bounding_box": [80.0, 40.0, 100.0, 60.0],
       "source_geometry_sha256": "<child-geometry-digest>",
       "derivation": {
         "kind": "source_block",
@@ -198,32 +376,33 @@ exact fields:
   "split_candidates": [],
   "geometry_candidates": [
     {
-      "geometry_candidate_id": "layout-geometry-candidate:sha256:<digest>",
+      "geometry_candidate_id": "layout-geometry-candidate:sha256:<group-geometry-digest>",
       "source_fragment_ids": [
         "layout-source-fragment:sha256:<parent-digest>",
         "layout-source-fragment:sha256:<child-digest>"
       ],
-      "bounding_box_pixels": [0.0, 0.0, 1.0, 1.0],
+      "bounding_box_pixels": [0.0, 0.0, 100.0, 100.0],
       "derivation": "source_union"
+    },
+    {
+      "geometry_candidate_id": "layout-geometry-candidate:sha256:<child-geometry-digest>",
+      "source_fragment_ids": [
+        "layout-source-fragment:sha256:<child-digest>"
+      ],
+      "bounding_box_pixels": [80.0, 40.0, 100.0, 60.0],
+      "derivation": "source_box"
     }
   ],
-  "region_candidates": [
-    {
-      "region_candidate_id": "layout-region-candidate:sha256:<digest>",
-      "region_role": "body",
-      "geometry_candidate_id": "layout-geometry-candidate:sha256:<digest>"
-    }
+  "page_region_candidate_ids": [
+    "layout-region-candidate:sha256:<digest>"
   ],
-  "column_candidates": [
-    {
-      "column_candidate_id": "layout-column-candidate:sha256:<digest>",
-      "region_candidate_id": "layout-region-candidate:sha256:<digest>",
-      "geometry_candidate_id": "layout-geometry-candidate:sha256:<digest>"
-    }
+  "page_column_candidate_ids": [
+    "layout-column-candidate:sha256:<digest>"
   ],
   "group_candidates": [
     {
       "group_candidate_id": "layout-group-candidate:sha256:<digest>",
+      "page_group_endpoint_id": "layout-page-group-endpoint:sha256:<endpoint-0-digest>",
       "parent_source_fragment_id": "layout-source-fragment:sha256:<parent-digest>",
       "child_links": [
         {
@@ -231,7 +410,7 @@ exact fields:
           "role": "equation_number"
         }
       ],
-      "geometry_candidate_id": "layout-geometry-candidate:sha256:<digest>",
+      "geometry_candidate_id": "layout-geometry-candidate:sha256:<group-geometry-digest>",
       "region_candidate_id": "layout-region-candidate:sha256:<digest>",
       "column_candidate_id": "layout-column-candidate:sha256:<digest>"
     }
@@ -247,7 +426,7 @@ exact fields:
       "source_fragment_id": "layout-source-fragment:sha256:<child-digest>",
       "start_utf8_byte": 0,
       "end_utf8_byte": 3,
-      "geometry_candidate_id": "layout-geometry-candidate:sha256:<digest>"
+      "geometry_candidate_id": "layout-geometry-candidate:sha256:<child-geometry-digest>"
     }
   ],
   "fragment_label_candidates": [
@@ -259,7 +438,7 @@ exact fields:
       "assignment_role": "equation_number",
       "required_role": "equation_number",
       "source_fragment_id": "layout-source-fragment:sha256:<child-digest>",
-      "geometry_candidate_id": "layout-geometry-candidate:sha256:<digest>",
+      "geometry_candidate_id": "layout-geometry-candidate:sha256:<child-geometry-digest>",
       "equation_number_candidate_id": "layout-equation-number-candidate:sha256:<digest>"
     },
     {
@@ -270,7 +449,7 @@ exact fields:
       "assignment_role": "equation_number",
       "required_role": null,
       "source_fragment_id": "layout-source-fragment:sha256:<child-digest>",
-      "geometry_candidate_id": "layout-geometry-candidate:sha256:<digest>",
+      "geometry_candidate_id": "layout-geometry-candidate:sha256:<child-geometry-digest>",
       "equation_number_candidate_id": null
     }
   ],
@@ -286,13 +465,11 @@ exact fields:
       ]
     }
   ],
-  "flow_edge_candidates": [
-    {
-      "flow_edge_candidate_id": "layout-flow-edge-candidate:sha256:<digest>",
-      "kind": "successor",
-      "from_group_candidate_id": "<opaque>",
-      "to_group_candidate_id": "<opaque>"
-    }
+  "page_flow_edge_candidate_ids": [
+    "layout-flow-edge-candidate:sha256:<successor-digest>"
+  ],
+  "page_order_candidate_ids": [
+    "layout-page-order-candidate:sha256:<digest>"
   ],
   "removal_candidates": [
     {
@@ -334,6 +511,52 @@ exact fields:
       "successor_edge_candidate_ids": []
     }
   ],
+  "baseline_evidence": {
+    "feature_schema_version": "<version>",
+    "feature_extractor_sha256": "<digest>",
+    "baseline_id": "layout-baseline:sha256:<digest>",
+    "baseline_implementation_version": "<version>",
+    "baseline_configuration_sha256": "<digest>",
+    "selected_structure_candidate_id": "layout-structure-candidate:sha256:<digest>",
+    "group_predictions": [
+      {
+        "group_candidate_id": "layout-group-candidate:sha256:<digest>",
+        "selected_group_label": "display_equation",
+        "label_scores": {
+          "caption": 0.0,
+          "display_equation": 1.0,
+          "figure": 0.0,
+          "footer": 0.0,
+          "footnote": 0.0,
+          "header": 0.0,
+          "heading": 0.0,
+          "list": 0.0,
+          "page_number": 0.0,
+          "prose": 0.0,
+          "reference_entry": 0.0,
+          "table": 0.0
+        }
+      }
+    ],
+    "fragment_predictions": [
+      {
+        "fragment_label_slot_id": "layout-fragment-label-slot:sha256:<digest>",
+        "selected_fragment_label_candidate_id": "layout-fragment-label-candidate:sha256:<positive-digest>",
+        "candidate_scores": {
+          "layout-fragment-label-candidate:sha256:<none-digest>": 0.02,
+          "layout-fragment-label-candidate:sha256:<positive-digest>": 0.98
+        }
+      }
+    ],
+    "selected_group_geometry_candidate_ids": [
+      "layout-geometry-candidate:sha256:<group-geometry-digest>"
+    ],
+    "head_applicability": {
+      "group": "applicable",
+      "fragment": "applicable",
+      "geometry": "applicable"
+    }
+  },
   "enumeration": {
     "version": "<version>",
     "configuration_sha256": "<digest>",
@@ -351,7 +574,10 @@ and immutable anchor-manifest digest. The source box and source-geometry digest
 bind the source fragment without creating a content-identity cycle; geometry
 candidates then reference source-fragment IDs. Geometry derivations are exactly
 `source_box`, `source_union`, `anchored_line_segment`, or
-`bounded_source_transform`. Equation-number binding kinds are exactly
+`bounded_source_transform`. A group candidate uses its exact union geometry;
+a positive fragment-label candidate uses a distinct geometry candidate covering
+only its source fragment or anchored span. Equation-number binding kinds are
+exactly
 `dedicated_child` and `embedded_span`. Flow-edge kinds are exactly `precedence`
 and `successor`. Removal reasons are exactly `duplicate_machine_fragment` and
 `source_backed_decoration_artifact`; neither is a semantic fallback class.
@@ -373,8 +599,9 @@ equation number has a non-null equation-number candidate and a
 candidate and one eligible text-bearing parent. A `none` candidate has null
 fragment label, required role, and equation-number candidate, but retains the
 same source fragment, candidate parent, group-child assignment role, and
-geometry context for negative training. Every candidate is constructed before
-inference.
+geometry context for negative training. It is accepted only when that assignment
+role is non-semantic; selection under a semantic role quarantines the slot.
+Every candidate is constructed before inference.
 
 Each fragment-label slot groups all and only the positive candidates eligible
 for one source-fragment/parent/assignment-role context plus exactly one
@@ -407,17 +634,22 @@ and nested fields are:
     "page_id": "<opaque>",
     "result_id": "<opaque>",
     "image_sha256": "<digest>",
-    "image_width": 1,
-    "image_height": 1
+    "image_width": 1190,
+    "image_height": 1684
   },
   "unit": {
     "unit_index": 0,
     "unit_block_ids": ["<opaque>"],
-    "source_fragment_ids": ["layout-source-fragment:sha256:<digest>"],
-    "source_order_indexes": [0],
+    "source_fragment_ids": [
+      "layout-source-fragment:sha256:<parent-digest>",
+      "layout-source-fragment:sha256:<child-digest>"
+    ],
+    "source_order_indexes": [0, 1],
     "source_geometry_sha256": "<digest>",
-    "image_region": [0, 0, 1, 1],
+    "image_region": [0, 0, 100, 100],
     "construction_version": "<version>",
+    "page_candidate_set_id": "layout-page-candidate-set:sha256:<digest>",
+    "unit_membership_id": "layout-unit-membership:sha256:<unit-0-digest>",
     "candidate_set_id": "layout-candidate-set:sha256:<digest>"
   },
   "suggestion": {
@@ -427,23 +659,6 @@ and nested fields are:
         "group_candidate_id": "layout-group-candidate:sha256:<digest>",
         "canonical_layout_label": "display_equation",
         "classification_scores": {
-          "caption": 0.0,
-          "display_equation": 1.0,
-          "figure": 0.0,
-          "footer": 0.0,
-          "footnote": 0.0,
-          "header": 0.0,
-          "heading": 0.0,
-          "list": 0.0,
-          "page_number": 0.0,
-          "prose": 0.0,
-          "reference_entry": 0.0,
-          "table": 0.0
-        },
-        "selected_label_score": 1.0,
-        "normalized_entropy": 0.0,
-        "method_disagreement_score": 0.0,
-        "deterministic_baseline_scores": {
           "caption": 0.0,
           "display_equation": 1.0,
           "figure": 0.0,
@@ -466,9 +681,7 @@ and nested fields are:
         "candidate_scores": {
           "layout-fragment-label-candidate:sha256:<none-digest>": 0.02,
           "layout-fragment-label-candidate:sha256:<positive-digest>": 0.98
-        },
-        "selected_score": 0.98,
-        "normalized_entropy": 0.141441
+        }
       }
     ],
     "split_candidate_ids": [],
@@ -485,8 +698,29 @@ and nested fields are:
         "score": 1.0
       }
     ],
-    "diagnostic_markdown": null,
-    "structural_signature": "layout-structure:sha256:<digest>"
+    "diagnostic_markdown": null
+  },
+  "derived_metrics": {
+    "computed_by": "python",
+    "version": "<version>",
+    "baseline_id": "layout-baseline:sha256:<digest>",
+    "structural_signature": "layout-structure:sha256:<digest>",
+    "group_metrics": [
+      {
+        "group_candidate_id": "layout-group-candidate:sha256:<digest>",
+        "selected_score": 1.0,
+        "normalized_entropy": 0.0,
+        "baseline_js_divergence": 0.0
+      }
+    ],
+    "fragment_metrics": [
+      {
+        "fragment_label_slot_id": "layout-fragment-label-slot:sha256:<digest>",
+        "selected_score": 0.98,
+        "normalized_entropy": 0.141441,
+        "baseline_js_divergence": 0.0
+      }
+    ]
   },
   "inference": {
     "prompt_version": "<version>",
@@ -507,6 +741,12 @@ and nested fields are:
     "validators": [
       {"name": "<name>", "version": "<version>", "status": "pass"}
     ]
+  },
+  "auxiliary_markdown_validation": {
+    "status": "not_provided",
+    "validator_id": "layout-markdown-validator:sha256:<digest>",
+    "auxiliary_markdown_id": null,
+    "quarantine_id": null
   },
   "lineage": {
     "predecessor_candidate_id": null,
@@ -529,7 +769,11 @@ occur in the bound
 candidate-set manifest. The replica selects IDs and emits group-head scores; it
 does not emit or echo source-fragment definitions, coordinates, source offsets,
 group definitions, child-link definitions, regions, or columns. Any such
-model-defined or echoed object is an unknown field and is quarantined.
+model-defined or echoed object is an unknown field and is quarantined. Models
+do not emit baseline predictions, entropy, divergence, disagreement, target
+counts, or structural signatures. Python computes those values from canonical
+score maps and frozen pre-call baseline evidence under a versioned metrics
+implementation.
 
 The selected group candidate owns parent/child membership and semantic roles.
 Its child source fragments partition its non-parent source fragments. Every
@@ -561,6 +805,13 @@ Three replica candidates produce exactly one aggregate record:
   "disposition": "accepted",
   "candidate_ids": ["<seed-17>", "<seed-43>", "<seed-101>"],
   "structural_signature": "layout-structure:sha256:<digest>",
+  "target_counts": {
+    "active_group_count": 1,
+    "active_group_child_slot_count": 1,
+    "positive_fragment_count": 1,
+    "none_fragment_count": 0,
+    "removal_count": 0
+  },
   "consensus": {
     "replicas_required": 3,
     "replicas_passed": 3,
@@ -569,6 +820,7 @@ Three replica candidates produce exactly one aggregate record:
     "mean_group_label_score": 0.95,
     "mean_group_normalized_entropy": 0.20,
     "maximum_group_pairwise_js_divergence": 0.05,
+    "fragment_metrics_status": "applicable",
     "minimum_fragment_label_score": 0.90,
     "mean_fragment_label_score": 0.95,
     "mean_fragment_normalized_entropy": 0.20,
@@ -580,6 +832,14 @@ Three replica candidates produce exactly one aggregate record:
   "reason_codes": []
 }
 ```
+
+`active_group_count` must be positive for an accepted unit. When
+`active_group_child_slot_count` is zero, `fragment_metrics_status` is exactly
+`not_applicable`, every fragment score/entropy/divergence field is `null`, no
+fragment weak-label record exists, and fragment thresholds are skipped. This is
+the only empty-head threshold exception. When the count is positive, status is
+`applicable`, all fragment metrics are non-null, thresholds apply, and the sum
+of positive and `none` fragment counts equals the active slot count.
 
 Every accepted fragment-head result additionally produces this canonical
 head-specific record. The example is a positive equation number:
@@ -601,7 +861,7 @@ head-specific record. The example is a positive equation number:
   "source_fragment_id": "layout-source-fragment:sha256:<digest>",
   "equation_number_candidate_id": "layout-equation-number-candidate:sha256:<digest>",
   "binding_kind": "dedicated_child",
-  "geometry_candidate_id": "layout-geometry-candidate:sha256:<digest>",
+  "geometry_candidate_id": "layout-geometry-candidate:sha256:<child-geometry-digest>",
   "source_span": {
     "source_id": "<opaque>",
     "document_id": "<opaque>",
@@ -648,6 +908,8 @@ record:
   "version": "0.1.0",
   "page_weak_label_id": "layout-page-weak-label:sha256:<digest>",
   "authority_status": "automated_unreviewed",
+  "page_candidate_set_id": "layout-page-candidate-set:sha256:<digest>",
+  "selected_order_candidate_id": "layout-page-order-candidate:sha256:<digest>",
   "source": {
     "packet_sha256": "<digest>",
     "machine_id": "<opaque>",
@@ -656,33 +918,60 @@ record:
     "page_id": "<opaque>",
     "result_id": "<opaque>"
   },
-  "unit_weak_label_ids": ["layout-weak-label:sha256:<digest>"],
+  "unit_candidate_set_ids": [
+    "layout-candidate-set:sha256:<digest>",
+    "layout-candidate-set:sha256:<unit-1-candidate-digest>"
+  ],
+  "unit_weak_label_ids": [
+    "layout-weak-label:sha256:<digest>",
+    "layout-weak-label:sha256:<unit-1-label-digest>"
+  ],
   "fragment_weak_label_ids": [
     "layout-fragment-weak-label:sha256:<digest>"
   ],
-  "top_level_group_candidate_ids": ["layout-group-candidate:sha256:<digest>"],
+  "target_counts": {
+    "active_group_count": 2,
+    "active_group_child_slot_count": 1,
+    "positive_fragment_count": 1,
+    "none_fragment_count": 0,
+    "removal_count": 0
+  },
+  "top_level_group_candidate_ids": [
+    "layout-group-candidate:sha256:<digest>",
+    "layout-group-candidate:sha256:<group-1-digest>"
+  ],
   "region_assignments": [
     {
-      "group_candidate_id": "<opaque>",
-      "region_candidate_id": "<opaque>",
+      "group_candidate_id": "layout-group-candidate:sha256:<digest>",
+      "region_candidate_id": "layout-region-candidate:sha256:<digest>",
+      "region_role": "body"
+    },
+    {
+      "group_candidate_id": "layout-group-candidate:sha256:<group-1-digest>",
+      "region_candidate_id": "layout-region-candidate:sha256:<digest>",
       "region_role": "body"
     }
   ],
   "column_assignments": [
     {
-      "group_candidate_id": "<opaque>",
-      "column_candidate_id": "<opaque>"
+      "group_candidate_id": "layout-group-candidate:sha256:<digest>",
+      "column_candidate_id": "layout-column-candidate:sha256:<digest>"
+    },
+    {
+      "group_candidate_id": "layout-group-candidate:sha256:<group-1-digest>",
+      "column_candidate_id": "layout-column-candidate:sha256:<digest>"
     }
   ],
   "precedence_edge_candidate_ids": [
     "layout-flow-edge-candidate:sha256:<digest>"
   ],
   "successor_edge_candidate_ids": [
-    "layout-flow-edge-candidate:sha256:<digest>"
+    "layout-flow-edge-candidate:sha256:<successor-digest>"
   ],
   "source_fragment_ids": [
     "layout-source-fragment:sha256:<parent-digest>",
-    "layout-source-fragment:sha256:<child-digest>"
+    "layout-source-fragment:sha256:<child-digest>",
+    "layout-source-fragment:sha256:<other-digest>"
   ],
   "fragment_assignments": [
     {
@@ -697,6 +986,13 @@ record:
       "assignment": "group_child",
       "group_candidate_id": "layout-group-candidate:sha256:<digest>",
       "role": "equation_number",
+      "removal_candidate_id": null
+    },
+    {
+      "source_fragment_id": "layout-source-fragment:sha256:<other-digest>",
+      "assignment": "group_parent",
+      "group_candidate_id": "layout-group-candidate:sha256:<group-1-digest>",
+      "role": null,
       "removal_candidate_id": null
     }
   ],
@@ -730,16 +1026,17 @@ shortcut is permitted. Fragment-head agreement and confidence are computed
 separately and never pooled into group-label metrics.
 
 An accepted record must use the literal values shown for `authority_status` and
-`disposition`. A failed aggregate uses a separate
-`projectkoios.references.provisional-layout-weak-label-quarantine` contract,
-`disposition: "quarantined"`, no weak-label authority, the same candidate IDs,
-and one or more closed reason codes. It cannot appear in accepted dataset
-records. Initial reason codes are exactly:
+`disposition`. Every failed unit, fragment, page, or auxiliary target uses the
+closed generic quarantine contract below, has no label authority, and names one
+or more closed reason codes. A quarantined target cannot appear as an accepted
+dataset target. Initial reason codes are exactly:
 
 - `contract_invalid`;
 - `packet_stale`;
+- `page_manifest_invalid`;
 - `id_mismatch`;
 - `geometry_invalid`;
+- `geometry_scope_mismatch`;
 - `fragment_assignment_invalid`;
 - `flow_invalid`;
 - `region_assignment_invalid`;
@@ -751,6 +1048,7 @@ records. Initial reason codes are exactly:
 - `fragment_parent_missing`;
 - `fragment_parent_ineligible`;
 - `fragment_none_semantic_present`;
+- `fragment_none_semantic_role_invalid`;
 - `fragment_slot_incomplete`;
 - `fragment_slot_inactive`;
 - `fragment_slot_missing`;
@@ -762,6 +1060,12 @@ records. Initial reason codes are exactly:
 - `display_equation_number_multiple`;
 - `inline_equation_number_present`;
 - `graph_cycle`;
+- `page_order_incomplete`;
+- `page_order_not_unique`;
+- `target_count_invalid`;
+- `empty_head_semantics_invalid`;
+- `baseline_evidence_missing`;
+- `baseline_applicability_invalid`;
 - `markdown_invalid`;
 - `provider_failure`;
 - `lineage_incomplete`;
@@ -775,6 +1079,87 @@ records. Initial reason codes are exactly:
 - `fragment_divergence_above_threshold`;
 - `geometry_candidate_disagreement`; and
 - `validator_warning`.
+
+All quarantine scopes use this one canonical schema:
+
+```json
+{
+  "contract": "projectkoios.references.provisional-layout-quarantine",
+  "version": "0.1.0",
+  "quarantine_id": "layout-quarantine:sha256:<digest>",
+  "authority_status": "automated_quarantine_no_label_authority",
+  "disposition": "quarantined",
+  "target_scope": "fragment",
+  "source": {
+    "packet_sha256": "<digest>",
+    "machine_id": "<opaque>",
+    "source_id": "<opaque>",
+    "document_id": "<opaque>",
+    "page_id": "<opaque>",
+    "result_id": "<opaque>"
+  },
+  "target_ids": {
+    "page_candidate_set_id": "layout-page-candidate-set:sha256:<digest>",
+    "page_order_candidate_id": null,
+    "unit_membership_id": "layout-unit-membership:sha256:<unit-0-digest>",
+    "unit_candidate_set_id": "layout-candidate-set:sha256:<digest>",
+    "fragment_label_slot_id": "layout-fragment-label-slot:sha256:<digest>",
+    "auxiliary_markdown_id": null
+  },
+  "replica_candidate_ids": ["<seed-17>", "<seed-43>", "<seed-101>"],
+  "failed_validators": [
+    {
+      "validator_id": "layout-validator:sha256:<digest>",
+      "name": "<name>",
+      "version": "<version>",
+      "status": "fail"
+    }
+  ],
+  "reason_codes": ["fragment_label_score_below_threshold"],
+  "raw_lineage": [
+    {
+      "prompt_version": "<version>",
+      "prompt_sha256": "<digest>",
+      "model_name": "<name>",
+      "model_digest": "<digest>",
+      "runtime_version": "<version>",
+      "inference_configuration_sha256": "<digest>",
+      "request_id": "<opaque>",
+      "result_id": "<opaque>",
+      "raw_response_id": "<opaque>",
+      "raw_response_sha256": "<digest>"
+    }
+  ],
+  "retained_subtarget_ids": {
+    "unit_weak_label_ids": ["layout-weak-label:sha256:<digest>"],
+    "fragment_weak_label_ids": [],
+    "page_weak_label_ids": [],
+    "auxiliary_markdown_ids": []
+  },
+  "identity": {
+    "algorithm": "sha256_canonical_json_without_identity_fields",
+    "material_sha256": "<digest>"
+  }
+}
+```
+
+`target_scope` is exactly `unit`, `fragment`, `page`, or
+`auxiliary_markdown`. Non-applicable target IDs are `null`; applicable IDs are
+mandatory. `material_sha256` is the SHA-256 of canonical JSON excluding
+`quarantine_id` and the complete `identity` object; `quarantine_id` uses that
+same digest with the stated prefix. Reason codes are sorted and
+unique, failed validators are complete, and raw lineage retains every available
+provider identity; a provider failure uses null unavailable result/raw fields
+under the exact failure contract rather than omitting them.
+
+A unit quarantine rejects that unit's structural/group targets and all dependent
+fragment targets. A fragment quarantine may retain an independently valid unit
+group target unless the failed fragment is a required display-equation number,
+in which case the parent unit also quarantines. A page quarantine retains
+independently valid unit and fragment weak labels but creates no page weak label.
+An auxiliary-Markdown quarantine retains every valid structural target. A
+retained subtarget must be named explicitly; quarantine never implies partial
+acceptance by omission.
 
 No candidate, weak-label, or quarantine field may contain an absolute path. Raw
 provider bodies and image bytes remain in private evidence storage and are
@@ -794,10 +1179,14 @@ A candidate cannot enter the weak-label dataset unless all validators pass:
    `citation`, and `equation_number`, plus non-semantic `none`; `text`,
    `paragraph`, and `other` remain source evidence only; `abstain` always
    quarantines; unknown labels and roles fail closed.
-4. **Candidate-set validator:** the manifest contains the complete immutable
-   source-fragment registry and every structure, group, split, removal, geometry,
-   equation-number, fragment-label, fragment-label-slot, region, column, and
-   flow ID. Every slot contains all eligible positive IDs plus exactly one
+4. **Candidate-set validator:** the page manifest owns exact render identity,
+   dimensions, transform, unit membership, shared region/column candidates,
+   cross-unit endpoints, flow/order candidates, and page baseline evidence.
+   Every unit manifest binds exactly one page manifest and unit membership,
+   contains the complete immutable source-fragment registry and every local
+   structure, group, split, removal, geometry, equation-number, fragment-label,
+   and fragment-label-slot ID, and references rather than redefines page-shared
+   candidates. Every slot contains all eligible positive IDs plus exactly one
    context-bound `none` ID. Replica output selects only IDs and complete
    per-slot scores; any model-defined or echoed
    source-fragment object, candidate object, shortened ID, omitted ID, or
@@ -809,7 +1198,10 @@ A candidate cannot enter the weak-label dataset unless all validators pass:
    approximated.
 6. **Geometry validator:** selected geometry-candidate IDs resolve to finite,
    positive-area, in-page boxes bound to source evidence and the stated image
-   region. Provider-emitted free coordinates are invalid.
+   region. Group geometry is the exact deterministic union for the selected
+   group; each positive fragment geometry resolves only to that fragment's
+   source box or anchored span and cannot reuse the group union. Provider-emitted
+   free coordinates are invalid.
 7. **Fragment-assignment validator:** every active source fragment in the
    selected structure has exactly one `fragment_assignment`: retained-group
    parent, retained-group child with one closed role, or enumerated removal.
@@ -833,16 +1225,20 @@ A candidate cannot enter the weak-label dataset unless all validators pass:
 9. **Region/column validator:** every retained top-level group has exactly one
    pre-enumerated region and column assignment, each with complete source and
    geometry lineage.
-10. **Flow validator:** precedence and successor endpoints are retained
-    top-level groups; precedence is acyclic; successor in/out degree is at most
-    one; each region's successor edges form a path covering its groups exactly;
+10. **Flow validator:** precedence and successor endpoints resolve through the
+    page manifest to retained top-level groups; precedence is acyclic; successor
+    in/out degree is at most one; each region's successor edges form a path
+    covering its groups exactly; and the complete page graph has exactly one
+    total order. A partial order with multiple topological sorts is quarantined,
     and no absolute page-position target is accepted.
 11. **Acyclicity validator:** the complete parent-child, precedence, and
     successor graphs are acyclic and all structural paths terminate.
-12. **Markdown validator:** bounded UTF-8 Markdown, no raw HTML, no invented
-    citation strings or equation numbers, and deterministic source-number
-    safeguards. Markdown failure quarantines the auxiliary text even when a
-    non-text structural label could otherwise be retained.
+12. **Auxiliary Markdown validator:** when diagnostic Markdown is present, a
+    separate validator checks bounded UTF-8, no raw HTML, no invented citation
+    strings or equation numbers, and deterministic source-number safeguards.
+    Failure creates only an `auxiliary_markdown` quarantine and discards the
+    auxiliary target; it does not fail or downgrade otherwise valid structural,
+    group, fragment, geometry, region, column, or flow targets.
 13. **Provider validator:** loopback endpoint, expected runtime/model digest,
     bounded configuration, request/result identities, and raw-response identity
     all match.
@@ -850,9 +1246,11 @@ A candidate cannot enter the weak-label dataset unless all validators pass:
     model, runtime, response, candidate-set, validator, threshold, dataset, and
     predecessor identities form one complete immutable chain.
 
-Validation is fail-closed. A validator error, unsupported version, missing raw
-response, stale packet, or incomplete page partition produces quarantine rather
-than a partial accepted record.
+Structural validation is fail-closed. A structural validator error, unsupported
+version, missing raw response, stale packet, or incomplete page partition
+produces structural quarantine rather than partial structural acceptance. The
+auxiliary Markdown validator is deliberately outside the structural validator
+set because Markdown is excluded from layout training.
 
 ## Deterministic candidate enumeration
 
@@ -881,6 +1279,28 @@ column is accepted from a model. The candidate count, neighborhood radius,
 fragment alternatives, split anchors, geometry transforms, region/column
 alternatives, and flow-edge alternatives are versioned and hard-bounded. A unit
 whose candidate set exceeds a bound is quarantined without an Ollama call.
+
+## Frozen deterministic baseline evidence
+
+Page and unit manifests bind feature-schema versions, feature-extractor digest,
+baseline implementation/configuration identities, and complete precomputed
+baseline outputs before any model call. Baseline evidence covers every
+export-gated head that is applicable: group type, fragment semantics, group and
+fragment geometry, region, column, precedence, successor, and total order.
+Model output cannot add, replace, or recompute baseline evidence.
+
+Python computes selected scores, normalized entropy, model/baseline
+disagreement, replica divergence, target counts, and metric applicability from
+canonical model score maps and frozen baseline outputs. The computation version
+and baseline ID are part of every candidate, metric, checkpoint, and export
+identity.
+
+Per-head baseline applicability is exactly `applicable` or `not_applicable`.
+A head is `not_applicable` only when the manifest contains zero active targets
+for it; its baseline prediction and comparison metric fields are then null. An
+export gate evaluates only heads marked `applicable`, and every evaluated head
+must have frozen predictions and sufficient accepted held-out coverage in every
+required split.
 
 ## Replication and self-consistency
 
@@ -925,9 +1345,14 @@ with reason codes. There is no majority-vote acceptance. Quarantined units may
 be included in aggregate diagnostics or optional human spot-check queues but do
 not update automated scoring or training state.
 
-Corrected Markdown is excluded from deterministic-layout training by default.
-It may be retained as diagnostic output; using it as a later text target requires
-a separate contract and thresholds.
+Corrected Markdown is excluded from deterministic-layout training. Auxiliary
+validation status is exactly `not_provided`, `passed`, or `quarantined`;
+quarantined status requires an auxiliary quarantine ID and passed status requires
+an auxiliary Markdown ID. It may be retained only as an independently validated
+diagnostic auxiliary artifact.
+Malformed or unsafe Markdown receives an `auxiliary_markdown` quarantine while
+valid structural weak labels remain unchanged. Using Markdown as a later text
+target requires a separate task, contract, authority decision, and thresholds.
 
 ## Prior-draft migration treatment
 
@@ -988,7 +1413,8 @@ The trainer configuration binds:
 - smoothing, regularization, learning-rate, epoch, and early-stop settings;
 - random seeds;
 - class weighting and missing-class behavior;
-- geometry-baseline identity;
+- frozen pre-call page/unit baseline identities, feature schema/extractor
+  versions, per-head baseline outputs, and applicability states;
 - metric definitions and threshold profile; and
 - software and runtime identities.
 
@@ -1064,21 +1490,37 @@ page/document-leakage-safe held-out evaluation or a generalization claim. It may
 support schema, lineage, validator, consensus, quarantine, resumability, and one
 private `bootstrap_smoke` trainer/checkpoint diagnostic only.
 
-Before checkpoint comparison may claim held-out diagnostic improvement, the
-private corpus must contain at least:
+Before checkpoint comparison may claim held-out improvement or generalization,
+the private corpus must contain at least:
 
-- six distinct source documents representing at least three layout families;
-- thirty total pages and three hundred accepted-or-quarantined review units;
-- four train documents, one validation document, and one untouched test
-  document, with no work or source family crossing splits;
-- at least twenty accepted examples for every trained retained-group label;
-- at least fifty accepted examples for each trained positive fragment label and
-  at least fifty accepted `none` examples for the fragment head; and
-- at least fifty positive and fifty negative examples for every other trained
-  fragment-link or flow-edge head.
+- twelve distinct source documents representing at least four layout families;
+- sixty total pages and six hundred accepted review units; quarantined units do
+  not count toward any sufficiency threshold;
+- five train documents, two validation documents, and five untouched test
+  documents from five distinct test source-family clusters, with no work,
+  revision, near duplicate, or source family crossing splits;
+- for every evaluated retained-group label: at least twenty accepted train,
+  five accepted validation, and five accepted test targets;
+- for every evaluated fragment state (`inline_equation`, `citation`,
+  `equation_number`, and `none`): at least fifty accepted train, ten accepted
+  validation, and ten accepted test targets;
+- for every other evaluated binary fragment-role, geometry, region, column,
+  precedence, or successor head: at least fifty positive and fifty negative
+  accepted train targets, ten positive and ten negative validation targets, and
+  ten positive and ten negative test targets; and
+- for every evaluated page-level order head: at least twenty accepted train,
+  five accepted validation, and ten accepted test page targets with unique total
+  orders.
+
+Model family, features, thresholds, hyperparameters, stopping, checkpoint
+selection, and evaluated-head list are chosen using train and validation only,
+then frozen by content identity. The untouched test split is opened exactly
+once after freezing; no test-driven retry, threshold change, head removal, or
+checkpoint reselection is permitted. Quarantined and incomplete targets are
+reported but never counted as accepted coverage.
 
 If these minima are not met, the run reports `diagnostic_corpus_incomplete` and
-produces no downstream training export.
+produces no downstream training export or generalization claim.
 
 ## Geometry-baseline regression gate
 
@@ -1087,8 +1529,10 @@ baseline on the identical held-out split. A checkpoint is export-eligible only
 when:
 
 - packet/ID/fragment-assignment/flow/acyclicity validity is `100%`;
-- paired bootstrap analysis reports a positive lower 95% confidence bound for
-  the change in retained-group macro F1;
+- paired confidence analysis resamples document/source-family clusters, never
+  units or pages independently, and reports a positive lower 95% bound for the
+  change in retained-group macro F1 across at least five untouched test
+  clusters;
 - retained-group macro F1 improves by at least `0.03`;
 - no evaluated retained-group label F1 decreases by more than `0.02`;
 - retained-group multiclass log loss improves by at least `0.02`;
@@ -1098,8 +1542,10 @@ when:
 - every other trained fragment-role, region, column, precedence, or successor head
   reports its own F1/log-loss change and no precision or recall decrease greater
   than `0.02`;
-- abstention, quarantine, class coverage, and corpus limitations are reported;
-  and
+- split-specific accepted-target coverage, null/not-applicable heads,
+  abstention, quarantine, and corpus limitations are reported;
+- the test split was accessed once only after train/validation selection was
+  frozen; and
 - repeated training from the same inputs reproduces checkpoint and metric
   identities exactly.
 
@@ -1112,7 +1558,8 @@ not establish human accuracy or scientific validity.
 Construct one canonical, content-addressed export containing only:
 
 - contract and schema versions;
-- source packet/image/unit identities without private paths or image bytes;
+- source packet/image/render/page-manifest/unit-membership identities without
+  private paths or image bytes;
 - accepted `automated_unreviewed` canonical semantic labels and exact
   confidence/consensus fields;
 - source-backed inline-equation, citation, equation-number, `none`, split,
@@ -1122,7 +1569,8 @@ Construct one canonical, content-addressed export containing only:
 - quarantine and abstention counts, without exporting quarantined or excluded
   targets as labels;
 - feature, candidate-enumerator, validator, threshold, trainer, dataset, split,
-  checkpoint, baseline, and metric identities;
+  checkpoint, frozen per-head baseline output/applicability, and metric
+  identities;
 - complete source-to-label lineage and raw-response content identities;
 - corpus limitations and the explicit non-human authority status; and
 - an export digest and fragment-assignment report.
@@ -1152,13 +1600,18 @@ The first Garrigue execution is then bounded as follows:
    limit.
 5. Save every success or failure immediately and resume without repeating a
    validated replica.
-6. Produce accepted or quarantined weak-label records and a page-level fragment
-   assignment report.
-7. If the accepted weak-label dataset is nonempty, train exactly one private
+6. Produce accepted or quarantined unit/fragment records and a page-level
+   fragment-assignment report.
+7. Because this run covers at most 19 of the 28 page units, mark the page report
+   incomplete and quarantined and create no accepted page weak label. An
+   accepted page record requires a separately validated path for all remaining
+   units under the same page manifest and unique-total-order validator.
+8. If the accepted unit/fragment weak-label dataset is nonempty, train exactly
+   one private
    `bootstrap_smoke` checkpoint using one model family, one fixed configuration,
    one fixed seed, and at most three epochs; replay it once and require identical
    checkpoint identity.
-8. Mark the checkpoint `export_eligible: false`,
+9. Mark the checkpoint `export_eligible: false`,
    `generalization_not_evaluated`, and `diagnostic_corpus_incomplete`; create no
    Ingestion export from the one-page corpus.
 
@@ -1223,7 +1676,31 @@ Fake-client and contract tests must prove at least:
 - prior generic equation/order/box/role outputs remain diagnostic-only;
 - three fake replicas must agree on every semantic and structural candidate ID;
 - group-head and fragment-head threshold/metric calculations remain separate,
-  and each threshold miss produces the exact closed quarantine reason; and
+  and each threshold miss produces the exact closed quarantine reason;
+- page manifests bind exact render transform, unit memberships, shared
+  regions/columns, cross-unit endpoints/flow, and unit-manifest references;
+- page-order validation accepts one unique total order and quarantines cyclic,
+  incomplete, disconnected, or multiply sortable partial orders;
+- `none` is accepted only for non-semantic assignment roles and quarantines for
+  inline-equation, citation-marker, or equation-number roles;
+- target counts equal active structures; a zero-child unit has null
+  `not_applicable` fragment metrics and no fragment record, while a nonempty head
+  cannot skip thresholds;
+- generic quarantine records validate all four scopes, content-derived IDs,
+  failed validators, closed reasons, raw lineage, and explicit retained
+  subtargets;
+- invalid diagnostic Markdown creates only auxiliary quarantine and leaves valid
+  structural target identities unchanged;
+- group-union and child/span-only geometry are distinct, and every positive
+  fragment geometry resolves exactly to its source fragment/span;
+- baseline/feature evidence predates calls, model output cannot supply derived
+  metrics, Python metric recomputation is exact, and per-head applicability is
+  enforced;
+- quarantined targets never count toward corpus minima, every evaluated head
+  meets train/validation/test accepted coverage, clustered confidence resamples
+  document/source-family clusters, and test access is one-shot after freezing;
+- a 19-of-28-unit first run can retain valid unit/fragment targets but must
+  produce an incomplete page quarantine and no page weak label; and
 - Tier 1 checkpoint construction rejects quarantined labels, excluded target
   classes, incomplete lineage, or any export/consumption request.
 
@@ -1241,9 +1718,17 @@ Fake-client and contract tests must prove at least:
   source-span invariants are exact.
 - Fragment-label slots are complete pre-call candidate partitions and activate
   one-for-one only for selected group-child assignments; parents and removals
-  never produce fragment-head targets.
-- Page-level region, column, precedence, and successor targets are distinct,
-  candidate-selected, complete, and graph-valid.
+  never produce fragment-head targets; `none` is accepted only for non-semantic
+  roles.
+- Target counts and null/not-applicable empty-head semantics are exact.
+- Unit, fragment, page, and auxiliary quarantines use one closed canonical
+  schema and preserve independently valid subtargets only when explicitly named.
+- Auxiliary Markdown failure never blocks otherwise valid structural training
+  targets.
+- Frozen baseline outputs and Python-derived metrics are bound before acceptance.
+- Page-level render, membership, region, column, endpoint, flow, baseline, and
+  unique-total-order evidence is pre-call, candidate-selected, complete, and
+  graph-valid.
 - Low-confidence, conflicting, malformed, stale, or incomplete items are
   quarantined without blocking other units.
 - No human page decision or per-unit feedback is required for weak-label
@@ -1253,7 +1738,9 @@ Fake-client and contract tests must prove at least:
   generalization.
 - Splits, geometry, regions, columns, and flow edges are selected only from
   deterministic source-backed candidates.
-- Held-out evaluation is document- and source-family-separated.
+- Held-out evaluation uses accepted targets only, split-specific per-head
+  coverage, multiple untouched test documents/source-family clusters, clustered
+  confidence inference, and one-shot test access.
 - Geometry-baseline regression thresholds are explicit and reproducible.
 - The strict export cannot be mistaken for an Ingestion algorithm update.
 - Private data and checkpoints never enter Git or a redistributed artifact.
@@ -1261,19 +1748,25 @@ Fake-client and contract tests must prove at least:
 ## Stop conditions
 
 Stop on any non-loopback provider, model/runtime digest mismatch, source-ID or
-packet mutation, missing raw-response identity, validator bypass, noncanonical
-record, unknown or excluded target label, unknown fragment role, any
+packet mutation, page render/transform/membership mismatch, missing raw-response
+identity, validator bypass, noncanonical record, unknown or excluded target
+label, unknown fragment role, any
 replica-defined or echoed source-fragment/candidate object, free provider
 coordinates, unanchored split, unanchored or missing display-equation number,
 numbered inline equation, an isolated inline-equation/citation fragment without
 an eligible parent, a semantic label attached to `none`, an incomplete slot
 candidate set or score map, a fragment target for a parent/removal/inactive
 slot, a group child without exactly one fragment target, embedded semantics
-attached to an unsplit parent, incomplete fragment assignment, invalid
-region/column
-assignment, cyclic or non-covering flow graph, repeated unit across splits,
-source-family leakage, a bootstrap checkpoint presented as evaluated or
+attached to an unsplit parent, incomplete fragment assignment, invalid target
+counts or empty-head semantics, missing or post-call baseline evidence, invalid
+region/column assignment, cyclic/non-covering/non-unique page order, repeated
+unit across splits, source-family leakage, quarantined targets counted toward
+sufficiency, insufficient split-specific head coverage, test access before
+freezing or more than once, a bootstrap checkpoint presented as evaluated or
 exportable, insufficient corpus for a `held_out_evaluated` checkpoint,
 nonreproducible checkpoint, baseline regression, unbounded model-call plan,
 private-path disclosure, or export that could imply human review or direct
 Ingestion mutation.
+
+Auxiliary Markdown failure is not a run stop; it creates only an auxiliary
+quarantine and structural processing continues.
