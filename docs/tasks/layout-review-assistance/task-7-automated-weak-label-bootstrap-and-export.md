@@ -279,7 +279,8 @@ any model call, Python persists one canonical page-level candidate manifest:
         "selected_column_candidate_id": "layout-column-candidate:sha256:<digest>"
       }
     ],
-    "flow_predictions": [
+    "precedence_predictions": [],
+    "successor_predictions": [
       {
         "flow_edge_candidate_id": "layout-flow-edge-candidate:sha256:<successor-digest>",
         "score": 1.0
@@ -309,9 +310,11 @@ any model call, Python persists one canonical page-level candidate manifest:
 The page manifest owns exact render bytes, dimensions, coordinate transform,
 unit membership, shared page geometry, regions, columns, cross-unit group
 endpoints, flow edges, order candidates, and page-head baseline evidence.
-Page-geometry derivation is exactly `page_source_geometry`. Unit candidate
-manifests bind the page identity and one membership ID; they do not redefine
-page-shared candidates. Page validation accepts a reading order only when the
+Page-geometry derivation is exactly `page_source_geometry`. Precedence and
+successor baseline predictions use separate arrays; a `not_applicable` head has
+an empty array and no selected edge. Unit candidate manifests bind the page
+identity and one membership ID; they do not redefine page-shared candidates.
+Page validation accepts a reading order only when the
 selected retained endpoints and validated precedence/successor edges yield one
 unique total order. A cyclic, disconnected, incomplete, or multiply sortable
 partial order produces page quarantine and no accepted page weak label.
@@ -820,8 +823,10 @@ no eligible parent use quarantine, not `none` and not a top-level group. No
 synthetic fragment is allowed. Precedence and successor selections reference
 pre-enumerated flow-edge candidate IDs only.
 
-Three passing replica group predictions produce an independent canonical group
-weak-label record before any fragment threshold is considered:
+Three passing replica group predictions produce an independently addressed
+canonical group weak-label record. Optional fragment thresholds do not govern
+this record, but every required fragment dependency must pass before its
+`disposition` can be `accepted`:
 
 ```json
 {
@@ -845,6 +850,13 @@ weak-label record before any fragment threshold is considered:
   "canonical_group_label": "display_equation",
   "group_geometry_candidate_id": "layout-geometry-candidate:sha256:<group-geometry-digest>",
   "selected_split_candidate_ids": [],
+  "required_fragment_dependency": {
+    "status": "satisfied",
+    "fragment_label_slot_ids": [
+      "layout-fragment-label-slot:sha256:<digest>"
+    ],
+    "required_fragment_label": "equation_number"
+  },
   "region_candidate_id": "layout-region-candidate:sha256:<digest>",
   "column_candidate_id": "layout-column-candidate:sha256:<digest>",
   "replica_candidate_ids": [
@@ -870,10 +882,19 @@ weak-label record before any fragment threshold is considered:
 ```
 
 A group weak label is independently content-addressed and trainable. It owns the
-group-semantic, split-selection, and group-geometry targets. For a display
-equation it establishes only those group-head targets; the unit is not
-structurally complete and no page record is possible until the required
-equation-number fragment target also passes.
+group-semantic, split-selection, and group-geometry targets. The dependency
+status is exactly `not_applicable` with an empty slot list and null required
+label, or `satisfied` with the complete required slot list and closed required
+label. In this first contract every `display_equation` requires exactly one
+`equation_number` dependency. Failure or quarantine of that slot prevents the
+dependent group record from being accepted. Other optional fragment failures do
+not revoke an otherwise valid group record, but they prevent a complete unit
+aggregate.
+
+Required group/fragment composition is validated without an identity cycle: the
+group record names the pre-call fragment slot and dependency status, not the
+fragment weak-label ID; the fragment record names the accepted group ID. Python
+validates and publishes the required accepted pair as one dataset transition.
 
 After independently accepted group and fragment records exist, three replica
 candidates produce one complete unit aggregate:
@@ -1185,10 +1206,12 @@ dataset target. Initial reason codes are exactly:
 - `fragment_label_score_below_threshold`;
 - `fragment_entropy_above_threshold`;
 - `fragment_divergence_above_threshold`;
+- `required_fragment_dependency_failed`;
 - `geometry_candidate_disagreement`; and
 - `validator_warning`.
 
-All quarantine scopes use this one canonical schema:
+All quarantine scopes use this one canonical schema. This first example is an
+optional fragment failure whose independently accepted group is retained:
 
 ```json
 {
@@ -1209,9 +1232,10 @@ All quarantine scopes use this one canonical schema:
   "target_ids": {
     "page_candidate_set_id": "layout-page-candidate-set:sha256:<digest>",
     "page_order_candidate_id": null,
-    "unit_membership_id": "layout-unit-membership:sha256:<unit-0-digest>",
-    "unit_candidate_set_id": "layout-candidate-set:sha256:<digest>",
-    "fragment_label_slot_id": "layout-fragment-label-slot:sha256:<digest>",
+    "unit_membership_id": "layout-unit-membership:sha256:<optional-unit-digest>",
+    "unit_candidate_set_id": "layout-candidate-set:sha256:<optional-unit-digest>",
+    "group_candidate_id": "layout-group-candidate:sha256:<optional-group-digest>",
+    "fragment_label_slot_id": "layout-fragment-label-slot:sha256:<optional-slot-digest>",
     "auxiliary_markdown_id": null
   },
   "replica_candidate_ids": [
@@ -1243,7 +1267,9 @@ All quarantine scopes use this one canonical schema:
     }
   ],
   "retained_subtarget_ids": {
-    "group_weak_label_ids": ["layout-group-weak-label:sha256:<digest>"],
+    "group_weak_label_ids": [
+      "layout-group-weak-label:sha256:<optional-group-label-digest>"
+    ],
     "fragment_weak_label_ids": [],
     "unit_aggregate_ids": [],
     "page_weak_label_ids": [],
@@ -1252,6 +1278,79 @@ All quarantine scopes use this one canonical schema:
   "identity": {
     "algorithm": "sha256_canonical_json_without_identity_fields",
     "material_sha256": "<digest>"
+  }
+}
+```
+
+A required display-equation-number failure uses the same schema but retains no
+dependent group label:
+
+```json
+{
+  "contract": "projectkoios.references.provisional-layout-quarantine",
+  "version": "0.1.0",
+  "quarantine_id": "layout-quarantine:sha256:<required-dependency-digest>",
+  "authority_status": "automated_quarantine_no_label_authority",
+  "disposition": "quarantined",
+  "target_scope": "fragment",
+  "source": {
+    "packet_sha256": "<digest>",
+    "machine_id": "<opaque>",
+    "source_id": "<opaque>",
+    "document_id": "<opaque>",
+    "page_id": "<opaque>",
+    "result_id": "<opaque>"
+  },
+  "target_ids": {
+    "page_candidate_set_id": "layout-page-candidate-set:sha256:<digest>",
+    "page_order_candidate_id": null,
+    "unit_membership_id": "layout-unit-membership:sha256:<unit-0-digest>",
+    "unit_candidate_set_id": "layout-candidate-set:sha256:<digest>",
+    "group_candidate_id": "layout-group-candidate:sha256:<digest>",
+    "fragment_label_slot_id": "layout-fragment-label-slot:sha256:<digest>",
+    "auxiliary_markdown_id": null
+  },
+  "replica_candidate_ids": [
+    "layout-weak-label-candidate:sha256:<seed-17-digest>",
+    "layout-weak-label-candidate:sha256:<seed-43-digest>",
+    "layout-weak-label-candidate:sha256:<seed-101-digest>"
+  ],
+  "failed_validators": [
+    {
+      "validator_id": "layout-validator:sha256:<required-dependency-digest>",
+      "name": "required_fragment_dependency",
+      "version": "<version>",
+      "status": "fail"
+    }
+  ],
+  "reason_codes": [
+    "fragment_label_score_below_threshold",
+    "required_fragment_dependency_failed"
+  ],
+  "raw_lineage": [
+    {
+      "prompt_version": "<version>",
+      "prompt_sha256": "<digest>",
+      "model_name": "<name>",
+      "model_digest": "<digest>",
+      "runtime_version": "<version>",
+      "inference_configuration_sha256": "<digest>",
+      "request_id": "<opaque>",
+      "result_id": "<opaque>",
+      "raw_response_id": "<opaque>",
+      "raw_response_sha256": "<digest>"
+    }
+  ],
+  "retained_subtarget_ids": {
+    "group_weak_label_ids": [],
+    "fragment_weak_label_ids": [],
+    "unit_aggregate_ids": [],
+    "page_weak_label_ids": [],
+    "auxiliary_markdown_ids": []
+  },
+  "identity": {
+    "algorithm": "sha256_canonical_json_without_identity_fields",
+    "material_sha256": "<required-dependency-digest>"
   }
 }
 ```
@@ -1266,14 +1365,15 @@ provider identity; a provider failure uses null unavailable result/raw fields
 under the exact failure contract rather than omitting them.
 
 A unit quarantine caused by invalid group/assignment structure rejects dependent
-group and fragment targets. A fragment quarantine may retain an independently
-accepted group weak label, but it creates no partial unit aggregate. If the
-failed fragment is required for a display equation, the group weak label remains
-valid group-head evidence while unit completion fails. A page quarantine retains
-independently valid group/fragment weak labels and complete unit aggregates but
-creates no page weak label. An auxiliary-Markdown quarantine retains every valid
-structural target. A retained subtarget must be named explicitly; quarantine
-never implies partial acceptance by omission.
+group and fragment targets. An optional fragment quarantine may retain an
+independently accepted group weak label, but it creates no partial unit
+aggregate. If the failed fragment is the required display-equation-number slot,
+its dependent group label is not accepted or retained, and no unit aggregate or
+page label may reference it. A page quarantine retains independently valid
+group/fragment weak labels and complete unit aggregates but creates no page weak
+label. An auxiliary-Markdown quarantine retains every valid structural target.
+A retained subtarget must be named explicitly; quarantine never implies partial
+acceptance by omission.
 
 No candidate, weak-label, or quarantine field may contain an absolute path. Raw
 provider bodies and image bytes remain in private evidence storage and are
@@ -1334,8 +1434,12 @@ A candidate cannot enter the weak-label dataset unless all validators pass:
    state has no semantic label or required role. Embedded inline-equation,
    citation, or equation-number semantics require a distinct deterministic
    pre-call split child fragment and cannot attach to an unsplit group parent.
-   An isolated inline equation or citation without an eligible parent is
-   quarantined.
+   A group record with a required fragment dependency cannot be accepted unless
+   that slot's fragment record passes every fragment threshold and validator;
+   failure emits `required_fragment_dependency_failed`, retains no dependent
+   group label, and cannot create a unit aggregate. Optional fragment failure
+   does not revoke an independently accepted group label. An isolated inline
+   equation or citation without an eligible parent is quarantined.
 9. **Region/column validator:** every retained top-level group has exactly one
    pre-enumerated region and column assignment, each with complete source and
    geometry lineage.
@@ -1798,7 +1902,8 @@ Fake-client and contract tests must prove at least:
   fields while retaining the same source-fragment, parent, assignment-role, and
   geometry context, and remains a negative state rather than a semantic label;
 - an unnumbered display equation is quarantined with
-  `display_equation_number_missing` under the first-contract scope;
+  `display_equation_number_missing` and retains no dependent group weak label
+  under the first-contract scope;
 - split fragments bind source/document/page/block IDs, use valid UTF-8 anchor
   boundaries, partition bytes exactly, and reject missing, overlapping, gapped,
   or cross-page anchors;
@@ -1824,9 +1929,10 @@ Fake-client and contract tests must prove at least:
   and each threshold miss produces the exact closed quarantine reason;
 - page manifests bind exact render transform, unit memberships, shared
   regions/columns, cross-unit endpoints/flow, and unit-manifest references;
-- one cross-object invariant test resolves every manifest, endpoint, candidate,
-  edge, order, baseline, group-label, fragment-label, aggregate, page, and
-  quarantine reference across all canonical JSON examples;
+- one cross-object invariant test resolves the fully expanded manifest,
+  endpoint, candidate, selected edge/order, baseline, group-label,
+  fragment-label, aggregate, and page chain and validates both optional and
+  required fragment-quarantine composition examples;
 - page-order validation accepts one unique total order and quarantines cyclic,
   incomplete, disconnected, or multiply sortable partial orders;
 - `none` is accepted only for non-semantic assignment roles and quarantines for
@@ -1834,12 +1940,15 @@ Fake-client and contract tests must prove at least:
 - target counts equal active structures; a zero-child unit has null
   `not_applicable` fragment metrics and no fragment record, while a nonempty head
   cannot skip thresholds;
-- independent group weak labels pass without fragment thresholds, fragment
-  records reference accepted group labels, complete unit aggregates reference
-  both, and page records reference complete unit aggregates;
-- fragment quarantine can retain an accepted group weak label while creating no
-  partial unit aggregate; generic quarantine records validate all four scopes,
-  content-derived IDs, failed validators, closed reasons, raw lineage, and
+- independent group weak labels pass without optional fragment thresholds;
+  required display-equation-number dependencies must pass before group
+  acceptance, fragment records reference accepted group labels, complete unit
+  aggregates reference both, and page records reference complete unit
+  aggregates;
+- optional fragment quarantine can retain an accepted group weak label while
+  creating no partial unit aggregate; required display-equation-number failure
+  retains no dependent group label; generic quarantine records validate all four
+  scopes, content-derived IDs, failed validators, closed reasons, raw lineage, and
   explicit retained subtargets;
 - invalid diagnostic Markdown creates only auxiliary quarantine and leaves valid
   structural target identities unchanged;
@@ -1877,8 +1986,9 @@ Fake-client and contract tests must prove at least:
   group/fragment artifacts; group records own group/split/group-geometry targets,
   fragment records own role/fragment/fragment-geometry targets, and page records
   reference complete unit aggregates and own region/column/flow/order targets;
-  fragment quarantine may retain group
-  evidence without manufacturing a partial unit aggregate.
+  optional fragment quarantine may retain group evidence without manufacturing
+  a partial unit aggregate, while required display-equation-number failure
+  invalidates its dependent group.
 - Display-equation, inline-equation, citation, equation-number, parent-role, and
   source-span invariants are exact.
 - Fragment-label slots are complete pre-call candidate partitions and activate
@@ -1924,13 +2034,15 @@ coordinates, unanchored split, unanchored or missing display-equation number,
 numbered inline equation, an isolated inline-equation/citation fragment without
 an eligible parent, a semantic label attached to `none`, an incomplete slot
 candidate set or score map, a fragment target for a parent/removal/inactive
-slot, a group child without exactly one fragment target, a fragment record
-without an accepted parent group label, a partial unit aggregate, embedded
+slot, a group child without exactly one fragment target, an accepted group with
+an unsatisfied required fragment dependency, retention of a group whose required
+fragment failed, a fragment record without an accepted parent group label, a
+partial unit aggregate, embedded
 semantics attached to an unsplit parent, incomplete fragment assignment, invalid
 target counts or empty-head semantics, missing or post-call baseline evidence,
-invalid region/column assignment, cyclic/non-covering/non-unique page order, repeated
-unit across splits, source-family leakage, quarantined targets counted toward
-sufficiency, insufficient split-specific head coverage, test access before
+invalid region/column assignment, cyclic/non-covering/non-unique page order,
+repeated unit across splits, source-family leakage, quarantined targets counted
+toward sufficiency, insufficient split-specific head coverage, test access before
 freezing or more than once, a bootstrap checkpoint presented as evaluated or
 exportable, insufficient corpus for a `held_out_evaluated` checkpoint,
 nonreproducible checkpoint, baseline regression, unbounded model-call plan,

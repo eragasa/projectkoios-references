@@ -646,7 +646,7 @@ def test__courses_architecture_and_tests_mirror_every_public_class() -> None:
 
 
 def test__layout_task_7_examples__resolve_cross_object_references() -> None:
-    """Keep the canonical weak-label examples mutually resolvable."""
+    """Validate the expanded weak-label chain and dependency examples."""
     task = (
         REPOSITORY
         / "docs"
@@ -659,7 +659,7 @@ def test__layout_task_7_examples__resolve_cross_object_references() -> None:
         task.read_text(encoding="utf-8"),
         re.DOTALL,
     )
-    assert len(blocks) == 8
+    assert len(blocks) == 9
     (
         page_manifest,
         unit_manifest,
@@ -668,7 +668,8 @@ def test__layout_task_7_examples__resolve_cross_object_references() -> None:
         unit_aggregate,
         fragment_label,
         page_label,
-        quarantine,
+        optional_fragment_quarantine,
+        required_fragment_quarantine,
     ) = (json.loads(block) for block in blocks)
 
     regions = {
@@ -707,8 +708,13 @@ def test__layout_task_7_examples__resolve_cross_object_references() -> None:
         assert group["region_candidate_id"] in regions
         assert group["column_candidate_id"] in columns
 
+    assert not any(
+        edge["kind"] == "precedence"
+        for edge in page_manifest["flow_edge_candidates"]
+    )
     assert replica["suggestion"]["precedence_edges"] == []
     assert page_label["precedence_edge_candidate_ids"] == []
+    assert page_manifest["baseline_evidence"]["precedence_predictions"] == []
     assert page_manifest["baseline_evidence"]["head_applicability"][
         "precedence"
     ] == "not_applicable"
@@ -716,7 +722,17 @@ def test__layout_task_7_examples__resolve_cross_object_references() -> None:
         item["flow_edge_candidate_id"]
         for item in replica["suggestion"]["successor_edges"]
     }
+    baseline_successors = {
+        item["flow_edge_candidate_id"]
+        for item in page_manifest["baseline_evidence"][
+            "successor_predictions"
+        ]
+    }
     assert selected_successors <= set(flow)
+    assert baseline_successors <= set(flow)
+    assert all(
+        flow[item]["kind"] == "successor" for item in baseline_successors
+    )
     assert set(page_label["successor_edge_candidate_ids"]) <= set(flow)
     selected_order_id = page_label["selected_order_candidate_id"]
     assert selected_order_id in orders
@@ -764,6 +780,14 @@ def test__layout_task_7_examples__resolve_cross_object_references() -> None:
     assert group_label["selected_split_candidate_ids"] == replica[
         "suggestion"
     ]["split_candidate_ids"]
+    required_dependency = group_label["required_fragment_dependency"]
+    assert required_dependency == {
+        "status": "satisfied",
+        "fragment_label_slot_ids": [
+            fragment_label["fragment_label_slot_id"]
+        ],
+        "required_fragment_label": "equation_number",
+    }
     assert fragment_label["parent_group_weak_label_id"] == group_label[
         "group_weak_label_id"
     ]
@@ -802,9 +826,29 @@ def test__layout_task_7_examples__resolve_cross_object_references() -> None:
     assert fragment_label["fragment_weak_label_id"] in page_label[
         "fragment_weak_label_ids"
     ]
-    assert group_label["group_weak_label_id"] in quarantine[
+    optional_retained = optional_fragment_quarantine[
         "retained_subtarget_ids"
-    ]["group_weak_label_ids"]
+    ]
+    assert optional_retained["group_weak_label_ids"]
+    assert optional_retained["fragment_weak_label_ids"] == []
+    assert optional_retained["unit_aggregate_ids"] == []
+    assert optional_fragment_quarantine["target_ids"]["group_candidate_id"]
+
+    required_target_ids = required_fragment_quarantine["target_ids"]
+    assert required_target_ids["group_candidate_id"] == group_candidate_id
+    assert required_target_ids["fragment_label_slot_id"] == fragment_label[
+        "fragment_label_slot_id"
+    ]
+    assert required_fragment_quarantine["reason_codes"] == [
+        "fragment_label_score_below_threshold",
+        "required_fragment_dependency_failed",
+    ]
+    assert all(
+        not retained
+        for retained in required_fragment_quarantine[
+            "retained_subtarget_ids"
+        ].values()
+    )
 
     unit_heads = unit_manifest["baseline_evidence"]["head_applicability"]
     assert set(unit_heads) == {
