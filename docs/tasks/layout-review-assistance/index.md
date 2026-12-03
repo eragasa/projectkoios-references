@@ -124,8 +124,9 @@ The primary automated path is complete when:
   units;
 - diagnostic Markdown failure is auxiliary-only and cannot block structural
   training targets;
-- accepted records are labeled `automated_unreviewed` and update only automated
-  scoring/training state;
+- independently accepted group, fragment, and page targets are labeled
+  `automated_unreviewed`; fragment quarantine may retain group evidence without
+  a partial unit record; complete unit aggregates carry no label authority;
 - private dataset, checkpoint, metric, log, and raw-response roots are confined
   and non-redistributable;
 - trainer configuration, document-level splits, checkpoints, and metrics are

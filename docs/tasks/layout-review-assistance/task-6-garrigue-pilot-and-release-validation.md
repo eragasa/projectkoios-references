@@ -52,10 +52,13 @@ and package quality without requiring a human page decision.
   source-anchored splits; deterministic geometry selection; and distinct
   region/column/pairwise-flow targets.
 - Verify conflicts and low-confidence items enter canonical scoped quarantine,
-  independently valid retained subtargets are explicit, and auxiliary Markdown
-  failure does not change valid structural targets.
+  independently valid group weak labels survive fragment quarantine without a
+  partial unit aggregate, retained subtargets are explicit, and auxiliary
+  Markdown failure does not change valid structural targets.
 - Verify target counts, empty-head null/not-applicable semantics, distinct
-  group-union/fragment geometry, and unique page order.
+  group-union/fragment geometry, unique page order, and frozen baseline outputs
+  for roles, split selection, group/fragment geometry, region, column, flow, and
+  order.
 - Verify candidate, dataset, split, checkpoint, and metric identities replay
   deterministically.
 - Verify Tier 1 may create one reproducible private `bootstrap_smoke` checkpoint

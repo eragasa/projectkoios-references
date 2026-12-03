@@ -548,13 +548,44 @@ manifest with these exact fields:
         }
       }
     ],
+    "semantic_role_predictions": [
+      {
+        "child_source_fragment_id": "layout-source-fragment:sha256:<child-digest>",
+        "selected_role": "equation_number",
+        "role_scores": {
+          "body_continuation": 0.0,
+          "citation_marker": 0.0,
+          "display_equation_body": 0.0,
+          "equation_number": 1.0,
+          "figure_body": 0.0,
+          "figure_caption": 0.0,
+          "footer_fragment": 0.0,
+          "footnote_body": 0.0,
+          "header_fragment": 0.0,
+          "heading_continuation": 0.0,
+          "inline_equation": 0.0,
+          "list_item": 0.0,
+          "page_number_fragment": 0.0,
+          "reference_entry_body": 0.0,
+          "table_body": 0.0,
+          "table_caption": 0.0
+        }
+      }
+    ],
+    "split_selection_predictions": [],
     "selected_group_geometry_candidate_ids": [
       "layout-geometry-candidate:sha256:<group-geometry-digest>"
     ],
+    "selected_fragment_geometry_candidate_ids": [
+      "layout-geometry-candidate:sha256:<child-geometry-digest>"
+    ],
     "head_applicability": {
-      "group": "applicable",
-      "fragment": "applicable",
-      "geometry": "applicable"
+      "group_semantics": "applicable",
+      "fragment_semantics": "applicable",
+      "semantic_role": "applicable",
+      "split_selection": "not_applicable",
+      "group_geometry": "applicable",
+      "fragment_geometry": "applicable"
     }
   },
   "enumeration": {
@@ -624,7 +655,7 @@ and nested fields are:
 {
   "contract": "projectkoios.references.provisional-layout-weak-label-candidate",
   "version": "0.1.0",
-  "candidate_id": "layout-weak-label-candidate:sha256:<digest>",
+  "candidate_id": "layout-weak-label-candidate:sha256:<seed-17-digest>",
   "authority_status": "automated_candidate",
   "source": {
     "packet_sha256": "<digest>",
@@ -686,15 +717,10 @@ and nested fields are:
     ],
     "split_candidate_ids": [],
     "removal_candidate_ids": [],
-    "precedence_edges": [
-      {
-        "flow_edge_candidate_id": "layout-flow-edge-candidate:sha256:<digest>",
-        "score": 1.0
-      }
-    ],
+    "precedence_edges": [],
     "successor_edges": [
       {
-        "flow_edge_candidate_id": "layout-flow-edge-candidate:sha256:<digest>",
+        "flow_edge_candidate_id": "layout-flow-edge-candidate:sha256:<successor-digest>",
         "score": 1.0
       }
     ],
@@ -794,16 +820,80 @@ no eligible parent use quarantine, not `none` and not a top-level group. No
 synthetic fragment is allowed. Precedence and successor selections reference
 pre-enumerated flow-edge candidate IDs only.
 
-Three replica candidates produce exactly one aggregate record:
+Three passing replica group predictions produce an independent canonical group
+weak-label record before any fragment threshold is considered:
 
 ```json
 {
-  "contract": "projectkoios.references.provisional-layout-weak-label",
+  "contract": "projectkoios.references.provisional-layout-group-weak-label",
   "version": "0.1.0",
-  "weak_label_id": "layout-weak-label:sha256:<digest>",
+  "group_weak_label_id": "layout-group-weak-label:sha256:<digest>",
   "authority_status": "automated_unreviewed",
   "disposition": "accepted",
-  "candidate_ids": ["<seed-17>", "<seed-43>", "<seed-101>"],
+  "source": {
+    "packet_sha256": "<digest>",
+    "machine_id": "<opaque>",
+    "source_id": "<opaque>",
+    "document_id": "<opaque>",
+    "page_id": "<opaque>",
+    "result_id": "<opaque>"
+  },
+  "page_candidate_set_id": "layout-page-candidate-set:sha256:<digest>",
+  "unit_candidate_set_id": "layout-candidate-set:sha256:<digest>",
+  "group_candidate_id": "layout-group-candidate:sha256:<digest>",
+  "page_group_endpoint_id": "layout-page-group-endpoint:sha256:<endpoint-0-digest>",
+  "canonical_group_label": "display_equation",
+  "group_geometry_candidate_id": "layout-geometry-candidate:sha256:<group-geometry-digest>",
+  "selected_split_candidate_ids": [],
+  "region_candidate_id": "layout-region-candidate:sha256:<digest>",
+  "column_candidate_id": "layout-column-candidate:sha256:<digest>",
+  "replica_candidate_ids": [
+    "layout-weak-label-candidate:sha256:<seed-17-digest>",
+    "layout-weak-label-candidate:sha256:<seed-43-digest>",
+    "layout-weak-label-candidate:sha256:<seed-101-digest>"
+  ],
+  "consensus": {
+    "replicas_required": 3,
+    "replicas_passed": 3,
+    "exact_group_candidate_agreement": true,
+    "exact_group_label_agreement": true,
+    "minimum_group_label_score": 0.90,
+    "mean_group_label_score": 0.95,
+    "mean_group_normalized_entropy": 0.20,
+    "maximum_group_pairwise_js_divergence": 0.05
+  },
+  "baseline_id": "layout-baseline:sha256:<digest>",
+  "validator_set_id": "layout-validator-set:sha256:<digest>",
+  "threshold_profile_id": "layout-weak-label-thresholds:sha256:<digest>",
+  "dataset_predecessor_id": null
+}
+```
+
+A group weak label is independently content-addressed and trainable. It owns the
+group-semantic, split-selection, and group-geometry targets. For a display
+equation it establishes only those group-head targets; the unit is not
+structurally complete and no page record is possible until the required
+equation-number fragment target also passes.
+
+After independently accepted group and fragment records exist, three replica
+candidates produce one complete unit aggregate:
+
+```json
+{
+  "contract": "projectkoios.references.provisional-layout-unit-aggregate",
+  "version": "0.1.0",
+  "unit_aggregate_id": "layout-unit-aggregate:sha256:<digest>",
+  "authority_status": "automated_aggregate_no_label_authority",
+  "disposition": "complete",
+  "page_candidate_set_id": "layout-page-candidate-set:sha256:<digest>",
+  "unit_candidate_set_id": "layout-candidate-set:sha256:<digest>",
+  "group_weak_label_ids": ["layout-group-weak-label:sha256:<digest>"],
+  "fragment_weak_label_ids": ["layout-fragment-weak-label:sha256:<digest>"],
+  "candidate_ids": [
+    "layout-weak-label-candidate:sha256:<seed-17-digest>",
+    "layout-weak-label-candidate:sha256:<seed-43-digest>",
+    "layout-weak-label-candidate:sha256:<seed-101-digest>"
+  ],
   "structural_signature": "layout-structure:sha256:<digest>",
   "target_counts": {
     "active_group_count": 1,
@@ -833,7 +923,7 @@ Three replica candidates produce exactly one aggregate record:
 }
 ```
 
-`active_group_count` must be positive for an accepted unit. When
+`active_group_count` must be positive for a complete unit aggregate. When
 `active_group_child_slot_count` is zero, `fragment_metrics_status` is exactly
 `not_applicable`, every fragment score/entropy/divergence field is `null`, no
 fragment weak-label record exists, and fragment thresholds are skipped. This is
@@ -852,13 +942,15 @@ head-specific record. The example is a positive equation number:
   "authority_status": "automated_unreviewed",
   "training_state": "positive",
   "fragment_label": "equation_number",
-  "parent_unit_weak_label_id": "layout-weak-label:sha256:<digest>",
+  "page_candidate_set_id": "layout-page-candidate-set:sha256:<digest>",
+  "unit_candidate_set_id": "layout-candidate-set:sha256:<digest>",
+  "parent_group_weak_label_id": "layout-group-weak-label:sha256:<digest>",
   "parent_group_candidate_id": "layout-group-candidate:sha256:<digest>",
   "assignment_role": "equation_number",
   "required_role": "equation_number",
   "fragment_label_slot_id": "layout-fragment-label-slot:sha256:<digest>",
   "fragment_label_candidate_id": "layout-fragment-label-candidate:sha256:<positive-digest>",
-  "source_fragment_id": "layout-source-fragment:sha256:<digest>",
+  "source_fragment_id": "layout-source-fragment:sha256:<child-digest>",
   "equation_number_candidate_id": "layout-equation-number-candidate:sha256:<digest>",
   "binding_kind": "dedicated_child",
   "geometry_candidate_id": "layout-geometry-candidate:sha256:<child-geometry-digest>",
@@ -872,7 +964,11 @@ head-specific record. The example is a positive equation number:
     "source_text_sha256": "<digest>"
   },
   "consensus": {
-    "candidate_ids": ["<seed-17>", "<seed-43>", "<seed-101>"],
+    "candidate_ids": [
+      "layout-weak-label-candidate:sha256:<seed-17-digest>",
+      "layout-weak-label-candidate:sha256:<seed-43-digest>",
+      "layout-weak-label-candidate:sha256:<seed-101-digest>"
+    ],
     "replicas_required": 3,
     "replicas_passed": 3,
     "exact_fragment_label_agreement": true,
@@ -886,9 +982,10 @@ head-specific record. The example is a positive equation number:
 }
 ```
 
-The fragment record is not a top-level group and does not add another source
-fragment assignment. Its source fragment already has exactly one `group_child`
-assignment under the named parent. Positive records use one of the three
+The fragment record owns the semantic-role, fragment-semantic, and
+fragment-geometry targets. It is not a top-level group and does not add another
+source fragment assignment. Its source fragment already has exactly one
+`group_child` assignment under the named parent. Positive records use one of the three
 semantic labels and their required roles. Inline-equation and citation records
 have null `equation_number_candidate_id` and `binding_kind`; equation-number
 records require both. A `none` record has
@@ -922,9 +1019,13 @@ record:
     "layout-candidate-set:sha256:<digest>",
     "layout-candidate-set:sha256:<unit-1-candidate-digest>"
   ],
-  "unit_weak_label_ids": [
-    "layout-weak-label:sha256:<digest>",
-    "layout-weak-label:sha256:<unit-1-label-digest>"
+  "unit_aggregate_ids": [
+    "layout-unit-aggregate:sha256:<digest>",
+    "layout-unit-aggregate:sha256:<unit-1-aggregate-digest>"
+  ],
+  "group_weak_label_ids": [
+    "layout-group-weak-label:sha256:<digest>",
+    "layout-group-weak-label:sha256:<group-1-label-digest>"
   ],
   "fragment_weak_label_ids": [
     "layout-fragment-weak-label:sha256:<digest>"
@@ -962,9 +1063,7 @@ record:
       "column_candidate_id": "layout-column-candidate:sha256:<digest>"
     }
   ],
-  "precedence_edge_candidate_ids": [
-    "layout-flow-edge-candidate:sha256:<digest>"
-  ],
+  "precedence_edge_candidate_ids": [],
   "successor_edge_candidate_ids": [
     "layout-flow-edge-candidate:sha256:<successor-digest>"
   ],
@@ -1004,9 +1103,10 @@ record:
 }
 ```
 
-Region assignments, column assignments, precedence edges, and successor edges
-are distinct targets. A page record is accepted only when every active source
-fragment selected by its structure candidates has exactly one
+The page weak label owns the region, column, precedence, successor, and total-
+order targets. Region assignments, column assignments, precedence edges, and
+successor edges are distinct targets. A page record is accepted only when every
+active source fragment selected by its structure candidates has exactly one
 `fragment_assignment`: retained-group parent, retained-group child with one
 closed role, or enumerated removal. Active split source fragments replace their
 unsplit whole-block fragment alternative, and fragment labeling does not create
@@ -1016,9 +1116,16 @@ referenced candidate IDs must be pre-enumerated, every region/column assignment
 is total for retained groups, precedence is acyclic,
 and successor edges form one source-anchored reading-flow path per disconnected
 page region. No page record is assembled from a mixture of accepted and
-quarantined structural units. Unit labels that are independently valid may
-remain usable for their specific target while the incomplete page-level record
-is quarantined.
+quarantined structural units. Independently valid group and fragment weak labels
+remain usable for their specific heads while an incomplete unit aggregate or
+page record is quarantined.
+
+Automated dataset state has separate append-only member sequences for group weak
+labels, fragment weak labels, complete unit aggregates, page weak labels, and
+quarantines. Group, fragment, and page weak labels are trainer targets for their
+separate heads. Unit aggregates are completeness/assembly evidence and have no
+independent label authority. Every dataset identity hashes the ordered identities
+of all five sequences, including empty sequences.
 
 Group-head score, entropy, and divergence statistics are computed only over
 structurally matched retained groups across all three replicas; no primary-group
@@ -1063,6 +1170,7 @@ dataset target. Initial reason codes are exactly:
 - `page_order_incomplete`;
 - `page_order_not_unique`;
 - `target_count_invalid`;
+- `unit_aggregate_incomplete`;
 - `empty_head_semantics_invalid`;
 - `baseline_evidence_missing`;
 - `baseline_applicability_invalid`;
@@ -1106,7 +1214,11 @@ All quarantine scopes use this one canonical schema:
     "fragment_label_slot_id": "layout-fragment-label-slot:sha256:<digest>",
     "auxiliary_markdown_id": null
   },
-  "replica_candidate_ids": ["<seed-17>", "<seed-43>", "<seed-101>"],
+  "replica_candidate_ids": [
+    "layout-weak-label-candidate:sha256:<seed-17-digest>",
+    "layout-weak-label-candidate:sha256:<seed-43-digest>",
+    "layout-weak-label-candidate:sha256:<seed-101-digest>"
+  ],
   "failed_validators": [
     {
       "validator_id": "layout-validator:sha256:<digest>",
@@ -1131,8 +1243,9 @@ All quarantine scopes use this one canonical schema:
     }
   ],
   "retained_subtarget_ids": {
-    "unit_weak_label_ids": ["layout-weak-label:sha256:<digest>"],
+    "group_weak_label_ids": ["layout-group-weak-label:sha256:<digest>"],
     "fragment_weak_label_ids": [],
+    "unit_aggregate_ids": [],
     "page_weak_label_ids": [],
     "auxiliary_markdown_ids": []
   },
@@ -1152,14 +1265,15 @@ unique, failed validators are complete, and raw lineage retains every available
 provider identity; a provider failure uses null unavailable result/raw fields
 under the exact failure contract rather than omitting them.
 
-A unit quarantine rejects that unit's structural/group targets and all dependent
-fragment targets. A fragment quarantine may retain an independently valid unit
-group target unless the failed fragment is a required display-equation number,
-in which case the parent unit also quarantines. A page quarantine retains
-independently valid unit and fragment weak labels but creates no page weak label.
-An auxiliary-Markdown quarantine retains every valid structural target. A
-retained subtarget must be named explicitly; quarantine never implies partial
-acceptance by omission.
+A unit quarantine caused by invalid group/assignment structure rejects dependent
+group and fragment targets. A fragment quarantine may retain an independently
+accepted group weak label, but it creates no partial unit aggregate. If the
+failed fragment is required for a display equation, the group weak label remains
+valid group-head evidence while unit completion fails. A page quarantine retains
+independently valid group/fragment weak labels and complete unit aggregates but
+creates no page weak label. An auxiliary-Markdown quarantine retains every valid
+structural target. A retained subtarget must be named explicitly; quarantine
+never implies partial acceptance by omission.
 
 No candidate, weak-label, or quarantine field may contain an absolute path. Raw
 provider bodies and image bytes remain in private evidence storage and are
@@ -1285,9 +1399,17 @@ whose candidate set exceeds a bound is quarantined without an Ollama call.
 Page and unit manifests bind feature-schema versions, feature-extractor digest,
 baseline implementation/configuration identities, and complete precomputed
 baseline outputs before any model call. Baseline evidence covers every
-export-gated head that is applicable: group type, fragment semantics, group and
+export-gated head that is applicable: group
+type, fragment semantics, semantic child role, split selection, group geometry,
 fragment geometry, region, column, precedence, successor, and total order.
-Model output cannot add, replace, or recompute baseline evidence.
+Semantic-role baselines contain a complete closed-role score map. Split
+baselines contain scores for every deterministic split candidate plus one
+pre-call `no_split` candidate and sum to one; when no split decision exists the
+head is `not_applicable`. Geometry baselines select exact deterministic candidate
+IDs separately for groups and fragments. The `page_geometry` applicability entry
+validates immutable render/transform context only; it is diagnostic context, not
+a trained or exported target. Model output cannot add, replace, or recompute
+baseline evidence.
 
 Python computes selected scores, normalized entropy, model/baseline
 disagreement, replica divergence, target counts, and metric applicability from
@@ -1422,11 +1544,18 @@ Training targets are separate heads or separately identified models for: the
 twelve-label retained-group type head; the four-state fragment semantic head
 (`inline_equation`, `citation`, `equation_number`, and non-semantic `none`);
 other closed semantic fragment roles; source-anchored split candidate selection;
-deterministic geometry candidate selection; page region; page column; pairwise
-precedence; and immediate successor. Coverage, loss, confidence, and evaluation
-metrics are reported per head and are never pooled. Missing
+separate deterministic group-geometry and fragment-geometry candidate selection;
+page region; page column; pairwise precedence; and immediate successor. Group
+weak labels supply group type, split, and group geometry; fragment weak labels
+supply semantic role, fragment state, and fragment geometry; page weak labels
+supply region, column, flow, and total-order targets. Coverage, loss, confidence,
+and evaluation metrics are reported per head and are never pooled. Missing
 target heads are reported, not imputed. `text`, `paragraph`, `other`, and
-`abstain` are never trainer target classes.
+`abstain` are never trainer target classes. Every head listed here is Tier 2
+export-gated and therefore requires frozen pre-call baseline output,
+split-specific accepted coverage, and its stated regression metric. Any future
+head lacking those contracts is diagnostic-only, excluded from Tier 2 training
+and export, and named explicitly in configuration limitations.
 
 Training is deterministic for the same configuration and dataset. Each
 checkpoint binds its parent configuration, dataset, split or explicit absence
@@ -1504,10 +1633,16 @@ the private corpus must contain at least:
 - for every evaluated fragment state (`inline_equation`, `citation`,
   `equation_number`, and `none`): at least fifty accepted train, ten accepted
   validation, and ten accepted test targets;
-- for every other evaluated binary fragment-role, geometry, region, column,
-  precedence, or successor head: at least fifty positive and fifty negative
-  accepted train targets, ten positive and ten negative validation targets, and
-  ten positive and ten negative test targets; and
+- for every evaluated semantic child role, region role, and column class: at
+  least twenty accepted train, five accepted validation, and five accepted test
+  targets;
+- for split selection (`split` versus `no_split`), precedence, and successor
+  heads: at least fifty positive and fifty negative accepted train targets, ten
+  positive and ten negative validation targets, and ten positive and ten
+  negative test targets;
+- for group-geometry and fragment-geometry heads: at least fifty accepted train,
+  ten accepted validation, and ten accepted test candidate selections with
+  source-backed boxes/spans; and
 - for every evaluated page-level order head: at least twenty accepted train,
   five accepted validation, and ten accepted test page targets with unique total
   orders.
@@ -1539,9 +1674,18 @@ when:
 - when the fragment semantic head is trained, its macro F1 improves by at least
   `0.03`, its multiclass log loss improves by at least `0.02`, and no positive
   label precision or recall decreases by more than `0.02`;
-- every other trained fragment-role, region, column, precedence, or successor head
-  reports its own F1/log-loss change and no precision or recall decrease greater
-  than `0.02`;
+- semantic-role macro F1 improves by at least `0.03`, multiclass log loss by at
+  least `0.02`, and no role F1 decreases by more than `0.02`;
+- split-selection F1 improves by at least `0.03`, binary log loss by at least
+  `0.02`, and precision/recall do not decrease by more than `0.02`;
+- group-geometry and fragment-geometry exact-candidate accuracy each improve by
+  at least `0.03`, with no mean source-box/span IoU decrease greater than
+  `0.02`;
+- region and column macro F1 each improve by at least `0.03` with multiclass log
+  loss improvement at least `0.02`;
+- precedence and successor F1 each improve by at least `0.03` with no precision
+  or recall decrease greater than `0.02`, and exact total-order accuracy
+  improves by at least `0.03`;
 - split-specific accepted-target coverage, null/not-applicable heads,
   abstention, quarantine, and corpus limitations are reported;
 - the test split was accessed once only after train/validation selection was
@@ -1560,7 +1704,8 @@ Construct one canonical, content-addressed export containing only:
 - contract and schema versions;
 - source packet/image/render/page-manifest/unit-membership identities without
   private paths or image bytes;
-- accepted `automated_unreviewed` canonical semantic labels and exact
+- independently accepted `automated_unreviewed` group, fragment, and page
+  labels, complete no-label-authority unit aggregates, and exact
   confidence/consensus fields;
 - source-backed inline-equation, citation, equation-number, `none`, split,
   semantic-role, deterministic geometry, region, column, precedence, and
@@ -1600,13 +1745,13 @@ The first Garrigue execution is then bounded as follows:
    limit.
 5. Save every success or failure immediately and resume without repeating a
    validated replica.
-6. Produce accepted or quarantined unit/fragment records and a page-level
-   fragment-assignment report.
+6. Produce accepted or quarantined group/fragment records, complete covered-unit
+   aggregates, and a page-level fragment-assignment report.
 7. Because this run covers at most 19 of the 28 page units, mark the page report
    incomplete and quarantined and create no accepted page weak label. An
    accepted page record requires a separately validated path for all remaining
    units under the same page manifest and unique-total-order validator.
-8. If the accepted unit/fragment weak-label dataset is nonempty, train exactly
+8. If the accepted group/fragment weak-label dataset is nonempty, train exactly
    one private
    `bootstrap_smoke` checkpoint using one model family, one fixed configuration,
    one fixed seed, and at most three epochs; replay it once and require identical
@@ -1679,6 +1824,9 @@ Fake-client and contract tests must prove at least:
   and each threshold miss produces the exact closed quarantine reason;
 - page manifests bind exact render transform, unit memberships, shared
   regions/columns, cross-unit endpoints/flow, and unit-manifest references;
+- one cross-object invariant test resolves every manifest, endpoint, candidate,
+  edge, order, baseline, group-label, fragment-label, aggregate, page, and
+  quarantine reference across all canonical JSON examples;
 - page-order validation accepts one unique total order and quarantines cyclic,
   incomplete, disconnected, or multiply sortable partial orders;
 - `none` is accepted only for non-semantic assignment roles and quarantines for
@@ -1686,21 +1834,29 @@ Fake-client and contract tests must prove at least:
 - target counts equal active structures; a zero-child unit has null
   `not_applicable` fragment metrics and no fragment record, while a nonempty head
   cannot skip thresholds;
-- generic quarantine records validate all four scopes, content-derived IDs,
-  failed validators, closed reasons, raw lineage, and explicit retained
-  subtargets;
+- independent group weak labels pass without fragment thresholds, fragment
+  records reference accepted group labels, complete unit aggregates reference
+  both, and page records reference complete unit aggregates;
+- fragment quarantine can retain an accepted group weak label while creating no
+  partial unit aggregate; generic quarantine records validate all four scopes,
+  content-derived IDs, failed validators, closed reasons, raw lineage, and
+  explicit retained subtargets;
 - invalid diagnostic Markdown creates only auxiliary quarantine and leaves valid
   structural target identities unchanged;
 - group-union and child/span-only geometry are distinct, and every positive
   fragment geometry resolves exactly to its source fragment/span;
 - baseline/feature evidence predates calls, model output cannot supply derived
-  metrics, Python metric recomputation is exact, and per-head applicability is
-  enforced;
+  metrics, Python metric recomputation is exact, and applicability/output is
+  present for semantic roles, split selection, group geometry, fragment
+  geometry, region, column, precedence, successor, and order;
+- every Tier 2 head has split-specific coverage and its exact baseline regression
+  metric; an undeclared or baseline-less head is excluded as diagnostic-only;
 - quarantined targets never count toward corpus minima, every evaluated head
   meets train/validation/test accepted coverage, clustered confidence resamples
   document/source-family clusters, and test access is one-shot after freezing;
-- a 19-of-28-unit first run can retain valid unit/fragment targets but must
-  produce an incomplete page quarantine and no page weak label; and
+- a 19-of-28-unit first run can retain valid group/fragment targets and complete
+  covered-unit aggregates but must produce an incomplete page quarantine and no
+  page weak label; and
 - Tier 1 checkpoint construction rejects quarantined labels, excluded target
   classes, incomplete lineage, or any export/consumption request.
 
@@ -1708,12 +1864,21 @@ Fake-client and contract tests must prove at least:
 
 - Automated candidate, quarantine, dataset, checkpoint, metric, and export
   artifacts have separate contracts and roots.
-- Accepted records are labeled `automated_unreviewed` everywhere.
-- Every accepted retained group uses one of the twelve group labels; every
-  accepted inline equation, citation, or equation number uses the separate
-  fragment contract; `none` remains non-semantic; neither head trains `text`,
+- Accepted group, fragment, and page label records are
+  `automated_unreviewed`; unit aggregates have explicit no-label aggregate
+  authority; quarantines have explicit no-label quarantine authority.
+- Every accepted retained group has an independent group weak-label artifact
+  using one of the twelve group labels; every accepted inline equation,
+  citation, or equation number has a separate fragment artifact referencing its
+  parent group label; `none` remains non-semantic; neither head trains `text`,
   `paragraph`, or `other`; and both heads have three-of-three agreement plus
   complete raw lineage.
+- Complete unit aggregates carry no label authority and reference accepted
+  group/fragment artifacts; group records own group/split/group-geometry targets,
+  fragment records own role/fragment/fragment-geometry targets, and page records
+  reference complete unit aggregates and own region/column/flow/order targets;
+  fragment quarantine may retain group
+  evidence without manufacturing a partial unit aggregate.
 - Display-equation, inline-equation, citation, equation-number, parent-role, and
   source-span invariants are exact.
 - Fragment-label slots are complete pre-call candidate partitions and activate
@@ -1725,7 +1890,9 @@ Fake-client and contract tests must prove at least:
   schema and preserve independently valid subtargets only when explicitly named.
 - Auxiliary Markdown failure never blocks otherwise valid structural training
   targets.
-- Frozen baseline outputs and Python-derived metrics are bound before acceptance.
+- Frozen baseline outputs and Python-derived metrics are bound before acceptance
+  for every Tier 2 head, including roles, splits, and separate group/fragment
+  geometry.
 - Page-level render, membership, region, column, endpoint, flow, baseline, and
   unique-total-order evidence is pre-call, candidate-selected, complete, and
   graph-valid.
@@ -1749,17 +1916,19 @@ Fake-client and contract tests must prove at least:
 
 Stop on any non-loopback provider, model/runtime digest mismatch, source-ID or
 packet mutation, page render/transform/membership mismatch, missing raw-response
-identity, validator bypass, noncanonical record, unknown or excluded target
-label, unknown fragment role, any
-replica-defined or echoed source-fragment/candidate object, free provider
+identity, validator bypass, noncanonical record, unresolved cross-object
+manifest/candidate/edge/label reference, unknown or excluded target label,
+unknown fragment role, any replica-defined or echoed source-fragment/candidate
+object, free provider
 coordinates, unanchored split, unanchored or missing display-equation number,
 numbered inline equation, an isolated inline-equation/citation fragment without
 an eligible parent, a semantic label attached to `none`, an incomplete slot
 candidate set or score map, a fragment target for a parent/removal/inactive
-slot, a group child without exactly one fragment target, embedded semantics
-attached to an unsplit parent, incomplete fragment assignment, invalid target
-counts or empty-head semantics, missing or post-call baseline evidence, invalid
-region/column assignment, cyclic/non-covering/non-unique page order, repeated
+slot, a group child without exactly one fragment target, a fragment record
+without an accepted parent group label, a partial unit aggregate, embedded
+semantics attached to an unsplit parent, incomplete fragment assignment, invalid
+target counts or empty-head semantics, missing or post-call baseline evidence,
+invalid region/column assignment, cyclic/non-covering/non-unique page order, repeated
 unit across splits, source-family leakage, quarantined targets counted toward
 sufficiency, insufficient split-specific head coverage, test access before
 freezing or more than once, a bootstrap checkpoint presented as evaluated or

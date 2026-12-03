@@ -6,6 +6,7 @@ These tests bind documented nodes to source classes and reject orphaned pages.
 from __future__ import annotations
 
 import ast
+import json
 import re
 from pathlib import Path
 
@@ -642,6 +643,194 @@ def test__courses_architecture_and_tests_mirror_every_public_class() -> None:
                 assert {
                     item.name for item in class_docs.glob("*.md")
                 } == required
+
+
+def test__layout_task_7_examples__resolve_cross_object_references() -> None:
+    """Keep the canonical weak-label examples mutually resolvable."""
+    task = (
+        REPOSITORY
+        / "docs"
+        / "tasks"
+        / "layout-review-assistance"
+        / "task-7-automated-weak-label-bootstrap-and-export.md"
+    )
+    blocks = re.findall(
+        r"```json\n(.*?)\n```",
+        task.read_text(encoding="utf-8"),
+        re.DOTALL,
+    )
+    assert len(blocks) == 8
+    (
+        page_manifest,
+        unit_manifest,
+        replica,
+        group_label,
+        unit_aggregate,
+        fragment_label,
+        page_label,
+        quarantine,
+    ) = (json.loads(block) for block in blocks)
+
+    regions = {
+        item["region_candidate_id"]
+        for item in page_manifest["region_candidates"]
+    }
+    columns = {
+        item["column_candidate_id"]
+        for item in page_manifest["column_candidates"]
+    }
+    flow = {
+        item["flow_edge_candidate_id"]: item
+        for item in page_manifest["flow_edge_candidates"]
+    }
+    orders = {
+        item["order_candidate_id"]: item
+        for item in page_manifest["order_candidates"]
+    }
+    endpoints = {
+        item["page_group_endpoint_id"]
+        for item in page_manifest["group_endpoints"]
+    }
+    memberships = {
+        item["unit_membership_id"]
+        for item in page_manifest["unit_memberships"]
+    }
+    assert unit_manifest["page_candidate_set_id"] == page_manifest[
+        "page_candidate_set_id"
+    ]
+    assert unit_manifest["unit_membership_id"] in memberships
+    assert set(unit_manifest["page_region_candidate_ids"]) <= regions
+    assert set(unit_manifest["page_column_candidate_ids"]) <= columns
+    assert set(unit_manifest["page_flow_edge_candidate_ids"]) <= set(flow)
+    for group in unit_manifest["group_candidates"]:
+        assert group["page_group_endpoint_id"] in endpoints
+        assert group["region_candidate_id"] in regions
+        assert group["column_candidate_id"] in columns
+
+    assert replica["suggestion"]["precedence_edges"] == []
+    assert page_label["precedence_edge_candidate_ids"] == []
+    assert page_manifest["baseline_evidence"]["head_applicability"][
+        "precedence"
+    ] == "not_applicable"
+    selected_successors = {
+        item["flow_edge_candidate_id"]
+        for item in replica["suggestion"]["successor_edges"]
+    }
+    assert selected_successors <= set(flow)
+    assert set(page_label["successor_edge_candidate_ids"]) <= set(flow)
+    selected_order_id = page_label["selected_order_candidate_id"]
+    assert selected_order_id in orders
+    assert set(orders[selected_order_id]["successor_edge_candidate_ids"]) == (
+        set(page_label["successor_edge_candidate_ids"])
+    )
+
+    assert replica["unit"]["candidate_set_id"] == unit_manifest[
+        "candidate_set_id"
+    ]
+    assert replica["candidate_id"] in group_label["replica_candidate_ids"]
+    slots = {
+        item["fragment_label_slot_id"]: item
+        for item in unit_manifest["fragment_label_slots"]
+    }
+    fragment_candidates = {
+        item["fragment_label_candidate_id"]: item
+        for item in unit_manifest["fragment_label_candidates"]
+    }
+    for prediction in replica["suggestion"][
+        "fragment_label_predictions"
+    ]:
+        slot = slots[prediction["fragment_label_slot_id"]]
+        assert set(prediction["candidate_scores"]) == set(
+            slot["fragment_label_candidate_ids"]
+        )
+        assert set(prediction["candidate_scores"]) <= set(fragment_candidates)
+        assert sum(prediction["candidate_scores"].values()) == 1.0
+        assert prediction["selected_fragment_label_candidate_id"] in (
+            prediction["candidate_scores"]
+        )
+
+    groups = {
+        item["group_candidate_id"]: item
+        for item in unit_manifest["group_candidates"]
+    }
+    group_candidate_id = group_label["group_candidate_id"]
+    assert group_label["unit_candidate_set_id"] == unit_manifest[
+        "candidate_set_id"
+    ]
+    assert group_candidate_id in groups
+    assert group_label["page_group_endpoint_id"] == groups[
+        group_candidate_id
+    ]["page_group_endpoint_id"]
+    assert group_label["selected_split_candidate_ids"] == replica[
+        "suggestion"
+    ]["split_candidate_ids"]
+    assert fragment_label["parent_group_weak_label_id"] == group_label[
+        "group_weak_label_id"
+    ]
+    assert fragment_label["parent_group_candidate_id"] == group_candidate_id
+    assert fragment_label["fragment_label_slot_id"] in slots
+    assert fragment_label["fragment_label_candidate_id"] in fragment_candidates
+    assert unit_aggregate["group_weak_label_ids"] == [
+        group_label["group_weak_label_id"]
+    ]
+    assert unit_aggregate["fragment_weak_label_ids"] == [
+        fragment_label["fragment_weak_label_id"]
+    ]
+
+    geometries = {
+        item["geometry_candidate_id"]: item
+        for item in unit_manifest["geometry_candidates"]
+    }
+    group_geometry_id = group_label["group_geometry_candidate_id"]
+    fragment_geometry_id = fragment_label["geometry_candidate_id"]
+    assert group_geometry_id in geometries
+    assert fragment_geometry_id in geometries
+    assert group_geometry_id != fragment_geometry_id
+    assert geometries[fragment_geometry_id]["source_fragment_ids"] == [
+        fragment_label["source_fragment_id"]
+    ]
+
+    assert page_label["page_candidate_set_id"] == page_manifest[
+        "page_candidate_set_id"
+    ]
+    assert unit_aggregate["unit_aggregate_id"] in page_label[
+        "unit_aggregate_ids"
+    ]
+    assert group_label["group_weak_label_id"] in page_label[
+        "group_weak_label_ids"
+    ]
+    assert fragment_label["fragment_weak_label_id"] in page_label[
+        "fragment_weak_label_ids"
+    ]
+    assert group_label["group_weak_label_id"] in quarantine[
+        "retained_subtarget_ids"
+    ]["group_weak_label_ids"]
+
+    unit_heads = unit_manifest["baseline_evidence"]["head_applicability"]
+    assert set(unit_heads) == {
+        "fragment_geometry",
+        "fragment_semantics",
+        "group_geometry",
+        "group_semantics",
+        "semantic_role",
+        "split_selection",
+    }
+    page_heads = page_manifest["baseline_evidence"]["head_applicability"]
+    assert set(page_heads) == {
+        "column",
+        "order",
+        "page_geometry",
+        "precedence",
+        "region",
+        "successor",
+    }
+    assert unit_manifest["baseline_evidence"]["semantic_role_predictions"]
+    assert unit_manifest["baseline_evidence"][
+        "selected_group_geometry_candidate_ids"
+    ] == [group_geometry_id]
+    assert unit_manifest["baseline_evidence"][
+        "selected_fragment_geometry_candidate_ids"
+    ] == [fragment_geometry_id]
 
 
 def test__citation_inventory_does_not_depend_on_bibliography() -> None:
