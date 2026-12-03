@@ -37,8 +37,13 @@ and package quality without requiring a human page decision.
 
 ## Automated scoring and evaluation checks
 
-- Verify only strict three-replica consensus records update the
+- Verify only strict three-replica consensus records with complete packet,
+  image, source, document, page, unit, candidate-set, prompt, model, runtime,
+  raw-response, threshold, and validator lineage update the
   `automated_unreviewed` scoring state.
+- Verify canonical label and fragment-role vocabularies, display/inline
+  equation-number invariants, source-anchored splits, deterministic geometry
+  selection, and distinct region/column/pairwise-flow targets.
 - Verify conflicts and low-confidence items enter quarantine and do not update
   training state.
 - Verify candidate, dataset, split, checkpoint, and metric identities replay

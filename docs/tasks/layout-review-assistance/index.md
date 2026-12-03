@@ -104,7 +104,11 @@ as mandatory annotation work.
 
 The primary automated path is complete when:
 
-- candidates are deterministically enumerated before model calls;
+- candidates are deterministically enumerated before model calls, including
+  source-anchored split, geometry, region, column, and pairwise-flow candidates;
+- learned targets use canonical `prose`, the closed semantic/fragment
+  vocabularies, separate inline/display-equation and equation-number evidence,
+  and never train incoming `text`, `paragraph`, or `other` as targets;
 - every replica has strict packet/image/unit/prompt/model/runtime/raw-response
   lineage;
 - automatic acceptance requires explicit three-replica structural consensus and
