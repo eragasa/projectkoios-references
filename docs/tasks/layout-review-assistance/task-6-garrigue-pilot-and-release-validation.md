@@ -41,9 +41,12 @@ and package quality without requiring a human page decision.
   image, source, document, page, unit, candidate-set, prompt, model, runtime,
   raw-response, threshold, and validator lineage update the
   `automated_unreviewed` scoring state.
-- Verify canonical label and fragment-role vocabularies, display/inline
-  equation-number invariants, source-anchored splits, deterministic geometry
-  selection, and distinct region/column/pairwise-flow targets.
+- Verify the pre-call manifest owns complete immutable source-fragment definitions and
+  replicas select only candidate IDs and head-specific scores.
+- Verify the fourteen-label retained-group vocabulary, separate
+  `equation_number` fragment target, display/inline invariants, source-anchored
+  splits, deterministic geometry selection, and distinct
+  region/column/pairwise-flow targets.
 - Verify conflicts and low-confidence items enter quarantine and do not update
   training state.
 - Verify candidate, dataset, split, checkpoint, and metric identities replay

@@ -104,11 +104,12 @@ as mandatory annotation work.
 
 The primary automated path is complete when:
 
-- candidates are deterministically enumerated before model calls, including
-  source-anchored split, geometry, region, column, and pairwise-flow candidates;
-- learned targets use canonical `prose`, the closed semantic/fragment
-  vocabularies, separate inline/display-equation and equation-number evidence,
-  and never train incoming `text`, `paragraph`, or `other` as targets;
+- pre-call candidate manifests own complete immutable source-fragment definitions
+  and deterministically enumerate split, geometry, region, column, and
+  pairwise-flow candidates; replicas select IDs only;
+- learned targets use the fourteen-label retained-group head with canonical
+  `prose` plus the separate `equation_number` fragment head, and never train
+  incoming `text`, `paragraph`, or `other` as targets;
 - every replica has strict packet/image/unit/prompt/model/runtime/raw-response
   lineage;
 - automatic acceptance requires explicit three-replica structural consensus and
