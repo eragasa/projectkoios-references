@@ -24,7 +24,10 @@ from projectkoios.references.filesystem.path.validation import (
 
 _MAX_ARTIFACT_BYTES = 1_000_000
 _SHA256 = re.compile(r"[0-9a-f]{64}")
-_PAGE_MARKER = re.compile(r'^<a id="(source-page-[1-9][0-9]*)"></a>\r?$', re.M)
+_FRONTMATTER_FIELD = re.compile(r"([A-Za-z_][A-Za-z0-9_-]*)[ \t]*:[ \t]*(.*)")
+_PAGE_MARKER = re.compile(r'<a id="(source-page-[1-9][0-9]*)"></a>')
+_FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
+_COMMENT_DELIMITER = re.compile(r"<!--|-->")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -93,10 +96,10 @@ class ReadingArtifactObserver(
 ):
     """Match a note and transcript against a caller-selected source fingerprint.
 
-    Only the flat scalar declarations and standalone HTML page markers used
-    by the pilot are read; this is not a general YAML or rendered Markdown
-    parser. Observation does not confer identity, reading, or scientific
-    authority.
+    The pilot uses flat frontmatter with unquoted keys. Standalone HTML page
+    markers inside fenced examples or comments are not targets. This is not
+    a general YAML or rendered Markdown parser. Observation does not confer
+    identity, reading, or scientific authority.
     """
 
     __slots__ = ("_root",)
@@ -126,7 +129,7 @@ class ReadingArtifactObserver(
         anchors = (
             ()
             if transcript_body is None
-            else tuple(_PAGE_MARKER.findall(transcript_body))
+            else self._page_anchors(body=transcript_body)
         )
         if transcript_body is not None and (
             not anchors or len(anchors) != len(set(anchors))
@@ -157,16 +160,54 @@ class ReadingArtifactObserver(
         if len(header_and_body) != 2:
             raise ValueError(f"{path}: missing closing frontmatter delimiter")
         header, body = header_and_body
+        declarations: dict[str, str] = {}
+        for raw_line in header.split("\n"):
+            line = raw_line.rstrip(" \t\r")
+            if not line or line.lstrip().startswith("#"):
+                continue
+            field = _FRONTMATTER_FIELD.fullmatch(line)
+            # Reject alternate key syntax rather than silently skipping a
+            # declaration that could override one of the source fields.
+            if field is None:
+                raise ValueError(f"{path}: expected flat, unquoted keys")
+            key, declared = field.groups()
+            if key in declarations:
+                raise ValueError(f"{path}: duplicate {key}")
+            declarations[key] = declared
         for key, value in expected.items():
-            values = re.findall(rf"(?m)^{key}[ \t]*:[ \t]*(.*)$", header)
-            allowed = (value, f'"{value}"', f"'{value}'")
-            if len(values) != 1 or values[0].rstrip() not in allowed:
-                raise ValueError(
-                    f"{path}: missing, duplicate, or mismatched {key}"
-                )
+            if declarations.get(key) not in (value, f'"{value}"', f"'{value}'"):
+                raise ValueError(f"{path}: missing or mismatched {key}")
         return (
             ReadingArtifact(
                 relative_path=path, sha256=sha256(data).hexdigest()
             ),
             body,
         )
+
+    def _page_anchors(self, *, body: str) -> tuple[str, ...]:
+        """Collect literal page markers outside comments and fenced blocks."""
+        anchors: list[str] = []
+        fence = ""
+        in_comment = False
+        for raw_line in body.split("\n"):
+            line = raw_line.removesuffix("\r")
+            delimiter = _FENCE.fullmatch(line)
+            if fence:
+                if delimiter is not None:
+                    run, rest = delimiter.groups()
+                    if run.startswith(fence) and not rest.strip(" \t"):
+                        fence = ""
+                continue
+            if not in_comment:
+                if delimiter is not None:
+                    run, rest = delimiter.groups()
+                    if run.startswith("~") or "`" not in rest:
+                        fence = run
+                        continue
+                marker = _PAGE_MARKER.fullmatch(line)
+                if marker is not None:
+                    anchors.append(marker[1])
+                    continue
+            for comment in _COMMENT_DELIMITER.finditer(line):
+                in_comment = comment[0] == "<!--"
+        return tuple(anchors)

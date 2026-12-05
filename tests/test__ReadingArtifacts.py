@@ -172,6 +172,22 @@ def test_rejects_conflicting_source_declarations(
         _observe(root)
 
 
+@pytest.mark.parametrize(
+    "quoted_key",
+    ['"source_version"', "'source_version'", r'"source\u005fversion"'],
+)
+def test_rejects_quoted_keys_that_could_override_source_version(
+    root: AuthorizedRoot, quoted_key: str
+) -> None:
+    transcript = _markdown("source_sha256", '<a id="source-page-1"></a>\n')
+    conflicting = transcript.replace(
+        b"\n---\n", f"\n{quoted_key}: arXiv:2401.01234v1\n---\n".encode()
+    )
+    _put(root, _TRANSCRIPT_PATH, conflicting)
+    with pytest.raises(ValueError, match="flat, unquoted keys"):
+        _observe(root)
+
+
 def test_rejects_mismatched_note_pdf(root: AuthorizedRoot) -> None:
     note = _markdown("pdf_sha256").replace(_PDF_SHA.encode(), b"f" * 64)
     _put(root, _NOTE_PATH, note)
@@ -186,6 +202,28 @@ def test_does_not_infer_or_disambiguate_anchors(
     _put(root, _TRANSCRIPT_PATH, _markdown("source_sha256", markers))
     with pytest.raises(ValueError, match="unique source-page markers"):
         _observe(root)
+
+
+@pytest.mark.parametrize(
+    ("opening", "closing"),
+    [
+        pytest.param("```html\n", "```\n", id="backtick-fence"),
+        pytest.param("  ~~~~html\n~~~\n", "  ~~~~\n", id="tilde-fence"),
+        pytest.param("<!--\n```html\n", "-->\n", id="html-comment"),
+        pytest.param("Text <!--\n", "-->\n", id="inline-open-comment"),
+    ],
+)
+def test_ignores_hidden_page_markers(
+    root: AuthorizedRoot, opening: str, closing: str
+) -> None:
+    hidden = opening + '<a id="source-page-1"></a>\n' + closing
+    _put(root, _TRANSCRIPT_PATH, _markdown("source_sha256", hidden))
+    with pytest.raises(ValueError, match="unique source-page markers"):
+        _observe(root)
+
+    visible = hidden + '\n<a id="source-page-1"></a>\n'
+    _put(root, _TRANSCRIPT_PATH, _markdown("source_sha256", visible))
+    assert _observe(root).transcript_page_anchors == ("source-page-1",)
 
 
 def test_oversized_input_is_not_missing(root: AuthorizedRoot) -> None:
