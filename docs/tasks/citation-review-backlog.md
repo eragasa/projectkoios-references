@@ -76,10 +76,17 @@ citations.
 
 ### REF-ARTIFACT-01 — Reference reading-artifact registry
 
-Observe repository-relative transcript and reading-note artifacts for one
-working or accepted reference identity. Keep artifact kind, owning repository,
-relative path, content digest, stable anchors, source version, and availability
-status separate from reference identity acceptance.
+Observe transcript and reading-note artifacts relative to an authorized root
+(such as a local vault) for one working or accepted reference identity. Keep
+artifact kind, root alias, relative path, content digest, stable anchors, source
+version, and availability separate from reference identity acceptance.
+
+The bounded first slice, `reading_artifacts.ReadingArtifactObserver`, takes a
+`ReadingArtifactObservationRequest` for an explicitly selected Markdown pair.
+It compares the working key, source version, and source PDF digest declared
+in each file against the request, and returns the exact file digests and
+existing transcript page markers. It does not discover paths, persist a
+registry, resolve accepted identities, rewrite either file, or generate links.
 
 **Depends on:** `REF-RECONCILE-01`.
 

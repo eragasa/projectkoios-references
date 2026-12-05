@@ -254,6 +254,7 @@ EXPECTED_REMAINING_MODULES = {
     "projectkoios.references.naming",
     "projectkoios.references.pdf_corpus",
     "projectkoios.references.provided_intake",
+    "projectkoios.references.reading_artifacts",
     "projectkoios.references.reconciliation_package",
     "projectkoios.references.review",
     "projectkoios.references.state_projection",
