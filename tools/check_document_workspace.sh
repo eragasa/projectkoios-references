@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Run maintained package checks in one locked environment, not one pytest root.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+root=$PWD
+uv sync --locked --all-packages --all-extras
+python="$root/.venv/bin/python"
+
+"$python" -m ruff check .
+"$python" -m ruff format --check .
+"$python" -m mypy src/python/projectkoios/references tools/render_documents.py
+for family in Architecture Policy Tasks; do
+  "$python" -m tools.render_documents --family "$family" --all --check
+done
+"$python" -m pytest -q
+
+(
+  cd packages/ingestion
+  "$python" -m ruff check .
+  # Run as a module from this directory so its mypy plugin is importable.
+  "$python" -m mypy src/python
+  "$python" -m pytest -q -m 'not private_integration'
+)
+
+(
+  cd packages/search
+  "$python" -m ruff check .
+  "$python" -m mypy src/python
+  "$python" -m pytest -q
+)
+
+bash tools/smoke_document_workspace_wheels.sh

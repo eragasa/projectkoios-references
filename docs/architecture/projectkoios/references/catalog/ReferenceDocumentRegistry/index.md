@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.catalog.referencedocumentregistry`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `d47104c43c0c7ae7b580b810d7c3354803ced95d9e65e3ac274b49b497d03c38`
+- Source SHA-256: `6ab0438cc0ccd23ccd7fb6199650ae6c9237ebc17982cea861db768b28003c89`
 
 ## Current contract
 
@@ -22,7 +22,7 @@ Ordered, content-identified set of unique `ReferenceDocumentBinding` values. The
 ## Source and verification
 
 - `src/python/projectkoios/references/catalog/documents.py` owns the registry fields and identity; `_registry_v1.py` owns the deprecated wire representation.
-- `tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentReader.py` verifies the supported behavior and unchanged wire bytes.
+- `tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentRegistry.py` verifies v1 byte and ID preservation, deprecation markers, and rejected registry inputs.
 
 ## Navigation
 

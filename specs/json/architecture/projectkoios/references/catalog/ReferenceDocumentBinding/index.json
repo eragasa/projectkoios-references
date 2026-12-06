@@ -28,7 +28,7 @@
           "items": [
             "`src/python/projectkoios/references/catalog/documents.py` owns the implementation.",
             "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentBinding.py` verifies standalone round trips and invalid-field rejection.",
-            "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentReader.py` verifies unchanged v1 registry bytes and IDs."
+            "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentRegistry.py` verifies unchanged v1 registry bytes and IDs."
           ]
         }
       ],

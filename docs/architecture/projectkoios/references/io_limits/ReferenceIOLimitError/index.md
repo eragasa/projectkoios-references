@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.io-limits.referenceiolimiterror`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `e436950e77c7c4e918da84c6f363e4271828c88afb8471c3eeafbec422aaae2b`
+- Source SHA-256: `a2f1ed9a1e613686a931b620893dc1d646227edfc7ccf89d97cacecf8b4bff10`
 
 ## Current contract
 
@@ -20,7 +20,7 @@ The error supplies its effective profile and values to the private `_LimitDiagno
 ## Source and verification
 
 - `src/python/projectkoios/references/io_limits.py` owns the implementation.
-- `tests/test__IOBounds.py` verifies the supported behavior and unchanged wire bytes.
+- `tests/test__limit_diagnostic_wire_contract.py` verifies unchanged wire bytes; `tests/test__IOBounds.py` exercises limit failures in owner operations.
 
 ## Navigation
 

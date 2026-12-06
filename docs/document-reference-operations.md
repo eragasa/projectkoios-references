@@ -120,7 +120,8 @@ object storage.
 ```bash
 uv run python -m pytest -q \
   tests/test__DocumentReferenceSchema.py \
-  tests/package/projectkoios/references/document/reference/test__DocumentReferenceOperations.py
+  tests/package/projectkoios/references/document/reference/test__DocumentReferenceOperations.py \
+  tests/package/projectkoios/references/adapters/sql/sqlite/test__SqliteDocumentReferenceStore__collection_reads.py
 uv run ruff check src/python tests tools
 uv run mypy src/python/projectkoios/references
 ```

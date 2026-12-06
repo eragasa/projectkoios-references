@@ -1,8 +1,19 @@
 # projectkoios-references
 
-Reference management and citation handling for Project Koios.
+Project Koios document workspace migration candidate. The workspace packages
+retain their Python imports and individual wheel distributions:
 
-## Prototype status
+| Distribution | Location | Responsibility |
+| --- | --- | --- |
+| `projectkoios-references` | root | References, citation identity, and authority contracts |
+| `projectkoios-ingestion` | [`packages/ingestion`](packages/ingestion) | Source ingestion and document evidence |
+| `projectkoios-search` | [`packages/search`](packages/search) | Chunking, indexing, ranking, and retrieval |
+
+See [workspace validation and source provenance](docs/document-workspace.md).
+The candidate does not change canonical repository routing or retire external
+repositories, API configuration, historical evidence, or v1 registry reads.
+
+## References prototype status
 
 The integrated command set remains a pre-release prototype under adversarial
 remediation. Its bounded generic PDF inventory is a Proposed library contract,

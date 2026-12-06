@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/retire-v1-registry-json.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.references.retire-v1-registry-json`
-- Document version: `0.3.0`
+- Document version: `0.4.0`
 - Status: **Draft**
-- Source SHA-256: `1aad1630dd443a3096e5a2ac93d48a6a8f9035c2c9299bd3c9702aa7d3a5bbc5`
+- Source SHA-256: `7aa770964af00a46ca21b1b17d89713b26c1a16c7f56391645c7fbd46c4f3968`
 
 ## Purpose
 
@@ -25,7 +25,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
-| `registry-contract` | specs/json/architecture/projectkoios/references/catalog/ReferenceDocumentRegistry/index.json | `d47104c43c0c7ae7b580b810d7c3354803ced95d9e65e3ac274b49b497d03c38` | 2347 |
+| `registry-contract` | specs/json/architecture/projectkoios/references/catalog/ReferenceDocumentRegistry/index.json | `6ab0438cc0ccd23ccd7fb6199650ae6c9237ebc17982cea861db768b28003c89` | 2380 |
 | `collection-binding-projection` | specs/json/architecture/projectkoios/references/adapters/sql/sqlite/document_reference_store/implementation.json | `54074f4739e9c74e6db6f36fee95a4617df1b37b7a74143b4bebefd9b28b8290` | 3281 |
 | `release-support` | specs/json/policy/release-support.json | `6751a453370cefcc843e743520acbb1fba0fa7efedb99752e25924491244002d` | 7039 |
 
@@ -104,6 +104,7 @@ Switch the API consumer and operator configuration to the authorized store and c
 #### Inputs
 
 - An owner-verified collection scope and consumer identity contract.
+- The Project Koios Python test policy (projectkoios.code.python-test, version 0.1.0, at core revision 5c4c30dc9032fb8b45da07e7d2a7ba2800d4810e) and the API owner's control profile and HTTP contract.
 
 #### Outputs
 
@@ -115,7 +116,11 @@ Switch the API consumer and operator configuration to the authorized store and c
 
 #### Acceptance
 
-- The API serves only the verified admitted binding collection without relying on its old registry.
+- Using an isolated synthetic store, verify that the PUBLIC application does not register the route or advertise it in OpenAPI, even when owner configuration is supplied. This demonstrates route isolation, not deployment authentication.
+- In CONTROL, compare the full response to a fixed expected payload from the HTTP contract and fixture. Include exactly the admitted collection's bound entries; exclude a bound entry in another collection and keep the unbound required entry in the independent missing-PDF view.
+- Verify that missing, unknown, and invalid configured scopes fail closed as specified by the API owner. An existing empty collection is a distinct case. No result or error discloses a private PDF digest, path, raw BibTeX, filename, storage credential, or unverified link.
+- Exercise the real router and References store with matching published pins, without a legacy registry fixture or fallback. Keep schema checks, HTTP behavior, and installed-package checks separate.
+- Use one test-owner class per module, typed keyword-only test methods, NumPy-style documentation, and independent fixed expectations. Report ordinary software verification separately from any maintained evidence admission, live deployment, or scientific claim.
 - No API route, fallback, or dual runtime reads the deprecated format.
 
 #### Non-goals

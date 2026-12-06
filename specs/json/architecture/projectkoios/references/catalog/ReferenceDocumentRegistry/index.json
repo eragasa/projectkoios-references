@@ -31,7 +31,7 @@
           "type": "bullet_list",
           "items": [
             "`src/python/projectkoios/references/catalog/documents.py` owns the registry fields and identity; `_registry_v1.py` owns the deprecated wire representation.",
-            "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentReader.py` verifies the supported behavior and unchanged wire bytes."
+            "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentRegistry.py` verifies v1 byte and ID preservation, deprecation markers, and rejected registry inputs."
           ]
         }
       ],

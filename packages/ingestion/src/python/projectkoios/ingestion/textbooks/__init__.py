@@ -1,0 +1,1 @@
+"""Textbook-ingestion ownership package."""

@@ -1,9 +1,18 @@
 # projectkoios-references
 
-This repo owns reference management and citation handling.
+This workspace brings together three distinct implementation packages:
 
-Repository routing is documented in `projectkoios-bootstrap/maps/repositories.md`.
-This repo does not own cross-repo routing or product architecture policy.
+- References at the root owns reference management, citation handling, and
+  reference authority contracts.
+- `packages/ingestion` owns source ingestion, document processing, and exact
+  owner-defined evidence projections.
+- `packages/search` owns chunk derivation, indexing, ranking, and retrieval.
+
+Co-location does not change the authority of a record or permit dependency
+cycles. Keep separate wheels and one root workspace lock. Apply member rules
+when modifying a member. This branch is a migration candidate; canonical
+routing still comes from `projectkoios-bootstrap/maps/repositories.md` and
+product architecture from `projectkoios`.
 
 Migrate touched Architecture, Policy, and Tasks documentation incrementally
 using [the JSON sources and rendering checks](specs/json/README.md). Edit

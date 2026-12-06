@@ -1,6 +1,10 @@
-"""Verify catalog binding structure and compatibility with v1 registry JSON."""
+"""Verify the legacy display binding's standalone mapping contract.
+
+These software checks do not establish a document/PDF identity or admission.
+"""
 
 import json
+from collections.abc import Mapping
 from enum import StrEnum
 from types import MappingProxyType
 
@@ -8,7 +12,6 @@ import pytest
 from projectkoios.references.catalog import (
     ReferenceDocumentBinding,
     ReferenceDocumentReadError,
-    ReferenceDocumentRegistry,
 )
 from projectkoios.serialization.typed_values import SerializableValue
 
@@ -20,7 +23,7 @@ class _CollectionLabel(StrEnum):
 
 
 class TestReferenceDocumentBinding:
-    """Exercise the shared standalone codec and unchanged registry boundary."""
+    """Verify exact display fields and their standalone codec validation."""
 
     @pytest.fixture
     def binding(self) -> ReferenceDocumentBinding:
@@ -40,7 +43,7 @@ class TestReferenceDocumentBinding:
         )
 
     def test__serialization__round_trips_exact_fields(
-        self, binding: ReferenceDocumentBinding
+        self, *, binding: ReferenceDocumentBinding
     ) -> None:
         """Bind typed JSON to the same five-field dictionary mapping.
 
@@ -49,34 +52,49 @@ class TestReferenceDocumentBinding:
         binding : ReferenceDocumentBinding
             Synthetic binding with a string subclass for the collection label.
         """
-        expected = {
+        expected: dict[str, SerializableValue] = {
             "collection_id": "samples",
             "collection_label": "Références de physique",
             "document_id": "doc-01",
             "filename": "Étude.pdf",
             "proposed_citekey": "example2024",
         }
-        mapping = binding.to_dict()
+        mapping: Mapping[str, SerializableValue] = binding.to_dict()
         assert mapping == expected
         assert type(mapping["collection_label"]) is str
-        reconstructed = ReferenceDocumentBinding.from_dict(
-            MappingProxyType(expected)
+        reconstructed: ReferenceDocumentBinding = (
+            ReferenceDocumentBinding.from_dict(
+                values=MappingProxyType(expected)
+            )
         )
         assert reconstructed == binding
-        wire = binding.to_json()
-        assert json.loads(wire) == expected
-        assert ReferenceDocumentBinding.from_json(wire) == binding
+        wire: bytes = binding.to_json()
+        assert json.loads(s=wire) == expected
+        assert ReferenceDocumentBinding.from_json(wire=wire) == binding
 
     @pytest.mark.parametrize(
-        ("key", "value", "message"),
-        [
-            ("document_id", 1, "values are malformed"),
-            ("filename", "nested/file.pdf", "must be a basename"),
-            ("private_path", "nested/file.pdf", "fields differ"),
+        argnames=("key", "value", "message"),
+        argvalues=[
+            pytest.param(
+                "document_id", 1, "values are malformed", id="integer-id"
+            ),
+            pytest.param(
+                "filename",
+                "nested/file.pdf",
+                "must be a basename",
+                id="nested-name",
+            ),
+            pytest.param(
+                "private_path",
+                "nested/file.pdf",
+                "fields differ",
+                id="extra-field",
+            ),
         ],
     )
     def test__from_dict__revalidates_binding_fields(
         self,
+        *,
         binding: ReferenceDocumentBinding,
         key: str,
         value: SerializableValue,
@@ -95,16 +113,9 @@ class TestReferenceDocumentBinding:
         message : str
             Expected diagnostic from References validation.
         """
-        mapping = dict(binding.to_dict())
+        mapping: dict[str, SerializableValue] = dict(binding.to_dict())
         mapping[key] = value
-        with pytest.raises(ReferenceDocumentReadError, match=message):
-            ReferenceDocumentBinding.from_dict(mapping)
-
-    def test__registry__rejects_nonobject_binding(self) -> None:
-        """Keep malformed v1 entries within the registry error boundary."""
         with pytest.raises(
-            ReferenceDocumentReadError, match="binding fields differ"
+            expected_exception=ReferenceDocumentReadError, match=message
         ):
-            ReferenceDocumentRegistry.from_dict(
-                {"schema_version": 1, "documents": ["not an object"]}
-            )
+            ReferenceDocumentBinding.from_dict(values=mapping)

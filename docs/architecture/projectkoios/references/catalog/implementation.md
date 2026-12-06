@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.catalog.implementation`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `7c706718db20b6d6e368fc861a4a44b0689827ee656245d5b8a99e4aadf7933e`
+- Source SHA-256: `a5c3d96ae6c4cc4ec6f960ccc66842100f5a86f0834de982bc674ff7a9f1978c`
 
 ## Implementation ownership
 
@@ -63,7 +63,7 @@ The registry still writes v1 JSON and computes the registry ID from the establis
 - state tests: [`test__StateProjection.py`](../../../../../tests/test__StateProjection.py)
 
 - `tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentBinding.py` verifies binding dict and JSON boundaries.
-- `tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentReader.py` verifies v1 registry bytes and IDs.
+- `tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentRegistry.py` verifies v1 registry bytes and IDs.
 - `tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentMetadata.py` verifies the retained read-result ID.
 
 ## Navigation

@@ -27,7 +27,7 @@
           "type": "bullet_list",
           "items": [
             "`src/python/projectkoios/references/graph.py` owns the implementation.",
-            "`tests/test__IOBounds.py` verifies the supported behavior and unchanged wire bytes."
+            "`tests/test__limit_diagnostic_wire_contract.py` verifies unchanged wire bytes; `tests/test__IOBounds.py` exercises graph-import limit failures."
           ]
         }
       ],

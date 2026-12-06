@@ -24,7 +24,8 @@
           "items": [
             "[Store index](../index.md)",
             "[Store implementation](../implementation.md)",
-            "[Focused tests](../../../../../../../../../tests/package/projectkoios/references/document/reference/test__DocumentReferenceOperations.py)"
+            "[Operation tests](../../../../../../../../../tests/package/projectkoios/references/document/reference/test__DocumentReferenceOperations.py)",
+            "[Collection-read tests](../../../../../../../../../tests/package/projectkoios/references/adapters/sql/sqlite/test__SqliteDocumentReferenceStore__collection_reads.py)"
           ]
         }
       ],

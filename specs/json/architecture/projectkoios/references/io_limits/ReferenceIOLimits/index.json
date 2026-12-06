@@ -27,7 +27,7 @@
           "type": "bullet_list",
           "items": [
             "`src/python/projectkoios/references/io_limits.py` owns the implementation.",
-            "`tests/test__IOBounds.py` checks the exact profile mapping, evidence ID, and diagnostic bytes against the pre-migration golden fixture."
+            "`tests/test__limit_diagnostic_wire_contract.py` checks the exact profile mapping, evidence ID, and diagnostic bytes against the pre-migration golden fixture."
           ]
         }
       ],

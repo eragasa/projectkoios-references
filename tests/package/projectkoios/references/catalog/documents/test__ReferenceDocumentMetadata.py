@@ -1,6 +1,11 @@
-"""Verify the catalog display record's shared serialization and hash inputs."""
+"""Verify the catalog display metadata contract and its legacy hash input.
+
+These synthetic software checks do not verify title accuracy, custody, rights,
+publication, or scientific use.
+"""
 
 import json
+from collections.abc import Mapping
 from dataclasses import replace
 from enum import StrEnum
 
@@ -52,7 +57,7 @@ class TestReferenceDocumentMetadata:
         )
 
     def test__serialization__round_trips_display_metadata(
-        self, document: ReferenceDocumentMetadata
+        self, *, document: ReferenceDocumentMetadata
     ) -> None:
         """Use the shared pipeline and retain Unicode, nulls, and order.
 
@@ -61,19 +66,19 @@ class TestReferenceDocumentMetadata:
         document : ReferenceDocumentMetadata
             Synthetic projection whose typed authors must survive both paths.
         """
-        mapping = document.to_dict()
+        mapping: Mapping[str, SerializableValue] = document.to_dict()
         assert mapping["authors"] == ("É. Example", "文献")
         assert mapping["year"] is None
-        assert ReferenceDocumentMetadata.from_dict(mapping) == document
-        wire = document.to_json()
-        assert json.loads(wire)["authors"] == {
+        assert ReferenceDocumentMetadata.from_dict(values=mapping) == document
+        wire: bytes = document.to_json()
+        assert json.loads(s=wire)["authors"] == {
             "__projectkoios_type__": "tuple",
             "items": ["É. Example", "文献"],
         }
-        assert ReferenceDocumentMetadata.from_json(wire) == document
+        assert ReferenceDocumentMetadata.from_json(wire=wire) == document
 
     def test__result_identity__preserves_pre_migration_digest(
-        self, document: ReferenceDocumentMetadata
+        self, *, document: ReferenceDocumentMetadata
     ) -> None:
         """The explicit mapping leaves the legacy result identity intact.
 
@@ -82,11 +87,11 @@ class TestReferenceDocumentMetadata:
         document : ReferenceDocumentMetadata
             Synthetic metadata contributing the original compact hash payload.
         """
-        request = ReferenceDocumentReadRequest(
+        request: ReferenceDocumentReadRequest = ReferenceDocumentReadRequest(
             registry_id="reference-document-registry:sha256:" + "0" * 64,
             audience=ReferenceDocumentAudience.CONTROL,
         )
-        result = ReferenceDocumentReadResult(
+        result: ReferenceDocumentReadResult = ReferenceDocumentReadResult(
             request=request, documents=(document,)
         )
         assert result.result_id == (
@@ -95,7 +100,7 @@ class TestReferenceDocumentMetadata:
         )
 
     def test__serialization__normalizes_source_status_enum(
-        self, document: ReferenceDocumentMetadata
+        self, *, document: ReferenceDocumentMetadata
     ) -> None:
         """Honor string-enum labels accepted by upstream source assets.
 
@@ -104,26 +109,54 @@ class TestReferenceDocumentMetadata:
         document : ReferenceDocumentMetadata
             Baseline display metadata for comparison with the enum form.
         """
-        with_enum = replace(document, source_status=_SourceStatus.LOCAL)
+        with_enum: ReferenceDocumentMetadata = replace(
+            document, source_status=_SourceStatus.LOCAL
+        )
         assert with_enum.to_json() == document.to_json()
 
     @pytest.mark.parametrize(
-        ("filename", "count", "error", "message"),
-        [
-            ("nested/file.pdf", 1, ReferenceDocumentReadError, "basename"),
-            (r"nested\file.pdf", 1, ReferenceDocumentReadError, "basename"),
-            ("..", 1, ReferenceDocumentReadError, "basename"),
-            (
+        argnames=("filename", "count", "error", "message"),
+        argvalues=[
+            pytest.param(
+                "nested/file.pdf",
+                1,
+                ReferenceDocumentReadError,
+                "basename",
+                id="unix-path",
+            ),
+            pytest.param(
+                r"nested\file.pdf",
+                1,
+                ReferenceDocumentReadError,
+                "basename",
+                id="windows-path",
+            ),
+            pytest.param(
+                "..",
+                1,
+                ReferenceDocumentReadError,
+                "basename",
+                id="parent-path",
+            ),
+            pytest.param(
                 "Sample.pdf",
                 -1,
                 ReferenceDocumentReadError,
                 "cannot be negative",
+                id="negative-count",
             ),
-            ("Sample.pdf", True, TypeError, "built-in integer"),
+            pytest.param(
+                "Sample.pdf",
+                True,
+                TypeError,
+                "built-in integer",
+                id="boolean-count",
+            ),
         ],
     )
     def test__construction__rejects_non_round_trippable_values(
         self,
+        *,
         document: ReferenceDocumentMetadata,
         filename: str,
         count: int,
@@ -145,22 +178,42 @@ class TestReferenceDocumentMetadata:
         message : str
             Expected field diagnostic from the constructor.
         """
-        with pytest.raises(error, match=message):
+        with pytest.raises(expected_exception=error, match=message):
             replace(document, filename=filename, source_asset_count=count)
 
     @pytest.mark.parametrize(
-        ("field", "value", "error"),
-        [
-            ("authors", ["Example"], TypeError),
-            ("authors", (1,), TypeError),
-            ("source_asset_count", True, TypeError),
-            ("source_asset_count", -1, ReferenceDocumentReadError),
-            ("filename", "private/file.pdf", ReferenceDocumentReadError),
-            ("private_path", "private/file.pdf", ReferenceDocumentReadError),
+        argnames=("field", "value", "error"),
+        argvalues=[
+            pytest.param(
+                "authors", ["Example"], TypeError, id="authors-not-tuple"
+            ),
+            pytest.param("authors", (1,), TypeError, id="author-not-text"),
+            pytest.param(
+                "source_asset_count", True, TypeError, id="boolean-count"
+            ),
+            pytest.param(
+                "source_asset_count",
+                -1,
+                ReferenceDocumentReadError,
+                id="negative-count",
+            ),
+            pytest.param(
+                "filename",
+                "private/file.pdf",
+                ReferenceDocumentReadError,
+                id="nested-name",
+            ),
+            pytest.param(
+                "private_path",
+                "private/file.pdf",
+                ReferenceDocumentReadError,
+                id="extra-field",
+            ),
         ],
     )
     def test__from_dict__rejects_wrong_fields_or_types(
         self,
+        *,
         document: ReferenceDocumentMetadata,
         field: str,
         value: SerializableValue,
@@ -179,7 +232,7 @@ class TestReferenceDocumentMetadata:
         error : type of Exception
             Expected exception at the record boundary.
         """
-        mapping = dict(document.to_dict())
+        mapping: dict[str, SerializableValue] = dict(document.to_dict())
         mapping[field] = value
-        with pytest.raises(error):
-            ReferenceDocumentMetadata.from_dict(mapping)
+        with pytest.raises(expected_exception=error):
+            ReferenceDocumentMetadata.from_dict(values=mapping)

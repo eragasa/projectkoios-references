@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.graph.citationgraphlimiterror`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `3d3f98c67e5e48c2c42a7bf240cb1e033956d5df573ec52fc5cde65629965917`
+- Source SHA-256: `29e2837c945de6f0af73925a81e3414bc4e58864ee54d423b885acf804ec7858`
 
 ## Current contract
 
@@ -20,7 +20,7 @@
 ## Source and verification
 
 - `src/python/projectkoios/references/graph.py` owns the implementation.
-- `tests/test__IOBounds.py` verifies the supported behavior and unchanged wire bytes.
+- `tests/test__limit_diagnostic_wire_contract.py` verifies unchanged wire bytes; `tests/test__IOBounds.py` exercises graph-import limit failures.
 
 ## Navigation
 

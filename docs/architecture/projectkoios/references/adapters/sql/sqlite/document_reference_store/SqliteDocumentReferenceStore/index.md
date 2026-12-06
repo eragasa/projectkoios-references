@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.sqlite-document-reference-store.class`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `7b79997fd480079e5bf12a2ceaea94f77e1b9b5bae713a2164d73b28474cd15e`
+- Source SHA-256: `09a2b579788c1433f21aa424ef2272fdce49a288579eece831c9db3e803ab84d`
 
 ## Current contract
 
@@ -19,4 +19,5 @@ Local-root-confined repository for exact registration, receipt observations, mis
 
 - [Store index](../index.md)
 - [Store implementation](../implementation.md)
-- [Focused tests](../../../../../../../../../tests/package/projectkoios/references/document/reference/test__DocumentReferenceOperations.py)
+- [Operation tests](../../../../../../../../../tests/package/projectkoios/references/document/reference/test__DocumentReferenceOperations.py)
+- [Collection-read tests](../../../../../../../../../tests/package/projectkoios/references/adapters/sql/sqlite/test__SqliteDocumentReferenceStore__collection_reads.py)

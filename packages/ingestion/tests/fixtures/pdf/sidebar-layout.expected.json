@@ -1,0 +1,52 @@
+{
+  "fixture": "sidebar-layout",
+  "pages": [
+    {
+      "blocks": [
+        {
+          "asset_id": null,
+          "asset_media_type": null,
+          "bounding_box": [
+            54.0,
+            72.0,
+            341.276,
+            119.6091
+          ],
+          "confidence": 1.0,
+          "extraction_method": "pymupdf-text-dict",
+          "kind": "text",
+          "printed_page_label": null,
+          "source_object_id": "page:0:block:0",
+          "text": "MAIN FLOW HAS A SUBSTANTIALLY WIDER MEASURE\nMain line two remains concurrent with side text\nMain line three remains geometry evidence"
+        },
+        {
+          "asset_id": null,
+          "asset_media_type": null,
+          "bounding_box": [
+            470.0,
+            92.0,
+            505.01,
+            135.281
+          ],
+          "confidence": 1.0,
+          "extraction_method": "pymupdf-text-dict",
+          "kind": "text",
+          "printed_page_label": null,
+          "source_object_id": "page:0:block:1",
+          "text": "SIDE\nNOTE\nMAYBE"
+        }
+      ],
+      "coordinate_system": "pymupdf_unrotated_cropbox_points_top_left",
+      "extraction_quality": 0.148,
+      "height": 420.0,
+      "page_index": 0,
+      "printed_page_label": null,
+      "rotation_degrees": 0,
+      "warnings": [],
+      "width": 600.0
+    }
+  ],
+  "schema_version": 1,
+  "source_id": "fixture:sidebar-layout",
+  "source_sha256": "0c34cc372f87ebaec8c77c49e0f6611938272a707d4dadb86d77fbda457d8931"
+}

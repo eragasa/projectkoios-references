@@ -20,6 +20,9 @@ koios-ref = "scripts.koios_ref:main"
 requires = ["setuptools>=61.0.0"]
 build-backend = "setuptools.build_meta"
 
+[tool.uv.workspace]
+members = ["packages/ingestion", "packages/search"]
+
 [tool.setuptools.packages.find]
 where = ["src/python", "."]
 include = ["projectkoios.references*", "scripts*"]
@@ -41,6 +44,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 
 [tool.ruff]
+extend-exclude = ["packages"]
 line-length = 80
 target-version = "py314"
 

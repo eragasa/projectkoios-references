@@ -47,7 +47,8 @@
             "[Operator operations](../../../../../../../document-reference-operations.md)",
             "[Schema module](../document_reference_schema/index.md)",
             "source: [`document_reference_store.py`](../../../../../../../../src/python/projectkoios/references/adapters/sql/sqlite/document_reference_store.py)",
-            "tests: [`test__DocumentReferenceOperations.py`](../../../../../../../../tests/package/projectkoios/references/document/reference/test__DocumentReferenceOperations.py)",
+            "operation tests: [`test__DocumentReferenceOperations.py`](../../../../../../../../tests/package/projectkoios/references/document/reference/test__DocumentReferenceOperations.py)",
+            "collection-read tests: [`test__SqliteDocumentReferenceStore__collection_reads.py`](../../../../../../../../tests/package/projectkoios/references/adapters/sql/sqlite/test__SqliteDocumentReferenceStore__collection_reads.py)",
             "[References architecture](../../../../index.md)"
           ]
         }

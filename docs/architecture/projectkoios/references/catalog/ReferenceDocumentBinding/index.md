@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.catalog.referencedocumentbinding`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `b1cc4441ca1e84ada0f361126cd13343058942359a0764e9fc01cbdbc287e01b`
+- Source SHA-256: `8495b765a6fb67d2e963c1f303efc097a3172c8055111449f0e883747db99b44`
 
 ## Current contract
 
@@ -21,7 +21,7 @@ Immutable binding from one stable application document ID to one proposed citeke
 
 - `src/python/projectkoios/references/catalog/documents.py` owns the implementation.
 - `tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentBinding.py` verifies standalone round trips and invalid-field rejection.
-- `tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentReader.py` verifies unchanged v1 registry bytes and IDs.
+- `tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentRegistry.py` verifies unchanged v1 registry bytes and IDs.
 
 ## Navigation
 

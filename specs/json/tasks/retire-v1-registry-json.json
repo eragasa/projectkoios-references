@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.references.retire-v1-registry-json",
-  "document_version": "0.3.0",
+  "document_version": "0.4.0",
   "status": "Draft",
   "title": "Retire deprecated v1 document registry JSON",
   "purpose": "Retire the deprecated display registry in favor of the collection of exact document/reference bindings, without a replacement registry file or reinterpretation of historical evidence.",
@@ -11,8 +11,8 @@
       "source_id": "registry-contract",
       "role": "requirements_source",
       "repository_path": "specs/json/architecture/projectkoios/references/catalog/ReferenceDocumentRegistry/index.json",
-      "sha256": "d47104c43c0c7ae7b580b810d7c3354803ced95d9e65e3ac274b49b497d03c38",
-      "byte_count": 2347
+      "sha256": "6ab0438cc0ccd23ccd7fb6199650ae6c9237ebc17982cea861db768b28003c89",
+      "byte_count": 2380
     },
     {
       "source_id": "collection-binding-projection",
@@ -105,7 +105,8 @@
       "title": "Cut over the reader and retire the registry",
       "objective": "Switch the API consumer and operator configuration to the authorized store and collection, then remove the deprecated runtime.",
       "inputs": [
-        "An owner-verified collection scope and consumer identity contract."
+        "An owner-verified collection scope and consumer identity contract.",
+        "The Project Koios Python test policy (projectkoios.code.python-test, version 0.1.0, at core revision 5c4c30dc9032fb8b45da07e7d2a7ba2800d4810e) and the API owner's control profile and HTTP contract."
       ],
       "outputs": [
         "A verified API read using exact bindings and no v1 display registry dependency."
@@ -114,7 +115,11 @@
         "Verify the API with mutually compatible pinned References and core revisions and synthetic data. With operator authorization, switch API composition and configured scope together, then remove the v1 registry, codec, and legacy reader."
       ],
       "acceptance": [
-        "The API serves only the verified admitted binding collection without relying on its old registry.",
+        "Using an isolated synthetic store, verify that the PUBLIC application does not register the route or advertise it in OpenAPI, even when owner configuration is supplied. This demonstrates route isolation, not deployment authentication.",
+        "In CONTROL, compare the full response to a fixed expected payload from the HTTP contract and fixture. Include exactly the admitted collection's bound entries; exclude a bound entry in another collection and keep the unbound required entry in the independent missing-PDF view.",
+        "Verify that missing, unknown, and invalid configured scopes fail closed as specified by the API owner. An existing empty collection is a distinct case. No result or error discloses a private PDF digest, path, raw BibTeX, filename, storage credential, or unverified link.",
+        "Exercise the real router and References store with matching published pins, without a legacy registry fixture or fallback. Keep schema checks, HTTP behavior, and installed-package checks separate.",
+        "Use one test-owner class per module, typed keyword-only test methods, NumPy-style documentation, and independent fixed expectations. Report ordinary software verification separately from any maintained evidence admission, live deployment, or scientific claim.",
         "No API route, fallback, or dual runtime reads the deprecated format."
       ],
       "non_goals": [

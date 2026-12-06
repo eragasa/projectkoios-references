@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.sqlite-document-reference-store`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `f9bcc9e394b97e28ff025786c90efedf61a5193703faf6a173d3e7d8ae6b882f`
+- Source SHA-256: `8c8d8f962ca51270d9962b1da87d29ef5d255500526d15616d656f7d36bb99b2`
 
 ## Current responsibility
 
@@ -30,5 +30,6 @@ The collection binding query returns existing neutral `ReferenceDocumentBinding`
 - [Operator operations](../../../../../../../document-reference-operations.md)
 - [Schema module](../document_reference_schema/index.md)
 - source: [`document_reference_store.py`](../../../../../../../../src/python/projectkoios/references/adapters/sql/sqlite/document_reference_store.py)
-- tests: [`test__DocumentReferenceOperations.py`](../../../../../../../../tests/package/projectkoios/references/document/reference/test__DocumentReferenceOperations.py)
+- operation tests: [`test__DocumentReferenceOperations.py`](../../../../../../../../tests/package/projectkoios/references/document/reference/test__DocumentReferenceOperations.py)
+- collection-read tests: [`test__SqliteDocumentReferenceStore__collection_reads.py`](../../../../../../../../tests/package/projectkoios/references/adapters/sql/sqlite/test__SqliteDocumentReferenceStore__collection_reads.py)
 - [References architecture](../../../../index.md)

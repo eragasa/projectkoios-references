@@ -1,0 +1,52 @@
+{
+  "fixture": "footnote-layout",
+  "pages": [
+    {
+      "blocks": [
+        {
+          "asset_id": null,
+          "asset_media_type": null,
+          "bounding_box": [
+            54.0,
+            340.0,
+            268.632,
+            352.366
+          ],
+          "confidence": 1.0,
+          "extraction_method": "pymupdf-text-dict",
+          "kind": "text",
+          "printed_page_label": null,
+          "source_object_id": "page:0:block:0",
+          "text": "1 Footnote evidence near the separated page bottom."
+        },
+        {
+          "asset_id": null,
+          "asset_media_type": null,
+          "bounding_box": [
+            54.0,
+            54.0,
+            147.533,
+            101.6091
+          ],
+          "confidence": 1.0,
+          "extraction_method": "pymupdf-text-dict",
+          "kind": "text",
+          "printed_page_label": null,
+          "source_object_id": "page:0:block:1",
+          "text": "Main flow evidence\nFirst body line\nSecond body line"
+        }
+      ],
+      "coordinate_system": "pymupdf_unrotated_cropbox_points_top_left",
+      "extraction_quality": 0.102,
+      "height": 420.0,
+      "page_index": 0,
+      "printed_page_label": null,
+      "rotation_degrees": 0,
+      "warnings": [],
+      "width": 420.0
+    }
+  ],
+  "schema_version": 1,
+  "source_id": "fixture:footnote-layout",
+  "source_sha256": "acea68b015deee7e9ff1a0a303077ce94ba0846c6e64c6cc30e3b743c2042a65"
+}

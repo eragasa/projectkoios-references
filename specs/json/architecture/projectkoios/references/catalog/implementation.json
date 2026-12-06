@@ -78,7 +78,7 @@
           "type": "bullet_list",
           "items": [
             "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentBinding.py` verifies binding dict and JSON boundaries.",
-            "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentReader.py` verifies v1 registry bytes and IDs.",
+            "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentRegistry.py` verifies v1 registry bytes and IDs.",
             "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentMetadata.py` verifies the retained read-result ID."
           ]
         }

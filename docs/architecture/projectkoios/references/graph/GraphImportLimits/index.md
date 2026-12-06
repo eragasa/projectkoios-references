@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.graph.graphimportlimits`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `cfee17b5bb643cc5168d64b8ba80548688f92e5d869875bfc32c59d3af548a36`
+- Source SHA-256: `2a1cc69cb0a756b6c2bb4db096ccb5fd79a197a07c6bf13823f5decb6fc6dba1`
 
 ## Current contract
 
@@ -20,7 +20,7 @@
 ## Source and verification
 
 - `src/python/projectkoios/references/graph.py` owns the implementation.
-- `tests/test__IOBounds.py` checks the exact profile mapping, evidence ID, and diagnostic bytes against the pre-migration golden fixture.
+- `tests/test__limit_diagnostic_wire_contract.py` checks the exact profile mapping, evidence ID, and diagnostic bytes against the pre-migration golden fixture.
 
 ## Navigation
 

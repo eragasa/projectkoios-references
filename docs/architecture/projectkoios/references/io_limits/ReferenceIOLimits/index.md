@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.io-limits.referenceiolimits`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `58722f1dd359186d03a3582ca9a635ee0f238408804c33466178b273534fee4a`
+- Source SHA-256: `d14f501d7d8717a601508783a636f45492d0c3ed0ee51912726e3ea93e47b6b6`
 
 ## Current contract
 
@@ -20,7 +20,7 @@
 ## Source and verification
 
 - `src/python/projectkoios/references/io_limits.py` owns the implementation.
-- `tests/test__IOBounds.py` checks the exact profile mapping, evidence ID, and diagnostic bytes against the pre-migration golden fixture.
+- `tests/test__limit_diagnostic_wire_contract.py` checks the exact profile mapping, evidence ID, and diagnostic bytes against the pre-migration golden fixture.
 
 ## Navigation
 

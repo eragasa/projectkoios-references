@@ -1,0 +1,722 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python 3.14 verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out ingestion candidate
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Install locked Python toolchain
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+        with:
+          version: "0.11.25"
+          python-version: "3.14"
+          enable-cache: false
+
+      - name: Synchronize locked environment
+        run: uv sync --locked --all-extras
+
+      - name: Check owned Python formatting
+        run: >-
+          .venv/bin/python -m ruff format --check
+          src/python/projectkoios/ingestion/reference
+          tests/projectkoios/ingestion/reference
+
+      - name: Lint all Python
+        run: >-
+          .venv/bin/python -m ruff check
+          src/python
+          workflow
+          cpn
+          scripts
+          tests
+          docs/sphinx
+          typecheck
+
+      - name: Type-check all production source and local checker
+        run: >-
+          .venv/bin/python -m mypy
+          src/python
+          workflow
+          cpn
+          scripts
+          typecheck
+
+      - name: Strictly type-check page projection enrichment
+        run: >-
+          .venv/bin/python -m mypy
+          --strict
+          --follow-imports=silent
+          src/python/projectkoios/ingestion/page/projection/enrichment
+          typecheck
+
+      - name: Strictly type-check page projection publication
+        run: >-
+          .venv/bin/python -m mypy
+          --strict
+          --follow-imports=silent
+          src/python/projectkoios/ingestion/page/projection/publication
+          src/python/projectkoios/ingestion/integrations/disk/page/projection/publication
+
+      - name: Run deterministic benchmark regressions
+        run: .venv/bin/python -m pytest -q -m benchmark
+
+      - name: Run full test suite
+        run: .venv/bin/python -m pytest -q
+
+      - name: Build Sphinx API documentation
+        run: >-
+          .venv/bin/sphinx-build -W --keep-going -b html
+          docs/sphinx
+          /tmp/projectkoios-ingestion-sphinx
+
+      - name: Build source and wheel distributions
+        run: uv build --out-dir dist
+
+      - name: Verify clean wheel installation
+        run: |
+          uv venv /tmp/projectkoios-ingestion-wheel --python 3.14 --clear
+          uv pip install --python /tmp/projectkoios-ingestion-wheel/bin/python \
+            "projectkoios @ git+https://github.com/eragasa/projectkoios.git@5c4c30dc9032fb8b45da07e7d2a7ba2800d4810e" \
+            dist/*.whl
+          /tmp/projectkoios-ingestion-wheel/bin/python - <<'PY'
+          from importlib import import_module
+          from importlib.util import find_spec
+
+          from projectkoios.ingestion.reference.claim.candidate import (
+              ReferenceClaimCandidate,
+          )
+          from projectkoios.ingestion.base.data.object import AbstractDataObject
+          from projectkoios.ingestion.base.inventory.identity.error import (
+              InventoryIdentityError,
+          )
+          from projectkoios.ingestion.base.inventory.identity.model import (
+              InventoryIdentity,
+          )
+          from projectkoios.ingestion.base.materializer.identity.error import (
+              MaterializationIdentityError,
+          )
+          from projectkoios.ingestion.base.materializer.identity.model import (
+              MaterializerIdentity,
+          )
+          from projectkoios.ingestion.base.projector.identity.error import (
+              ProjectionIdentityError,
+          )
+          from projectkoios.ingestion.base.projector.identity.model import (
+              ProjectorIdentity,
+          )
+          from projectkoios.ingestion.base.projector.payload.error import (
+              ProjectionPayloadError,
+          )
+          from projectkoios.ingestion.storage.extraction.projection.projector import (
+              ExtractionProjectionProjector,
+          )
+          from projectkoios.ingestion.page.projection.publication.actionizer import (
+              PageProjectionPublicationActionizer,
+          )
+          from projectkoios.ingestion.page.projection.publication.error import (
+              PageProjectionPublicationError,
+          )
+          from projectkoios.ingestion.page.projection.publication.read.actionizer import (
+              PageProjectionPublicationReadActionizer,
+          )
+          from projectkoios.ingestion.page.projection.publication.read.request import (
+              PageProjectionPublicationReadRequest,
+          )
+          from projectkoios.ingestion.page.projection.publication.read.result import (
+              PageProjectionPublicationReadResult,
+          )
+          from projectkoios.ingestion.page.projection.publication.request import (
+              PageProjectionPublicationRequest,
+          )
+          from projectkoios.ingestion.page.projection.publication.result import (
+              PageProjectionPublicationResult,
+          )
+          assert ReferenceClaimCandidate is not None
+          assert AbstractDataObject is not None
+          assert InventoryIdentity is not None
+          assert InventoryIdentityError is not None
+          assert MaterializerIdentity is not None
+          assert MaterializationIdentityError is not None
+          assert ProjectorIdentity is not None
+          assert ProjectionIdentityError is not None
+          assert ProjectionPayloadError is not None
+          assert ExtractionProjectionProjector is not None
+          assert PageProjectionPublicationActionizer is not None
+          assert PageProjectionPublicationError is not None
+          assert PageProjectionPublicationReadActionizer is not None
+          assert PageProjectionPublicationReadRequest is not None
+          assert PageProjectionPublicationReadResult is not None
+          assert PageProjectionPublicationRequest is not None
+          assert PageProjectionPublicationResult is not None
+
+          required_modules = (
+              "projectkoios.ingestion.artifact.managed.inventory",
+              "projectkoios.ingestion.artifact.managed.verification.actionizer",
+              "projectkoios.ingestion.artifact.managed.verification.error",
+              "projectkoios.ingestion.artifact.managed.verification.evidence",
+              "projectkoios.ingestion.artifact.managed.verification.provider",
+              "projectkoios.ingestion.artifact.managed.verification.request",
+              "projectkoios.ingestion.artifact.managed.verification.result",
+              "projectkoios.ingestion.integrations.disk.artifact.managed.binding",
+              "projectkoios.ingestion.integrations.disk.artifact.managed.provider",
+              "projectkoios.ingestion.integrations.disk.extraction.artifact.binding",
+              "projectkoios.ingestion.integrations.disk.extraction.artifact.reader",
+              "projectkoios.ingestion.base.actionizer.result",
+              "projectkoios.ingestion.base.pipeline.actionizer",
+              "projectkoios.ingestion.integrations.sqlite.processing.state.store",
+              "projectkoios.ingestion.storage.processing.state.base",
+              "projectkoios.ingestion.storage.extraction.artifact.validation.actionizer",
+              "projectkoios.ingestion.storage.extraction.freeze.bounded.actionizer",
+              "projectkoios.ingestion.storage.extraction.journal.inventory",
+              "projectkoios.ingestion.storage.extraction.journal.publication.actionizer",
+              "projectkoios.ingestion.storage.extraction.journal.selection",
+              "projectkoios.ingestion.storage.extraction.materialization.evidence.collection",
+              "projectkoios.ingestion.storage.extraction.materialization.evidence.inventory",
+              "projectkoios.ingestion.storage.extraction.migration.completion.manifest",
+              "projectkoios.ingestion.storage.extraction.projection.index.readiness.definition",
+              "projectkoios.ingestion.storage.extraction.projection.pipeline.actionizer",
+              "projectkoios.ingestion.storage.extraction.projection.read.model",
+              "projectkoios.ingestion.storage.transcript.reading.evidence.projection.pipeline.actionizer",
+              "projectkoios.ingestion.storage.transcript.reading.evidence.projection.pipeline.configuration",
+              "projectkoios.ingestion.storage.transcript.reading.evidence.projection.pipeline.request",
+              "projectkoios.ingestion.storage.transcript.reading.evidence.projection.pipeline.result",
+              "projectkoios.ingestion.storage.extraction.recovery.subset.actionizer",
+              "projectkoios.ingestion.articles.structure.actionizer",
+              "projectkoios.ingestion.articles.structure.configuration",
+              "projectkoios.ingestion.articles.structure.request",
+              "projectkoios.ingestion.articles.structure.constants",
+              "projectkoios.ingestion.articles.structure.evidence.span",
+              "projectkoios.ingestion.articles.structure.evidence.text",
+              "projectkoios.ingestion.articles.structure.heading.analysis",
+              "projectkoios.ingestion.articles.structure.heading.model",
+              "projectkoios.ingestion.articles.structure.limits.definition",
+              "projectkoios.ingestion.articles.structure.limits.error",
+              "projectkoios.ingestion.articles.structure.normalization.text",
+              "projectkoios.ingestion.articles.structure.proposal.derivation",
+              "projectkoios.ingestion.articles.structure.proposal.factory",
+              "projectkoios.ingestion.articles.structure.proposal.front",
+              "projectkoios.ingestion.articles.structure.proposal.model",
+              "projectkoios.ingestion.articles.structure.proposal.order",
+              "projectkoios.ingestion.articles.structure.proposal.section",
+              "projectkoios.ingestion.articles.structure.result.derivation",
+              "projectkoios.ingestion.articles.structure.validation.input",
+              "projectkoios.ingestion.documents.structure.analyzer",
+              "projectkoios.ingestion.textbooks.structure.analyzer.base",
+              "projectkoios.ingestion.figures.relevance.cache.identity",
+              "projectkoios.ingestion.figures.relevance.confidence",
+              "projectkoios.ingestion.figures.relevance.configuration",
+              "projectkoios.ingestion.figures.relevance.constants",
+              "projectkoios.ingestion.figures.relevance.failure",
+              "projectkoios.ingestion.figures.relevance.identity.processor",
+              "projectkoios.ingestion.figures.relevance.identity.proposal",
+              "projectkoios.ingestion.figures.relevance.identity.request",
+              "projectkoios.ingestion.figures.relevance.identity.resource.kind",
+              "projectkoios.ingestion.figures.relevance.identity.resource.model",
+              "projectkoios.ingestion.figures.relevance.identity.result",
+              "projectkoios.ingestion.figures.relevance.identity.selection",
+              "projectkoios.ingestion.figures.relevance.kind.failure",
+              "projectkoios.ingestion.figures.relevance.level",
+              "projectkoios.ingestion.figures.relevance.limits.definition",
+              "projectkoios.ingestion.figures.relevance.limits.error",
+              "projectkoios.ingestion.figures.relevance.processor.base",
+              "projectkoios.ingestion.figures.relevance.proposal",
+              "projectkoios.ingestion.figures.relevance.request",
+              "projectkoios.ingestion.figures.relevance.result.aggregate",
+              "projectkoios.ingestion.figures.relevance.result.selection",
+              "projectkoios.ingestion.figures.relevance.score",
+              "projectkoios.ingestion.figures.relevance.selection",
+              "projectkoios.ingestion.figures.relevance.status.result",
+              "projectkoios.ingestion.figures.relevance.validation.proposal",
+              "projectkoios.ingestion.figures.relevance.validation.request",
+              "projectkoios.ingestion.figures.relevance.validation.result",
+              "projectkoios.ingestion.figures.relevance.validation.selection",
+              "projectkoios.ingestion.figures.relevance.validation.value",
+              "projectkoios.ingestion.figures.relevance.warning",
+              "projectkoios.ingestion.ocr.cache.identity",
+              "projectkoios.ingestion.ocr.failure",
+              "projectkoios.ingestion.ocr.identity.resource.language",
+              "projectkoios.ingestion.ocr.reference.native.text.block",
+              "projectkoios.ingestion.ocr.processor",
+              "projectkoios.ingestion.ocr.request",
+              "projectkoios.ingestion.ocr.result.ocr",
+              "projectkoios.ingestion.ocr.selection",
+              "projectkoios.ingestion.ocr.validation.reference",
+              "projectkoios.ingestion.ocr.validation.request",
+              "projectkoios.ingestion.ocr.validation.result",
+              "projectkoios.ingestion.ocr.validation.selection",
+              "projectkoios.ingestion.reconciliation.derivation.match",
+              "projectkoios.ingestion.reconciliation.derivation.native",
+              "projectkoios.ingestion.reconciliation.derivation.stream",
+              "projectkoios.ingestion.reconciliation.derivation.warning",
+              "projectkoios.ingestion.reconciliation.evidence.native.block",
+              "projectkoios.ingestion.reconciliation.segment.native.line",
+              "projectkoios.ingestion.reconciliation.validation.request",
+              "projectkoios.ingestion.reconciliation.validation.result",
+              "projectkoios.ingestion.json.canonical",
+              "projectkoios.ingestion.json.contract",
+              "projectkoios.ingestion.json.error",
+              "projectkoios.ingestion.json.limits.definition",
+              "projectkoios.ingestion.json.limits.error",
+              "projectkoios.ingestion.json.parser",
+              "projectkoios.ingestion.json.serializer",
+              "projectkoios.ingestion.json.value",
+              "projectkoios.ingestion.page.projection.enrichment.actionizer",
+              "projectkoios.ingestion.page.projection.enrichment.basis",
+              "projectkoios.ingestion.page.projection.enrichment.binding",
+              "projectkoios.ingestion.page.projection.enrichment.derivation",
+              "projectkoios.ingestion.page.projection.enrichment.identity",
+              "projectkoios.ingestion.page.projection.enrichment.inventory",
+              "projectkoios.ingestion.page.projection.enrichment.limitation",
+              "projectkoios.ingestion.page.projection.enrichment.producer",
+              "projectkoios.ingestion.page.projection.enrichment.record",
+              "projectkoios.ingestion.page.projection.enrichment.request",
+              "projectkoios.ingestion.page.projection.enrichment.result",
+              "projectkoios.ingestion.page.projection.enrichment.warning",
+              "projectkoios.ingestion.page.projection.publication.actionizer",
+              "projectkoios.ingestion.page.projection.publication.code",
+              "projectkoios.ingestion.page.projection.publication.codec",
+              "projectkoios.ingestion.page.projection.publication.configuration",
+              "projectkoios.ingestion.page.projection.publication.error",
+              "projectkoios.ingestion.page.projection.publication.evidence",
+              "projectkoios.ingestion.page.projection.publication.production",
+              "projectkoios.ingestion.page.projection.publication.receipt",
+              "projectkoios.ingestion.page.projection.publication.request",
+              "projectkoios.ingestion.page.projection.publication.result",
+              "projectkoios.ingestion.page.projection.publication.status",
+              "projectkoios.ingestion.page.projection.publication.store",
+              "projectkoios.ingestion.integrations.disk.page.projection.publication.runtime",
+              "projectkoios.ingestion.integrations.disk.page.projection.publication.store",
+              "projectkoios.ingestion.reference.claim.candidate",
+              "projectkoios.ingestion.reference.claim.definition",
+              "projectkoios.ingestion.reference.claim.error",
+              "projectkoios.ingestion.reference.claim.identity",
+              "projectkoios.ingestion.reference.claim.limitation",
+              "projectkoios.ingestion.reference.claim.projection.actionizer",
+              "projectkoios.ingestion.reference.claim.projection.request",
+              "projectkoios.ingestion.reference.claim.status",
+              "projectkoios.ingestion.reference.page.location.anchor",
+              "projectkoios.ingestion.reference.page.location.definition",
+              "projectkoios.ingestion.reference.page.location.error",
+              "projectkoios.ingestion.reference.page.location.identity",
+              "projectkoios.ingestion.reference.page.location.inventory",
+              "projectkoios.ingestion.reference.page.location.limitation",
+              "projectkoios.ingestion.reference.page.location.limits.definition",
+              "projectkoios.ingestion.reference.page.location.limits.error",
+              "projectkoios.ingestion.reference.page.location.locator",
+              "projectkoios.ingestion.reference.page.location.matching.actionizer",
+              "projectkoios.ingestion.reference.page.location.matching.request",
+              "projectkoios.ingestion.reference.page.location.projection.actionizer",
+              "projectkoios.ingestion.reference.page.location.projection.request",
+              "projectkoios.ingestion.reference.page.location.result",
+              "projectkoios.ingestion.reference.page.location.status",
+              "projectkoios.ingestion.reference.page.location.verification",
+              "projectkoios.ingestion.reference.evidence.artifact",
+              "projectkoios.ingestion.reference.evidence.audit",
+              "projectkoios.ingestion.reference.evidence.completeness",
+              "projectkoios.ingestion.reference.evidence.definition",
+              "projectkoios.ingestion.reference.evidence.error",
+              "projectkoios.ingestion.reference.evidence.extraction",
+              "projectkoios.ingestion.reference.evidence.identity",
+              "projectkoios.ingestion.reference.evidence.json.artifact",
+              "projectkoios.ingestion.reference.evidence.json.audit",
+              "projectkoios.ingestion.reference.evidence.json.contract",
+              "projectkoios.ingestion.reference.evidence.json.extraction",
+              "projectkoios.ingestion.reference.evidence.json.layer",
+              "projectkoios.ingestion.reference.evidence.json.record",
+              "projectkoios.ingestion.reference.evidence.json.source",
+              "projectkoios.ingestion.reference.evidence.json.transcript",
+              "projectkoios.ingestion.reference.evidence.json.value",
+              "projectkoios.ingestion.reference.evidence.layer",
+              "projectkoios.ingestion.reference.evidence.layout",
+              "projectkoios.ingestion.reference.evidence.limitation",
+              "projectkoios.ingestion.reference.evidence.limits.definition",
+              "projectkoios.ingestion.reference.evidence.limits.error",
+              "projectkoios.ingestion.reference.evidence.lineage",
+              "projectkoios.ingestion.reference.evidence.projection.actionizer",
+              "projectkoios.ingestion.reference.evidence.projection.artifact",
+              "projectkoios.ingestion.reference.evidence.projection.lineage",
+              "projectkoios.ingestion.reference.evidence.projection.request",
+              "projectkoios.ingestion.reference.evidence.record",
+              "projectkoios.ingestion.reference.evidence.source",
+              "projectkoios.ingestion.reference.evidence.status",
+              "projectkoios.ingestion.reference.evidence.transcript",
+              "projectkoios.ingestion.reference.evidence.validation",
+              "projectkoios.ingestion.reference.evidence.verification.actionizer",
+              "projectkoios.ingestion.reference.evidence.verification.artifact",
+              "projectkoios.ingestion.reference.evidence.verification.request",
+              "projectkoios.ingestion.reference.evidence.verification.result",
+              "projectkoios.ingestion.transcript.reading.evidence.input.structure.production.actionizer",
+              "projectkoios.ingestion.transcript.reading.evidence.input.structure.production.request",
+              "projectkoios.ingestion.transcript.reading.evidence.input.structure.production.result",
+              "projectkoios.ingestion.transcript.reading.evidence.input.text.production.actionizer",
+              "projectkoios.ingestion.transcript.reading.evidence.input.text.production.request",
+              "projectkoios.ingestion.transcript.reading.evidence.input.text.production.result",
+              "projectkoios.ingestion.transcript.reading.evidence.input.text.production.transformation",
+              "projectkoios.ingestion.pdf.batch.item",
+              "projectkoios.ingestion.pdf.batch.json",
+              "projectkoios.ingestion.pdf.batch.limits.definition",
+              "projectkoios.ingestion.pdf.batch.limits.error",
+              "projectkoios.ingestion.pdf.batch.plan",
+              "projectkoios.ingestion.integrations.layout_parser.actionizer",
+              "projectkoios.ingestion.integrations.layout_parser.adaptation",
+              "projectkoios.ingestion.integrations.layout_parser.configuration",
+              "projectkoios.ingestion.integrations.layout_parser.detection",
+              "projectkoios.ingestion.integrations.layout_parser.limits.definition",
+              "projectkoios.ingestion.integrations.layout_parser.limits.error",
+              "projectkoios.ingestion.integrations.layout_parser.request",
+              "projectkoios.ingestion.integrations.layout_parser.result",
+              "projectkoios.ingestion.integrations.docling.layout.reading.actionizer",
+              "projectkoios.ingestion.integrations.docling.layout.reading.configuration",
+              "projectkoios.ingestion.integrations.docling.layout.reading.kind",
+              "projectkoios.ingestion.integrations.docling.layout.reading.limits",
+              "projectkoios.ingestion.integrations.docling.layout.reading.provider",
+              "projectkoios.ingestion.integrations.docling.layout.reading.request",
+              "projectkoios.ingestion.integrations.docling.layout.reading.result",
+              "projectkoios.ingestion.integrations.coco.layout.reading.projection.actionizer",
+              "projectkoios.ingestion.integrations.coco.layout.reading.projection.derivation",
+              "projectkoios.ingestion.integrations.coco.layout.reading.projection.request",
+              "projectkoios.ingestion.integrations.coco.layout.reading.projection.result",
+              "projectkoios.ingestion.layout.annotation.collection",
+              "projectkoios.ingestion.layout.annotation.failure",
+              "projectkoios.ingestion.layout.annotation.kind",
+              "projectkoios.ingestion.layout.annotation.limits.definition",
+              "projectkoios.ingestion.layout.annotation.limits.error",
+              "projectkoios.ingestion.layout.annotation.order",
+              "projectkoios.ingestion.layout.annotation.region",
+              "projectkoios.ingestion.layout.limits.definition",
+              "projectkoios.ingestion.layout.limits.error",
+              "projectkoios.ingestion.layout.proposal.kind",
+              "projectkoios.ingestion.layout.proposal.limits.definition",
+              "projectkoios.ingestion.layout.proposal.limits.error",
+              "projectkoios.ingestion.layout.proposal.region",
+              "projectkoios.ingestion.layout.proposal.source",
+              "projectkoios.ingestion.layout.reading.order.actionizer",
+              "projectkoios.ingestion.layout.reading.order.block",
+              "projectkoios.ingestion.layout.reading.order.candidate",
+              "projectkoios.ingestion.layout.reading.order.configuration",
+              "projectkoios.ingestion.layout.reading.order.derivation",
+              "projectkoios.ingestion.layout.reading.order.kind",
+              "projectkoios.ingestion.layout.reading.order.limits",
+              "projectkoios.ingestion.layout.reading.order.reason",
+              "projectkoios.ingestion.layout.reading.order.region",
+              "projectkoios.ingestion.layout.reading.order.request",
+              "projectkoios.ingestion.layout.reading.order.resolution",
+              "projectkoios.ingestion.layout.reading.order.result",
+              "projectkoios.ingestion.layout.render.evidence",
+              "projectkoios.ingestion.layout.render.limits.definition",
+              "projectkoios.ingestion.layout.render.limits.error",
+              "projectkoios.ingestion.layout.render.mapping",
+              "projectkoios.ingestion.layout.review.actionizer",
+              "projectkoios.ingestion.layout.review.block",
+              "projectkoios.ingestion.layout.review.configuration",
+              "projectkoios.ingestion.layout.review.kind",
+              "projectkoios.ingestion.layout.review.limits.definition",
+              "projectkoios.ingestion.layout.review.limits.error",
+              "projectkoios.ingestion.layout.review.overlap",
+              "projectkoios.ingestion.layout.review.request",
+              "projectkoios.ingestion.layout.review.result",
+              "projectkoios.ingestion.layout.validation.value",
+              "projectkoios.ingestion.tables.structure.derivation.cell",
+              "projectkoios.ingestion.tables.structure.derivation.column",
+              "projectkoios.ingestion.tables.structure.derivation.continuation",
+              "projectkoios.ingestion.tables.structure.derivation.region",
+              "projectkoios.ingestion.tables.structure.derivation.structure",
+              "projectkoios.ingestion.tables.structure.limits.definition",
+              "projectkoios.ingestion.tables.structure.limits.error",
+              "projectkoios.ingestion.tables.structure.model",
+              "projectkoios.ingestion.tables.structure.record.source",
+              "projectkoios.ingestion.tables.structure.reconstructor.base",
+              "projectkoios.ingestion.tables.structure.reconstructor.deterministic",
+              "projectkoios.ingestion.tables.structure.role.cell",
+              "projectkoios.ingestion.tables.structure.specification.warning",
+              "projectkoios.ingestion.tables.structure.status.evidence",
+              "projectkoios.ingestion.tables.structure.validation.cell",
+              "projectkoios.ingestion.tables.structure.validation.column",
+              "projectkoios.ingestion.tables.structure.validation.continuation",
+              "projectkoios.ingestion.tables.structure.validation.row",
+              "projectkoios.ingestion.tables.structure.validation.structure",
+              "projectkoios.ingestion.transcription.cache.identity",
+              "projectkoios.ingestion.transcription.composer.deterministic",
+              "projectkoios.ingestion.transcription.derivation.block.raw",
+              "projectkoios.ingestion.transcription.derivation.disposition.structure",
+              "projectkoios.ingestion.transcription.derivation.model",
+              "projectkoios.ingestion.transcription.inventory.input.artifact",
+              "projectkoios.ingestion.transcription.kind.item",
+              "projectkoios.ingestion.transcription.kind.source.object",
+              "projectkoios.ingestion.transcription.limits.error",
+              "projectkoios.ingestion.transcription.reason.omission",
+              "projectkoios.ingestion.transcription.request.structured",
+              "projectkoios.ingestion.transcription.result.structured",
+              "projectkoios.ingestion.transcription.status.evidence",
+              "projectkoios.ingestion.transcription.status.order",
+              "projectkoios.ingestion.transcription.status.result",
+              "projectkoios.ingestion.transcription.validation.request",
+              "projectkoios.ingestion.transcription.validation.result",
+              "projectkoios.ingestion.page",
+              "projectkoios.ingestion.page.projection",
+              "projectkoios.ingestion.page.projection.actionizer",
+              "projectkoios.ingestion.page.projection.block",
+              "projectkoios.ingestion.page.projection.error",
+              "projectkoios.ingestion.page.projection.identity",
+              "projectkoios.ingestion.page.projection.limitation",
+              "projectkoios.ingestion.page.projection.limits",
+              "projectkoios.ingestion.page.projection.limits.definition",
+              "projectkoios.ingestion.page.projection.limits.error",
+              "projectkoios.ingestion.page.projection.page",
+              "projectkoios.ingestion.page.projection.request",
+              "projectkoios.ingestion.page.projection.result",
+              "projectkoios.ingestion.page.projection.window",
+          )
+          for module_name in required_modules:
+              import_module(module_name)
+
+          removed_modules = (
+              "projectkoios.ingestion.page_projection",
+              "projectkoios.ingestion.batch",
+              "projectkoios.ingestion.serialization",
+              "projectkoios.ingestion.reference_claim_candidate",
+              "projectkoios.ingestion.reference_evidence",
+              "projectkoios.ingestion.reference_locator",
+              "projectkoios.ingestion.reference.claim.validation",
+              "projectkoios.ingestion.reference.page.location.validation",
+              "projectkoios.ingestion.integrations.mongodb.extraction.index_readiness",
+              "projectkoios.ingestion.integrations.sqlite.processing_state",
+              "projectkoios.ingestion.storage.processing_state",
+              "projectkoios.ingestion.storage.extraction.artifact_validation",
+              "projectkoios.ingestion.storage.extraction.bounded_freeze",
+              "projectkoios.ingestion.storage.extraction.journal_publication",
+              "projectkoios.ingestion.storage.extraction.projection_pipeline",
+              "projectkoios.ingestion.storage.extraction.projection.index_readiness",
+              "projectkoios.ingestion.storage.extraction.selected_recovery",
+              "projectkoios.ingestion.article_structure",
+              "projectkoios.ingestion.articles.structure.analyzer",
+              "projectkoios.ingestion.figure_relevance",
+              "projectkoios.ingestion.figure_relevance_processor",
+              "projectkoios.ingestion.ocr._geometry",
+              "projectkoios.ingestion.ocr._identity",
+              "projectkoios.ingestion.ocr._limits",
+              "projectkoios.ingestion.ocr._primitives",
+              "projectkoios.ingestion.ocr._validation",
+              "projectkoios.ingestion.ocr.cache_key",
+              "projectkoios.ingestion.ocr.failure_kind",
+              "projectkoios.ingestion.ocr.language_resource_identity",
+              "projectkoios.ingestion.ocr.limit_error",
+              "projectkoios.ingestion.ocr.native_text_block_reference",
+              "projectkoios.ingestion.ocr.output_mode",
+              "projectkoios.ingestion.ocr.page_image",
+              "projectkoios.ingestion.ocr.processor_identity",
+              "projectkoios.ingestion.ocr.resource_identity_kind",
+              "projectkoios.ingestion.ocr.result_status",
+              "projectkoios.ingestion.ocr.selection_result",
+              "projectkoios.ingestion.ocr.selection_status",
+              "projectkoios.ingestion.reconciliation._candidate",
+              "projectkoios.ingestion.reconciliation._derivation",
+              "projectkoios.ingestion.reconciliation._geometry",
+              "projectkoios.ingestion.reconciliation._identity",
+              "projectkoios.ingestion.reconciliation._limits",
+              "projectkoios.ingestion.reconciliation._primitives",
+              "projectkoios.ingestion.reconciliation._validation",
+              "projectkoios.ingestion.reconciliation.item_kind",
+              "projectkoios.ingestion.reconciliation.limit_error",
+              "projectkoios.ingestion.reconciliation.match_kind",
+              "projectkoios.ingestion.reconciliation.native_block_evidence",
+              "projectkoios.ingestion.reconciliation.native_line_segment",
+              "projectkoios.ingestion.reconciliation.stream_choice",
+              "projectkoios.ingestion.tables.structure.bounds",
+              "projectkoios.ingestion.tables.structure.cell_derivation",
+              "projectkoios.ingestion.tables.structure.cell_role",
+              "projectkoios.ingestion.tables.structure.cell_validation",
+              "projectkoios.ingestion.tables.structure.column_derivation",
+              "projectkoios.ingestion.tables.structure.column_validation",
+              "projectkoios.ingestion.tables.structure.continuation_derivation",
+              "projectkoios.ingestion.tables.structure.continuation_validation",
+              "projectkoios.ingestion.tables.structure.evidence_status",
+              "projectkoios.ingestion.tables.structure.limit_error",
+              "projectkoios.ingestion.tables.structure.reconstruction",
+              "projectkoios.ingestion.tables.structure.region_derivation",
+              "projectkoios.ingestion.tables.structure.row_validation",
+              "projectkoios.ingestion.tables.structure.source_record",
+              "projectkoios.ingestion.tables.structure.structure",
+              "projectkoios.ingestion.tables.structure.warning_specification",
+              "projectkoios.ingestion.transcription.artifact_inventory",
+              "projectkoios.ingestion.transcription.cache_identity",
+              "projectkoios.ingestion.transcription.evidence_status",
+              "projectkoios.ingestion.transcription.item_kind",
+              "projectkoios.ingestion.transcription.limit_error",
+              "projectkoios.ingestion.transcription.omission_reason",
+              "projectkoios.ingestion.transcription.order_status",
+              "projectkoios.ingestion.transcription.request_validation",
+              "projectkoios.ingestion.transcription.result_status",
+              "projectkoios.ingestion.transcription.result_validation",
+              "projectkoios.ingestion.transcription.source_object_kind",
+              "projectkoios.ingestion.transcription.structured_request",
+              "projectkoios.ingestion.transcription.structured_result",
+              "projectkoios.ingestion.transcription.derivation.raw_block",
+              "projectkoios.ingestion.transcription.derivation.structure_disposition",
+              "projectkoios.ingestion.transcription.derivation.transcription",
+          )
+          for module_name in removed_modules:
+              if find_spec(module_name) is not None:
+                  raise AssertionError(f"legacy module remains: {module_name}")
+
+          removed_package_exports = (
+              ("projectkoios.ingestion", "PdfBatchItem"),
+              ("projectkoios.ingestion", "PdfBatchPlan"),
+              ("projectkoios.ingestion", "contract_dict"),
+              ("projectkoios.ingestion", "serialize_contract"),
+              (
+                  "projectkoios.ingestion",
+                  "REFERENCE_CLAIM_CANDIDATE_CONTRACT_ID",
+              ),
+              (
+                  "projectkoios.ingestion",
+                  "REFERENCE_CLAIM_CANDIDATE_CONTRACT_VERSION",
+              ),
+              ("projectkoios.ingestion", "ReferenceClaimCandidate"),
+              ("projectkoios.ingestion", "ReferenceClaimCandidateError"),
+              ("projectkoios.ingestion", "ReferenceClaimCandidateStatus"),
+              (
+                  "projectkoios.ingestion",
+                  "ReferenceClaimCandidateVerificationError",
+              ),
+              ("projectkoios.ingestion", "REFERENCE_LOCATOR_CONTRACT_VERSION"),
+              (
+                  "projectkoios.ingestion",
+                  "REFERENCE_LOCATOR_MAX_ANCHOR_CHARACTERS",
+              ),
+              (
+                  "projectkoios.ingestion",
+                  "REFERENCE_LOCATOR_MAX_ANCHOR_TOKENS",
+              ),
+              ("projectkoios.ingestion", "REFERENCE_LOCATOR_MAX_ANCHORS"),
+              (
+                  "projectkoios.ingestion",
+                  "REFERENCE_LOCATOR_MAX_PAGE_CHARACTERS",
+              ),
+              ("projectkoios.ingestion", "REFERENCE_LOCATOR_PROCESSOR_NAME"),
+              (
+                  "projectkoios.ingestion",
+                  "REFERENCE_LOCATOR_PROCESSOR_VERSION",
+              ),
+              ("projectkoios.ingestion", "ReferenceLocatorError"),
+              ("projectkoios.ingestion", "ReferenceLocatorLimitError"),
+              (
+                  "projectkoios.ingestion",
+                  "ReferenceLocatorVerificationError",
+              ),
+              ("projectkoios.ingestion", "ReferencePageLocator"),
+              ("projectkoios.ingestion", "ReferencePageLocatorChecker"),
+              ("projectkoios.ingestion", "ReferencePageLocatorResult"),
+              ("projectkoios.ingestion", "ReferencePageLocatorStatus"),
+              ("projectkoios.ingestion", "reference_topic_anchor_identity"),
+              ("projectkoios.ingestion", "REFERENCE_EVIDENCE_CONTRACT_ID"),
+              (
+                  "projectkoios.ingestion",
+                  "REFERENCE_EVIDENCE_CONTRACT_VERSION",
+              ),
+              (
+                  "projectkoios.ingestion",
+                  "REFERENCE_EVIDENCE_GENERATOR_NAME",
+              ),
+              (
+                  "projectkoios.ingestion",
+                  "REFERENCE_EVIDENCE_GENERATOR_VERSION",
+              ),
+              ("projectkoios.ingestion", "REFERENCE_EVIDENCE_MAX_BYTES"),
+              ("projectkoios.ingestion", "REFERENCE_EVIDENCE_MEDIA_TYPE"),
+              (
+                  "projectkoios.ingestion",
+                  "REFERENCE_EVIDENCE_SCHEMA_VERSION",
+              ),
+              ("projectkoios.ingestion", "ReferenceEvidenceArtifact"),
+              ("projectkoios.ingestion", "ReferenceEvidenceAudit"),
+              ("projectkoios.ingestion", "ReferenceEvidenceAuditScope"),
+              ("projectkoios.ingestion", "ReferenceEvidenceCompleteness"),
+              ("projectkoios.ingestion", "ReferenceEvidenceContractStatus"),
+              ("projectkoios.ingestion", "ReferenceEvidenceError"),
+              ("projectkoios.ingestion", "ReferenceEvidenceExtraction"),
+              ("projectkoios.ingestion", "ReferenceEvidenceLayerCount"),
+              ("projectkoios.ingestion", "ReferenceEvidenceLimitError"),
+              ("projectkoios.ingestion", "ReferenceEvidenceParseError"),
+              ("projectkoios.ingestion", "ReferenceEvidenceRecord"),
+              ("projectkoios.ingestion", "ReferenceEvidenceSource"),
+              ("projectkoios.ingestion", "ReferenceEvidenceTranscript"),
+              (
+                  "projectkoios.ingestion",
+                  "ReferenceEvidenceVerificationError",
+              ),
+              ("projectkoios.ingestion", "build_reference_evidence"),
+              ("projectkoios.ingestion", "parse_reference_evidence"),
+              ("projectkoios.ingestion", "serialize_reference_evidence"),
+              ("projectkoios.ingestion", "verify_reference_evidence"),
+              ("projectkoios.ingestion.identity", "canonical_json"),
+              ("projectkoios.ingestion.identity", "to_json_value"),
+              ("projectkoios.ingestion", "ArticleStructureAnalyzer"),
+              (
+                  "projectkoios.ingestion",
+                  "DeterministicArticleStructureActionizer",
+              ),
+              ("projectkoios.ingestion", "TextbookStructureAnalyzer"),
+              (
+                  "projectkoios.ingestion.articles",
+                  "ArticleStructureAnalyzer",
+              ),
+              (
+                  "projectkoios.ingestion.textbooks",
+                  "TextbookStructureAnalyzer",
+              ),
+              ("projectkoios.ingestion", "FigureRelevanceProcessor"),
+              (
+                  "projectkoios.ingestion.figures.relevance",
+                  "FigureRelevanceResult",
+              ),
+              ("projectkoios.ingestion.ocr.result", "OCRResult"),
+              (
+                  "projectkoios.ingestion.tables.structure.derivation",
+                  "TableStructureDerivation",
+              ),
+              (
+                  "projectkoios.ingestion.tables.structure.reconstructor",
+                  "DeterministicTableStructureReconstructor",
+              ),
+              (
+                  "projectkoios.ingestion.tables.structure.validation",
+                  "TableStructureValidation",
+              ),
+              (
+                  "projectkoios.ingestion.transcription.composer",
+                  "DeterministicStructuredTranscriptionComposer",
+              ),
+          )
+          for package_name, removed_name in removed_package_exports:
+              if removed_name in vars(import_module(package_name)):
+                  raise AssertionError(
+                      f"legacy package export remains: {package_name}.{removed_name}"
+                  )
+          PY
+
+      - name: Check patch whitespace
+        run: git diff --check HEAD

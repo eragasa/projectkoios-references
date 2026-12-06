@@ -1,0 +1,52 @@
+{
+  "fixture": "ambiguous-overlap",
+  "pages": [
+    {
+      "blocks": [
+        {
+          "asset_id": null,
+          "asset_media_type": null,
+          "bounding_box": [
+            54.0,
+            80.0,
+            122.464,
+            127.6091
+          ],
+          "confidence": 1.0,
+          "extraction_method": "pymupdf-text-dict",
+          "kind": "text",
+          "printed_page_label": null,
+          "source_object_id": "page:0:block:0",
+          "text": "LEFT MAYBE\nConcurrent\nuncertain"
+        },
+        {
+          "asset_id": null,
+          "asset_media_type": null,
+          "bounding_box": [
+            132.0,
+            82.0,
+            207.79,
+            129.6091
+          ],
+          "confidence": 1.0,
+          "extraction_method": "pymupdf-text-dict",
+          "kind": "text",
+          "printed_page_label": null,
+          "source_object_id": "page:0:block:1",
+          "text": "RIGHT MAYBE\nConcurrent\nuncertain"
+        }
+      ],
+      "coordinate_system": "pymupdf_unrotated_cropbox_points_top_left",
+      "extraction_quality": 0.063,
+      "height": 300.0,
+      "page_index": 0,
+      "printed_page_label": null,
+      "rotation_degrees": 0,
+      "warnings": [],
+      "width": 420.0
+    }
+  ],
+  "schema_version": 1,
+  "source_id": "fixture:ambiguous-overlap",
+  "source_sha256": "7d3f9aa4cbb0bef653e734a1360201c307fa335e89e8204b15b7740ab51b7410"
+}
