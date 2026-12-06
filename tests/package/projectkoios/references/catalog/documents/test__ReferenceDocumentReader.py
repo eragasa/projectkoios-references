@@ -297,6 +297,71 @@ def test__ReferenceDocumentRegistry__round_trips_canonical_json() -> None:
     )
 
 
+def test__ReferenceDocumentRegistry__deprecates_only_v1_json() -> None:
+    """Mark the two v1 entry points without deprecating domain mappings."""
+    registry = catalog.ReferenceDocumentRegistry
+    for method in (registry.to_json, registry.from_json):
+        message = getattr(method, "__deprecated__", "")
+        assert "v1 registry JSON is deprecated" in message
+    for method in (registry.to_dict, registry.from_dict):
+        assert not hasattr(method, "__deprecated__")
+
+
+@pytest.mark.filterwarnings("error::DeprecationWarning")
+def test__ReferenceDocumentRegistry__preserves_legacy_utf8_and_id() -> None:
+    """A non-ASCII registry retains its existing wire bytes and content ID."""
+    legacy = """{
+  "documents": [
+    {
+      "collection_id": "samples",
+      "collection_label": "Références de physique",
+      "document_id": "doc-01",
+      "filename": "Étude.pdf",
+      "proposed_citekey": "example2024"
+    }
+  ],
+  "schema_version": 1
+}
+"""
+    registry = catalog.ReferenceDocumentRegistry.from_json(legacy)
+    assert registry.to_json().encode("utf-8") == legacy.encode("utf-8")
+    assert registry.registry_id == (
+        "reference-document-registry:sha256:"
+        "3e0c9a92a2b083d9326ebd313c09cae2e31b3955b54c28f8f1caf2b66503715b"
+    )
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        pytest.param("{", "malformed JSON", id="truncated"),
+        pytest.param("[]", "malformed JSON", id="non-mapping-root"),
+        pytest.param(
+            '{"schema_version": 1, "schema_version": 1, "documents": []}',
+            "malformed JSON",
+            id="duplicate-members",
+        ),
+        pytest.param(
+            '{"schema_version": NaN, "documents": []}',
+            "malformed JSON",
+            id="nonstandard-number",
+        ),
+        pytest.param(
+            '{"schema_version": 1, "documents": '
+            '{"__projectkoios_type__": "tuple", "items": []}}',
+            "entries are malformed",
+            id="typed-tuple-not-a-registry-array",
+        ),
+    ],
+)
+def test__ReferenceDocumentRegistry__rejects_invalid_wire_values(
+    content: str, message: str
+) -> None:
+    """Both decoder and domain failures remain registry read errors."""
+    with pytest.raises(catalog.ReferenceDocumentReadError, match=message):
+        catalog.ReferenceDocumentRegistry.from_json(content)
+
+
 def test__ReferenceDocumentRegistry__rejects_duplicate_filenames() -> None:
     binding = catalog.ReferenceDocumentBinding(
         document_id="doc-01",

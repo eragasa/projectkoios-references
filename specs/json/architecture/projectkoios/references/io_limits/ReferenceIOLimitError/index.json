@@ -1,0 +1,51 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.io-limits.referenceiolimiterror",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class ReferenceIOLimitError",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`projectkoios.references.io_limits.ReferenceIOLimitError` reports a stopped operation with `coverage_status = \"incomplete\"`. It includes the exceeded bound, observed count or size, and exact effective profile and profile ID. Failure makes no assertion about inputs the operation did not examine."
+        },
+        {
+          "type": "paragraph",
+          "text": "The error supplies its effective profile and values to the private `_LimitDiagnostic` record shared with `CitationGraphLimitError`. That record normalizes string and count subclasses without changing profile IDs. `to_json()` delegates encoding to `projectkoios.serialization.TypedJsonMappingSerializer` and returns JSON text. The diagnostic is output-only: it has no public loader and does not determine the profile ID."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Source and verification",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`src/python/projectkoios/references/io_limits.py` owns the implementation.",
+            "`tests/test__IOBounds.py` verifies the supported behavior and unchanged wire bytes."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Effective I/O profile](../ReferenceIOLimits/index.md)",
+            "[Bounded reference I/O](../../../../../reference-io-bounds.md)",
+            "[References package](../../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

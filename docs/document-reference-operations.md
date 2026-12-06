@@ -81,6 +81,30 @@ Neither citekey nor document may be rebound implicitly. Receipt and binding
 remain separate owner actions so bytes cannot auto-accept bibliographic
 metadata.
 
+## Collection binding query
+
+`SqliteDocumentReferenceStore.list_collection_bindings(collection_id=...)`
+reads one collection's exact `ReferenceDocumentBinding` records in citekey
+order. It checks collection membership and rederives each stored binding ID
+from the citekey, document SHA-256, and linkage basis. An unknown collection
+or a corrupt row fails; an existing collection with no bindings returns an
+empty tuple. The query rejects over-cap results rather than truncating them.
+
+This is a read-only view of the existing store, not a display registry. It
+omits members without bindings, but does not filter an existing binding by
+PDF requirement. No PDF bytes, filenames, bibliography parsing, or
+publication decisions enter this query. The legacy catalog reader is not
+switched over by this operation.
+
+`list_collection_binding_metadata(collection_id=...)` pairs the same exact
+bindings with `ReferenceDisplayMetadata` from their stored BibTeX entries.
+Both are read in one SQLite snapshot. The injected bibliography reader
+supplies the entry type, title, ordered authors, and year; the store rejects
+mismatched citekeys and caps total BibTeX input at 50,000,000 UTF-8 bytes.
+A failed projection returns no partial catalog. It opens no PDFs and invents
+no filenames or authority statuses. An unbound PDF requirement remains in
+`ListMissingPdfReferences`, not in this view.
+
 ## Composed intake outcome
 
 `ProvideReferencePdf.provide()` composes receipt with explicit browser binding.

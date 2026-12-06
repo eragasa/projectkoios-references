@@ -1,0 +1,51 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.graph.graphimportlimits",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class GraphImportLimits",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`projectkoios.references.graph.GraphImportLimits` is an immutable `DataObjectModel` carrying the effective bounds for a three-file citation graph import. Source, candidate, and edge counts are distinct from aggregate bytes and per-source edge breadth. Callers may tighten, but not exceed, the repository hard ceilings."
+        },
+        {
+          "type": "paragraph",
+          "text": "`to_dict()` explicitly lists the effective limit fields for hashing, diagnostics, and graph output. `evidence_id` still hashes the compact, sorted ASCII JSON of that mapping. It does not hash the rendered diagnostic or discover fields from the dataclass. A versioned cutover is required to replace this identity format without reinterpreting prior graph evidence."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Source and verification",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`src/python/projectkoios/references/graph.py` owns the implementation.",
+            "`tests/test__IOBounds.py` checks the exact profile mapping, evidence ID, and diagnostic bytes against the pre-migration golden fixture."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Citation graph limit diagnostics](../CitationGraphLimitError/index.md)",
+            "[Source-backed citation graph](../../../../../citation-graph.md)",
+            "[References package](../../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

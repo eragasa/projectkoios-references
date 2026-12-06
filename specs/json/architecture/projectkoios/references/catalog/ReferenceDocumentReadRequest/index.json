@@ -1,0 +1,55 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.catalog.reference-document-read-request",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class ReferenceDocumentReadRequest",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Immutable `DataObjectActionRequest` binding one registry identity, a typed audience, an optional document ID, and a result bound. The reader checks that the request targets its exact registry. The requested audience selects a projection, not an authorization grant."
+        },
+        {
+          "type": "paragraph",
+          "text": "`BaseTypedRecord` supplies `to_dict()` and `to_json()` for writing and `from_json()` and `from_dict()` for reading. The References mapping hooks own the four input fields. They encode the audience's declared string value and reconstruct a member only from an exact built-in string label, without calling the deprecated standalone audience methods. The mapped input cannot supply a request ID."
+        },
+        {
+          "type": "paragraph",
+          "text": "The request ID is recomputed from the compact JSON encoding of the same four fields. The shared `to_json()` emits canonical UTF-8 bytes for the request mapping; its display layout is not hashed. Existing request IDs retain the same `control` and `public` labels."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Source and verification",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`src/python/projectkoios/references/catalog/documents.py` validates the request fields and derives its identity.",
+            "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentAudience.py` verifies the original request digest for both labels.",
+            "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentReadRequest.py` verifies dictionary and JSON round trips and malformed-field rejection."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Document audience](../ReferenceDocumentAudience/index.md)",
+            "[Catalog package](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

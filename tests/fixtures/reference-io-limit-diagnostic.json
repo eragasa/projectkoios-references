@@ -1,0 +1,29 @@
+{
+  "code": "reference-io-limit-exceeded",
+  "coverage_status": "incomplete",
+  "effective_limits": {
+    "max_bibliography_bytes": null,
+    "max_cache_bytes": null,
+    "max_candidates": null,
+    "max_csv_bytes": null,
+    "max_entries": null,
+    "max_file_bytes": null,
+    "max_files": null,
+    "max_json_bytes": null,
+    "max_json_depth": null,
+    "max_match_evaluations": null,
+    "max_nesting_depth": null,
+    "max_response_bytes": null,
+    "max_rows": 2,
+    "max_text_bytes": null,
+    "max_text_file_bytes": null,
+    "max_text_total_bytes": null,
+    "max_total_bytes": 1024,
+    "profile": "R\u00e9f\u00e9rences-v1"
+  },
+  "effective_limits_id": "reference-io-limits:sha256:fec2674f973230c8189d4d56dc701cd8d8bcfeb90339ab111e45ca50566ed2c0",
+  "limit": 2,
+  "limit_name": "max_rows",
+  "observed": 3,
+  "resource": "Biblioth\u00e8que/\u6587\u732e.bib"
+}

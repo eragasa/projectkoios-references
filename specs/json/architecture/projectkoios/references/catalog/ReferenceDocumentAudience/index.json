@@ -1,0 +1,54 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.catalog.reference-document-audience",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class ReferenceDocumentAudience",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`ReferenceDocumentAudience` is a closed vocabulary whose members are not strings. The `ReferenceDocumentReadRequest` dictionary and JSON APIs own conversion between members and the exact `control` and `public` labels."
+        },
+        {
+          "type": "paragraph",
+          "text": "`CONTROL` selects the bounded operator catalog projection and does not authenticate or authorize its use. The current `PUBLIC` projection exposes no documents. The enum itself supplies no publication authority."
+        },
+        {
+          "type": "paragraph",
+          "text": "The standalone `ReferenceDocumentAudience.from_wire()` and `to_wire()` methods are deprecated without runtime warnings. Use the read request's dictionary or JSON methods instead. The shared Project Koios base is unchanged; removing inherited conversion methods requires a separate owner decision."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Source and verification",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`src/python/projectkoios/references/catalog/documents.py` owns the enum and its request mapping.",
+            "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentAudience.py` verifies exact labels and preserved request IDs."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Read request](../ReferenceDocumentReadRequest/index.md)",
+            "[Catalog package](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

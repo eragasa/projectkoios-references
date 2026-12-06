@@ -1,0 +1,50 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.catalog.reference-document-read-result",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class ReferenceDocumentReadResult",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Immutable `DataObjectActionResult` binding one exact read request to ordered visible documents. Each document contributes its explicit `to_dict()` field mapping to the result identity. The hash keeps the established compact JSON encoding, with author tuples represented as JSON arrays. The standalone typed document JSON bytes are not hashed."
+        },
+        {
+          "type": "paragraph",
+          "text": "This change does not introduce a JSON loader for complete read results or confer authority from serialized display metadata. The reader owns the visibility checks."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Source and verification",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`src/python/projectkoios/references/catalog/documents.py` owns the catalog result identity.",
+            "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentMetadata.py` compares the result ID with its pre-migration digest."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Display metadata](../ReferenceDocumentMetadata/index.md)",
+            "[Catalog package](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

@@ -3,9 +3,11 @@ from __future__ import annotations
 import csv
 import json
 from dataclasses import replace
+from enum import IntEnum, StrEnum
 from pathlib import Path
 
 import pytest
+from projectkoios.base import DataObjectModel
 from projectkoios.references import (
     ACQUISITION_IO_LIMITS,
     ASSET_DISCOVERY_IO_LIMITS,
@@ -20,6 +22,7 @@ from projectkoios.references import (
     ReconciliationPackageManifest,
     ReferenceCandidate,
     ReferenceIOLimitError,
+    ReferenceIOLimits,
     SearchRoot,
     create_acquisition_manifest,
     materialize_asset,
@@ -91,6 +94,64 @@ def _acquisition_row(relative_path: str = "example2026.pdf") -> dict[str, str]:
         "asset_status": "located-local-copy",
         "identity_status": "unaccepted-candidate",
     }
+
+
+class _DiagnosticText(StrEnum):
+    """String-compatible labels covering the diagnostic codec boundary."""
+
+    PROFILE = "Références-v1"
+    BIBLIOGRAPHY = "Bibliothèque/文献.bib"
+    ROWS = "max_rows"
+    GRAPH = "Graph/café.csv"
+    TOTAL_BYTES = "max_total_bytes"
+
+
+class _DiagnosticCount(IntEnum):
+    """Integer-compatible bounds and counts for the diagnostic fixtures."""
+
+    ROW_LIMIT = 2
+    ROWS_OBSERVED = 3
+    GRAPH_LIMIT = 10
+    GRAPH_BYTES_OBSERVED = 15
+
+
+@pytest.mark.parametrize(
+    ("profile_name", "resource", "dimension", "limit", "observed"),
+    [
+        ("Références-v1", "Bibliothèque/文献.bib", "max_rows", 2, 3),
+        (
+            _DiagnosticText.PROFILE,
+            _DiagnosticText.BIBLIOGRAPHY,
+            _DiagnosticText.ROWS,
+            _DiagnosticCount.ROW_LIMIT,
+            _DiagnosticCount.ROWS_OBSERVED,
+        ),
+    ],
+)
+def test__io_limit_diagnostic__preserves_legacy_bytes_and_identity(
+    profile_name: str, resource: str, dimension: str, limit: int, observed: int
+) -> None:
+    """Plain and enum fields preserve the pre-migration wire bytes."""
+    profile = ReferenceIOLimits(
+        profile=profile_name, max_rows=2, max_total_bytes=1024
+    )
+    error = ReferenceIOLimitError(
+        resource=resource,
+        limit_name=dimension,
+        limit=limit,
+        observed=observed,
+        limits=profile,
+    )
+    golden = Path(__file__).with_name("fixtures") / (
+        "reference-io-limit-diagnostic.json"
+    )
+    expected = golden.read_bytes()
+    record = json.loads(expected)
+
+    assert isinstance(profile, DataObjectModel)
+    assert profile.to_dict() == record["effective_limits"]
+    assert profile.evidence_id == record["effective_limits_id"]
+    assert error.to_json().encode("utf-8") == expected
 
 
 def test__io_profiles__may_tighten_but_not_raise_hard_ceilings() -> None:
@@ -308,6 +369,42 @@ def test__json_limits__reject_nesting_before_manifest_construction() -> None:
         AcquisitionManifest.from_json("[[[[0]]]]", limits=limits)
     assert failure.value.limit_name == "max_json_depth"
     assert failure.value.coverage_status == "incomplete"
+
+
+@pytest.mark.parametrize(
+    ("resource", "dimension", "limit", "observed"),
+    [
+        ("Graph/café.csv", "max_total_bytes", 10, 15),
+        (
+            _DiagnosticText.GRAPH,
+            _DiagnosticText.TOTAL_BYTES,
+            _DiagnosticCount.GRAPH_LIMIT,
+            _DiagnosticCount.GRAPH_BYTES_OBSERVED,
+        ),
+    ],
+)
+def test__graph_limit_diagnostic__preserves_legacy_bytes_and_identity(
+    resource: str, dimension: str, limit: int, observed: int
+) -> None:
+    """The graph diagnostic keeps the same JSON for enum and plain fields."""
+    profile = GraphImportLimits(max_total_bytes=10)
+    error = CitationGraphLimitError(
+        resource=resource,
+        limit_name=dimension,
+        limit=limit,
+        observed=observed,
+        limits=profile,
+    )
+    golden = Path(__file__).with_name("fixtures") / (
+        "citation-graph-limit-diagnostic.json"
+    )
+    expected = golden.read_bytes()
+    record = json.loads(expected)
+
+    assert isinstance(profile, DataObjectModel)
+    assert profile.to_dict() == record["effective_limits"]
+    assert profile.evidence_id == record["effective_limits_id"]
+    assert error.to_json().encode("utf-8") == expected
 
 
 def test__graph_limit_diagnostic_and_success_evidence(

@@ -6,6 +6,8 @@ import hashlib
 import json
 import re
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import final
 
@@ -15,6 +17,9 @@ from projectkoios.references.adapters.sql.sqlite import (
 from projectkoios.references.document.reference.base import (
     AbstractDocumentReferenceDataObject,
 )
+from projectkoios.references.document.reference.bibliography.metadata.display import (  # noqa: E501
+    ReferenceDisplayMetadata,
+)
 from projectkoios.references.document.reference.bibliography.metadata.error import (  # noqa: E501
     BibliographyMetadataError,
 )
@@ -23,6 +28,9 @@ from projectkoios.references.document.reference.bibliography.metadata.reader imp
 )
 from projectkoios.references.document.reference.bibliography.record import (
     ReferenceRecord,
+)
+from projectkoios.references.document.reference.bindings.basis import (
+    ReferenceDocumentLinkageBasis,
 )
 from projectkoios.references.document.reference.bindings.binding import (
     ReferenceDocumentBinding,
@@ -80,6 +88,7 @@ from projectkoios.references.filesystem.root.preflight.storage import (
 )
 
 _DATABASE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,199}\.sqlite3")
+_MAX_COLLECTION_BIBTEX_BYTES = 50_000_000
 
 
 @final
@@ -450,11 +459,212 @@ class SqliteDocumentReferenceStore:
         finally:
             connection.close()
 
+    def list_collection_bindings(
+        self, *, collection_id: str
+    ) -> tuple[ReferenceDocumentBinding, ...]:
+        """Read the exact bindings of one collection's members.
+
+        Parameters
+        ----------
+        collection_id : str
+            Identifier of an existing collection.
+
+        Returns
+        -------
+        tuple of ReferenceDocumentBinding
+            Stored bindings in citekey order, bounded by the collection cap.
+            Membership without a binding is omitted. PDF requirement does not
+            control whether an existing binding is listed.
+
+        Raises
+        ------
+        ValueError
+            The collection identifier is invalid.
+        UnknownCollection
+            The collection does not exist.
+        DocumentReferenceStoreError
+            The store is unavailable, results exceed the cap, or a stored
+            binding cannot be verified exactly.
+        """
+        with self._collection_snapshot(
+            collection_id=collection_id
+        ) as connection:
+            return self._collection_bindings(
+                connection=connection, collection_id=collection_id
+            )
+
+    def list_collection_binding_metadata(
+        self, *, collection_id: str
+    ) -> tuple[tuple[ReferenceDocumentBinding, ReferenceDisplayMetadata], ...]:
+        """Project bibliography metadata for the collection's exact bindings.
+
+        Parameters
+        ----------
+        collection_id : str
+            Identifier of an existing collection.
+
+        Returns
+        -------
+        tuple of tuple
+            Pairs of existing bindings and bounded display metadata, in citekey
+            order. Only bound members appear. No PDF bytes, filename, or
+            authority status is inferred from a binding.
+
+        Raises
+        ------
+        UnknownCollection
+            The collection does not exist.
+        BibliographyMetadataError
+            A bound entry does not yield metadata for the exact citekey.
+        DocumentReferenceStoreError
+            A stored row is invalid or a byte or collection limit is exceeded.
+        ValueError
+            The collection identifier is invalid.
+        """
+        pairs: list[
+            tuple[ReferenceDocumentBinding, ReferenceDisplayMetadata]
+        ] = []
+        total_bytes = 0
+        with self._collection_snapshot(
+            collection_id=collection_id
+        ) as connection:
+            bindings = self._collection_bindings(
+                connection=connection, collection_id=collection_id
+            )
+            # Fetch only bound entries, one at a time; the binding-only query
+            # never selects bibliography text.
+            for binding in bindings:
+                row = connection.execute(
+                    "SELECT bibtex_entry FROM reference_records "
+                    "WHERE citekey = ?",
+                    (binding.citekey,),
+                ).fetchone()
+                if row is None:
+                    raise DocumentReferenceStoreError(
+                        "stored binding lacks its bibliography entry"
+                    )
+                reference = ReferenceRecord(
+                    citekey=binding.citekey, bibtex_entry=row[0]
+                )
+                total_bytes += len(reference.bibtex_entry.encode("utf-8"))
+                if total_bytes > _MAX_COLLECTION_BIBTEX_BYTES:
+                    raise DocumentReferenceStoreError(
+                        "collection binding metadata exceeds the byte cap"
+                    )
+                metadata = self._metadata_reader.read(
+                    citekey=binding.citekey, bibtex_entry=reference.bibtex_entry
+                )
+                if (
+                    not isinstance(metadata, ReferenceDisplayMetadata)
+                    or metadata.citekey != binding.citekey
+                ):
+                    raise BibliographyMetadataError(
+                        "bibliography metadata does not match the bound citekey"
+                    )
+                pairs.append((binding, metadata))
+        return tuple(pairs)
+
+    @contextmanager
+    def _collection_snapshot(
+        self, *, collection_id: str
+    ) -> Iterator[sqlite3.Connection]:
+        """Yield one read-only snapshot of an existing collection.
+
+        Parameters
+        ----------
+        collection_id : str
+            Scope checked before accessing membership or binding rows.
+
+        Yields
+        ------
+        sqlite3.Connection
+            Schema-checked session with one read transaction.
+        """
+        AbstractDocumentReferenceDataObject._validate_identifier(
+            collection_id, field="collection_id"
+        )
+        connection = self._open(read_only=True)
+        try:
+            with connection:
+                connection.execute("BEGIN")
+                present = connection.execute(
+                    "SELECT 1 FROM reference_collections "
+                    "WHERE collection_id = ?",
+                    (collection_id,),
+                ).fetchone()
+                if present is None:
+                    raise UnknownCollection("unknown reference collection")
+                yield connection
+        except (
+            BibliographyMetadataError,
+            UnknownCollection,
+            DocumentReferenceStoreError,
+        ):
+            raise
+        except (TypeError, ValueError, sqlite3.DatabaseError) as error:
+            raise DocumentReferenceStoreError(
+                "collection bindings could not be read"
+            ) from error
+        finally:
+            connection.close()
+
+    def _collection_bindings(
+        self, *, connection: sqlite3.Connection, collection_id: str
+    ) -> tuple[ReferenceDocumentBinding, ...]:
+        """Verify and reconstruct all bindings within the collection cap.
+
+        Parameters
+        ----------
+        connection : sqlite3.Connection
+            Existing collection read snapshot.
+        collection_id : str
+            Existing collection whose bindings are requested.
+
+        Returns
+        -------
+        tuple of ReferenceDocumentBinding
+            Exact bindings in citekey order, without bibliography text.
+        """
+        rows = connection.execute(
+            "SELECT b.binding_id, b.citekey, b.document_sha256, "
+            "b.linkage_basis, r.citekey, d.sha256 "
+            "FROM reference_collection_memberships AS m "
+            "JOIN reference_document_bindings AS b ON b.citekey = m.citekey "
+            "LEFT JOIN reference_records AS r ON r.citekey = b.citekey "
+            "LEFT JOIN documents AS d ON d.sha256 = b.document_sha256 "
+            "WHERE m.collection_id = ? ORDER BY m.citekey LIMIT ?",
+            (collection_id, MAX_COLLECTION_MEMBERS + 1),
+        ).fetchall()
+        if len(rows) > MAX_COLLECTION_MEMBERS:
+            raise DocumentReferenceStoreError(
+                "collection bindings exceed the collection cap"
+            )
+        bindings: list[ReferenceDocumentBinding] = []
+        for binding_id, citekey, digest, basis, stored_ref, stored_pdf in rows:
+            if stored_ref is None or stored_pdf is None:
+                raise DocumentReferenceStoreError(
+                    "stored binding lacks its reference or document row"
+                )
+            binding = ReferenceDocumentBinding.from_selection(
+                selection=ReferenceDocumentBindingSelection(
+                    collection_id=collection_id,
+                    citekey=citekey,
+                    document_sha256=digest,
+                    linkage_basis=ReferenceDocumentLinkageBasis(basis),
+                )
+            )
+            if binding.binding_id != binding_id:
+                raise DocumentReferenceStoreError(
+                    "stored binding identity does not match its fields"
+                )
+            bindings.append(binding)
+        return tuple(bindings)
+
     def bind_reference_document(
         self, *, selection: ReferenceDocumentBindingSelection
     ) -> BindPdfToReferenceResult:
         """Atomically create one binding, accept an exact retry, or conflict."""
-        binding = self.binding_for(selection=selection)
+        binding = ReferenceDocumentBinding.from_selection(selection=selection)
         connection = self._open()
         try:
             with connection:
@@ -546,35 +756,13 @@ class SqliteDocumentReferenceStore:
         ).encode("ascii")
         return f"document-receipt:sha256:{hashlib.sha256(payload).hexdigest()}"
 
-    @staticmethod
-    def binding_for(
-        *, selection: ReferenceDocumentBindingSelection
-    ) -> ReferenceDocumentBinding:
-        """Derive the neutral binding and its stable identity."""
-        payload = json.dumps(
-            [
-                selection.citekey,
-                selection.document_sha256,
-                selection.linkage_basis.value,
-            ],
-            ensure_ascii=True,
-            separators=(",", ":"),
-        ).encode("ascii")
-        binding_id = (
-            "reference-document-binding:sha256:"
-            f"{hashlib.sha256(payload).hexdigest()}"
-        )
-        return ReferenceDocumentBinding(
-            binding_id=binding_id,
-            citekey=selection.citekey,
-            document_sha256=selection.document_sha256,
-            linkage_basis=selection.linkage_basis,
-        )
-
-    def _open_unverified(self) -> sqlite3.Connection:
+    def _open_unverified(
+        self, *, read_only: bool = False
+    ) -> sqlite3.Connection:
         self._database_root.require_readable_file(self._database_name)
+        mode = "ro" if read_only else "rw"
         connection = sqlite3.connect(
-            f"{self._database_path.as_uri()}?mode=rw",
+            f"{self._database_path.as_uri()}?mode={mode}",
             isolation_level=None,
             timeout=5.0,
             uri=True,
@@ -584,9 +772,9 @@ class SqliteDocumentReferenceStore:
         connection.execute("PRAGMA busy_timeout = 5000")
         return connection
 
-    def _open(self) -> sqlite3.Connection:
+    def _open(self, *, read_only: bool = False) -> sqlite3.Connection:
         try:
-            connection = self._open_unverified()
+            connection = self._open_unverified(read_only=read_only)
             document_reference_schema.DocumentReferenceSchema.require_supported(
                 connection,
                 check_integrity=False,

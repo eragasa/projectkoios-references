@@ -1,20 +1,29 @@
-# `projectkoios.references.adapters.sql.sqlite.document_reference_store`
+<!-- Generated from specs/json/architecture/projectkoios/references/adapters/sql/sqlite/document_reference_store/index.json. -->
 
-`SqliteDocumentReferenceStore` implements the owner repository with an explicit
-local database-root capability and bounded database leaf name. It initializes
-or verifies `DocumentReferenceSchema`, performs exact idempotent registration,
-derives missing PDFs through an injected vendor-neutral bibliography metadata
-reader, retains receipt observations, and uses `BEGIN IMMEDIATE` for
-conflict-safe one-to-one binding.
+# SQLite document/reference store
 
-The adapter does not open or write the schema-5 catalog and contains no import
-of the 107 monograph records.
+> **GENERATED MARKDOWN.**
+> [`specs/json/architecture/projectkoios/references/adapters/sql/sqlite/document_reference_store/index.json`](../../../../../../../../specs/json/architecture/projectkoios/references/adapters/sql/sqlite/document_reference_store/index.json) is authoritative.
+> Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/projectkoios/references/adapters/sql/sqlite/document_reference_store/index.json --write`; do not edit it independently.
+
+- Architecture ID: `projectkoios.references.architecture.sqlite-document-reference-store`
+- Architecture version: `0.1.0`
+- Status: **Draft**
+- Source SHA-256: `f9bcc9e394b97e28ff025786c90efedf61a5193703faf6a173d3e7d8ae6b882f`
+
+## Current responsibility
+
+`SqliteDocumentReferenceStore` implements the owner repository with an explicit local database-root capability and bounded database leaf name. It initializes or verifies `DocumentReferenceSchema`, performs exact idempotent registration, derives missing PDFs through an injected vendor-neutral bibliography metadata reader, retains receipt observations, and uses `BEGIN IMMEDIATE` for conflict-safe one-to-one binding.
+
+The adapter does not open or write the schema-5 catalog and contains no import of the 107 monograph records.
+
+The collection binding query returns existing neutral `ReferenceDocumentBinding` records. A separate read-only projection pairs those exact bindings with `ReferenceDisplayMetadata` from the bound bibliography entries. Neither read uses the legacy display registry.
 
 ## Class
 
 - [`SqliteDocumentReferenceStore`](SqliteDocumentReferenceStore/index.md)
 
-## Detail
+## Navigation and evidence
 
 - [Schematic](schematic.md)
 - [Implementation](implementation.md)

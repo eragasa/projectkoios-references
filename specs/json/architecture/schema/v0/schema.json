@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "title": "Project Koios architecture document",
+  "description": "Closed reusable schema for authoritative structured architecture documents.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "architecture_id",
+    "architecture_version",
+    "status",
+    "title",
+    "sections"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "architecture_id": {
+      "type": "string",
+      "pattern": "^projectkoios\\.[a-z][a-z0-9.-]*$"
+    },
+    "architecture_version": {
+      "type": "string",
+      "pattern": "^0\\.[0-9]+\\.[0-9]+$"
+    },
+    "status": {
+      "enum": [
+        "Draft",
+        "Proposed",
+        "Accepted",
+        "Superseded"
+      ]
+    },
+    "title": {
+      "$ref": "#/$defs/text"
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/section"
+      },
+      "minItems": 1,
+      "maxItems": 128
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16384
+    },
+    "stringList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      },
+      "minItems": 1,
+      "maxItems": 256
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "blocks",
+        "sections"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          },
+          "maxItems": 256
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/section"
+          },
+          "maxItems": 128
+        }
+      },
+      "anyOf": [
+        {
+          "properties": {
+            "blocks": {
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "sections": {
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    },
+    "block": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/paragraphBlock"
+        },
+        {
+          "$ref": "#/$defs/bulletListBlock"
+        },
+        {
+          "$ref": "#/$defs/numberedListBlock"
+        },
+        {
+          "$ref": "#/$defs/tableBlock"
+        },
+        {
+          "$ref": "#/$defs/codeBlock"
+        },
+        {
+          "$ref": "#/$defs/diagramBlock"
+        }
+      ]
+    },
+    "paragraphBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "text"
+      ],
+      "properties": {
+        "type": {
+          "const": "paragraph"
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "bulletListBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "items"
+      ],
+      "properties": {
+        "type": {
+          "const": "bullet_list"
+        },
+        "items": {
+          "$ref": "#/$defs/stringList"
+        }
+      }
+    },
+    "numberedListBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "items"
+      ],
+      "properties": {
+        "type": {
+          "const": "numbered_list"
+        },
+        "items": {
+          "$ref": "#/$defs/stringList"
+        }
+      }
+    },
+    "tableBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "columns",
+        "rows"
+      ],
+      "properties": {
+        "type": {
+          "const": "table"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/text"
+            },
+            "minItems": 1,
+            "maxItems": 64
+          },
+          "maxItems": 1024
+        }
+      }
+    },
+    "codeBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "language",
+        "source"
+      ],
+      "properties": {
+        "type": {
+          "const": "code"
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_+.-]*$"
+        },
+        "source": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "diagramBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "notation",
+        "source"
+      ],
+      "properties": {
+        "type": {
+          "const": "diagram"
+        },
+        "notation": {
+          "const": "mermaid"
+        },
+        "source": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    }
+  }
+}

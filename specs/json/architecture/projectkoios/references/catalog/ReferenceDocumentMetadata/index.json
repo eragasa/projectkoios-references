@@ -1,0 +1,50 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.catalog.reference-document",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class ReferenceDocumentMetadata",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Immutable catalog display metadata returned to applications, not a document or a document handle. The representation has no private path, content hash, or document-processing fields. The filename is a display basename. Deserializing metadata does not establish catalog provenance or confer access or publication authority."
+        },
+        {
+          "type": "paragraph",
+          "text": "`BaseTypedRecord` supplies the dictionary and JSON methods. References explicitly maps the display fields and checks the exact field inventory on reconstruction. The constructor, called by both direct callers and decoders, enforces field types, a basename without path separators, and a nonnegative integer asset count. Author labels remain an ordered tuple and are represented in typed JSON by the shared tuple envelope."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Source and verification",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`src/python/projectkoios/references/catalog/documents.py` owns the display mapping and reconstruction.",
+            "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentMetadata.py` verifies dict and JSON round trips and rejects malformed wire values."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Read result](../ReferenceDocumentReadResult/index.md)",
+            "[Catalog package](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

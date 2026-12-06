@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.document-reference.binding",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class ReferenceDocumentBinding",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Neutral immutable relationship between a citekey and exact document SHA-256, with owner-resolved linkage basis. from_selection derives the same content ID for writes and replay checks. Collection membership scopes access to the record but is not part of the binding ID."
+        },
+        {
+          "type": "paragraph",
+          "text": "Neither the binding nor listing it asserts rights, scientific acceptance, publication eligibility, or that the corresponding file was reread."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation and evidence",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Capability implementation](../implementation.md)",
+            "[Source](../../../../../../../src/python/projectkoios/references/document/reference/bindings/binding.py)",
+            "[Focused tests](../../../../../../../tests/package/projectkoios/references/document/reference/test__DocumentReferenceOperations.py)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

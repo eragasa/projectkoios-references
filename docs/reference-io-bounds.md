@@ -19,6 +19,13 @@ Limit failure never means that a reference, PDF, citation, provider record, or
 other candidate is absent. Commands validate bounded inputs before catalog or
 output publication, and do not publish partial evidence.
 
+`ReferenceIOLimits` and `GraphImportLimits` use the shared
+`projectkoios.base.DataObjectModel`. Their limit diagnostics use the shared
+typed mapping serializer and retain their existing JSON text formats. Each
+profile explicitly selects the fields used in evidence and diagnostics. Its
+identity still hashes the original compact JSON encoding of that mapping, not
+the rendered diagnostic.
+
 ## Default profiles
 
 | Operation | Files | Per file | Total observed bytes | Rows/items | Other bounds |

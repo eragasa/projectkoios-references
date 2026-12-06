@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://projectkoios.com/specs/json/policy/schema/v0/schema.json",
+  "title": "Project Koios structured policy source",
+  "description": "Closed reusable schema for authoritative policy documents and their explicit recursive collection hierarchy.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/policyDocument"
+    },
+    {
+      "$ref": "#/$defs/policyCollectionRoot"
+    }
+  ],
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16384
+    },
+    "collectionId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 128
+    },
+    "repositoryPolicyPath": {
+      "type": "string",
+      "pattern": "^specs/json/policy/(?!schema/).+\\.json$",
+      "maxLength": 65536
+    },
+    "policyDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "$schema",
+        "schema_version",
+        "policy_id",
+        "policy_version",
+        "status",
+        "title",
+        "sections"
+      ],
+      "properties": {
+        "$schema": {
+          "const": "https://projectkoios.com/specs/json/policy/schema/v0/schema.json"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "policy_id": {
+          "type": "string",
+          "pattern": "^projectkoios\\.[a-z][a-z0-9.-]*$"
+        },
+        "policy_version": {
+          "type": "string",
+          "pattern": "^0\\.[0-9]+\\.[0-9]+$"
+        },
+        "status": {
+          "enum": [
+            "Draft",
+            "Proposed",
+            "Accepted",
+            "Superseded"
+          ]
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/section"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        }
+      }
+    },
+    "policyCollectionRoot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "$schema",
+        "schema_version",
+        "collection_id",
+        "title",
+        "members"
+      ],
+      "properties": {
+        "$schema": {
+          "const": "https://projectkoios.com/specs/json/policy/schema/v0/schema.json"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "collection_id": {
+          "$ref": "#/$defs/collectionId"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "members": {
+          "$ref": "#/$defs/collectionMembers"
+        }
+      }
+    },
+    "policyCollection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "collection_id",
+        "title",
+        "members"
+      ],
+      "properties": {
+        "collection_id": {
+          "$ref": "#/$defs/collectionId"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "members": {
+          "$ref": "#/$defs/collectionMembers"
+        }
+      }
+    },
+    "policyReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "source_path"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/collectionId"
+        },
+        "source_path": {
+          "$ref": "#/$defs/repositoryPolicyPath"
+        }
+      }
+    },
+    "collectionMembers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/policyCollection"
+          },
+          {
+            "$ref": "#/$defs/policyReference"
+          }
+        ]
+      }
+    },
+    "stringList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      },
+      "minItems": 1,
+      "maxItems": 256
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "blocks",
+        "sections"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          },
+          "maxItems": 256
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/section"
+          },
+          "maxItems": 128
+        }
+      },
+      "anyOf": [
+        {
+          "properties": {
+            "blocks": {
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "sections": {
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    },
+    "block": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/paragraphBlock"
+        },
+        {
+          "$ref": "#/$defs/bulletListBlock"
+        },
+        {
+          "$ref": "#/$defs/numberedListBlock"
+        },
+        {
+          "$ref": "#/$defs/tableBlock"
+        },
+        {
+          "$ref": "#/$defs/codeBlock"
+        },
+        {
+          "$ref": "#/$defs/diagramBlock"
+        }
+      ]
+    },
+    "paragraphBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "text"
+      ],
+      "properties": {
+        "type": {
+          "const": "paragraph"
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "bulletListBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "items"
+      ],
+      "properties": {
+        "type": {
+          "const": "bullet_list"
+        },
+        "items": {
+          "$ref": "#/$defs/stringList"
+        }
+      }
+    },
+    "numberedListBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "items"
+      ],
+      "properties": {
+        "type": {
+          "const": "numbered_list"
+        },
+        "items": {
+          "$ref": "#/$defs/stringList"
+        }
+      }
+    },
+    "tableBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "columns",
+        "rows"
+      ],
+      "properties": {
+        "type": {
+          "const": "table"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/text"
+            },
+            "minItems": 1,
+            "maxItems": 64
+          },
+          "maxItems": 1024
+        }
+      }
+    },
+    "codeBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "language",
+        "source"
+      ],
+      "properties": {
+        "type": {
+          "const": "code"
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_+.-]*$"
+        },
+        "source": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "diagramBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "notation",
+        "source"
+      ],
+      "properties": {
+        "type": {
+          "const": "diagram"
+        },
+        "notation": {
+          "const": "mermaid"
+        },
+        "source": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    }
+  }
+}

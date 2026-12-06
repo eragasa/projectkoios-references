@@ -36,7 +36,7 @@ materialization](docs/reference-assets.md), and the Proposed
 Remaining metadata and validation work is decomposed in the
 [citation and review backlog](docs/tasks/citation-review-backlog.md). Package
 versioning, supported Python, JSON composition, and local verification follow
-the [release and support policy](docs/release-support-policy.md).
+the [release and support policy](docs/policy/release-support.md).
 
 The initial [`ksdft2effmass` review seed](collections/ksdft2effmass/README.md)
 preserves the external application's citation keys and records a conservative,

@@ -1,0 +1,20 @@
+{
+  "code": "citation-graph-limit-exceeded",
+  "coverage_status": "incomplete",
+  "effective_limits": {
+    "max_breadth_per_source": 2000,
+    "max_candidates": 10000,
+    "max_edges": 10000,
+    "max_file_bytes": 2000000,
+    "max_json_depth": 64,
+    "max_sources": 128,
+    "max_text_bytes": 4096,
+    "max_total_bytes": 10,
+    "max_verbatim_bytes": 262144
+  },
+  "effective_limits_id": "graph-import-limits:sha256:237a9b2008b6d3d0f16754514bccfaa6fd4e9cdb5a371ff8365883b01d8b1b11",
+  "limit": 10,
+  "limit_name": "max_total_bytes",
+  "observed": 15,
+  "resource": "Graph/caf\u00e9.csv"
+}

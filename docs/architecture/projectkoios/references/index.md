@@ -31,8 +31,15 @@ manuscript use, rights clearance, or publication acceptance.
 The focused operator contract remains in
 [`document-reference-operations.md`](../../../document-reference-operations.md).
 
-All other package modules remain listed as unmigrated in the
-[repository navigator](../../index.md).
+## Partially documented modules
+
+- [`ReferenceIOLimits`](io_limits/ReferenceIOLimits/index.md) and
+  [`ReferenceIOLimitError`](io_limits/ReferenceIOLimitError/index.md).
+- [`GraphImportLimits`](graph/GraphImportLimits/index.md) and
+  [`CitationGraphLimitError`](graph/CitationGraphLimitError/index.md).
+
+The [repository navigator](../../index.md) still lists `io_limits` and `graph`
+as unmigrated modules; these pages cover only their limits and diagnostics.
 
 ## Existing authority surfaces
 

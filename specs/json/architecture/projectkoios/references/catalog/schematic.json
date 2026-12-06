@@ -1,0 +1,42 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.catalog.schematics",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Catalog schematics",
+  "sections": [
+    {
+      "title": "Ownership and dependencies",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "classDiagram\n    class CatalogError\n    class CatalogSchemaError\n    class CatalogMigrationRequired\n    class CatalogConflictError\n    class CandidateConflictError\n    class CatalogSchemaInfo {\n        +int schema_version\n        +str schema_fingerprint\n        +str authority_boundary\n    }\n    class CatalogMigrationPlan {\n        +int source_schema_version\n        +str source_schema_fingerprint\n        +str source_kind\n        +int target_schema_version\n        +str target_schema_fingerprint\n        +bool backup_required\n        +str authority_effect\n    }\n    class BaseTypedRecord\n    class ReferenceDocumentBinding\n    class ReferenceDocumentRegistry\n    class ReferenceDocumentMetadata\n    class ReferenceDocumentReadRequest\n    class ReferenceDocumentReadResult\n    class ReferenceDocumentReader {\n        +action(request)\n    }\n    class ReferenceCatalog {\n        +Path path\n        +initialize()\n        +schema_info()\n        +migration_plan()\n        +migrate()\n        +import_candidates()\n        +record_source_asset()\n        +record_source_assets()\n        +import_review_records()\n        +import_state_projections()\n        +import_citation_graph()\n        +counts()\n    }\n    CatalogError <|-- CatalogSchemaError\n    CatalogSchemaError <|-- CatalogMigrationRequired\n    CatalogError <|-- CatalogConflictError\n    CatalogConflictError <|-- CandidateConflictError\n    ReferenceDocumentRegistry *-- ReferenceDocumentBinding\n    ReferenceDocumentReader --> ReferenceDocumentRegistry\n    ReferenceDocumentReader --> ReferenceCatalog\n    ReferenceDocumentReader --> ReferenceDocumentReadRequest\n    ReferenceDocumentReader --> ReferenceDocumentReadResult\n    ReferenceDocumentReadResult *-- ReferenceDocumentMetadata\n    ReferenceCatalog ..> CatalogSchemaInfo : reports\n    ReferenceCatalog ..> CatalogMigrationPlan : plans\n    ReferenceCatalog ..> CatalogMigrationRequired : raises\n    ReferenceCatalog ..> CatalogConflictError : raises\n    BaseTypedRecord <|-- ReferenceDocumentBinding\n    BaseTypedRecord <|-- ReferenceDocumentMetadata\n    BaseTypedRecord <|-- ReferenceDocumentReadRequest"
+        },
+        {
+          "type": "paragraph",
+          "text": "Private implementation bases separate persisted-row replay from schema, migration, and authorized-path mechanics. They add no public catalog facade and no alternate authority model."
+        },
+        {
+          "type": "paragraph",
+          "text": "The typed-record base owns codec composition. References owns field projection, validation, catalog visibility, and identities. Neither the v1 registry nor the in-memory read result is a shared typed record."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module index](index.md)",
+            "[Implementation](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

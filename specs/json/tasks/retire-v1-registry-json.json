@@ -1,0 +1,158 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
+  "schema_version": 1,
+  "document_id": "projectkoios.tasks.references.retire-v1-registry-json",
+  "document_version": "0.3.0",
+  "status": "Draft",
+  "title": "Retire deprecated v1 document registry JSON",
+  "purpose": "Retire the deprecated display registry in favor of the collection of exact document/reference bindings, without a replacement registry file or reinterpretation of historical evidence.",
+  "source_materials": [
+    {
+      "source_id": "registry-contract",
+      "role": "requirements_source",
+      "repository_path": "specs/json/architecture/projectkoios/references/catalog/ReferenceDocumentRegistry/index.json",
+      "sha256": "d47104c43c0c7ae7b580b810d7c3354803ced95d9e65e3ac274b49b497d03c38",
+      "byte_count": 2347
+    },
+    {
+      "source_id": "collection-binding-projection",
+      "role": "requirements_source",
+      "repository_path": "specs/json/architecture/projectkoios/references/adapters/sql/sqlite/document_reference_store/implementation.json",
+      "sha256": "54074f4739e9c74e6db6f36fee95a4617df1b37b7a74143b4bebefd9b28b8290",
+      "byte_count": 3281
+    },
+    {
+      "source_id": "release-support",
+      "role": "requirements_source",
+      "repository_path": "specs/json/policy/release-support.json",
+      "sha256": "6751a453370cefcc843e743520acbb1fba0fa7efedb99752e25924491244002d",
+      "byte_count": 7039
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "retire-registry-v1-json",
+      "title": "Retire v1 registry JSON",
+      "objective": "Replace the display registry with one References-owned collection binding projection.",
+      "inputs": [
+        "The documented v1 reader and the existing collection binding and display metadata projections."
+      ],
+      "outputs": [
+        "An API read backed by the existing document/reference store, with no runtime display registry."
+      ],
+      "changes": [
+        "Coordinate collection admission and document and Search identity handling before removing the v1 runtime."
+      ],
+      "acceptance": [
+        "The exact-binding projection and API read path pass owner verification together.",
+        "Unbound requirements remain available to missing-PDF queries.",
+        "No replacement registry format, dual reader, or filename fallback is kept in operation."
+      ],
+      "non_goals": [
+        "Rewriting archived registry bytes or migrating unrelated limit-profile hashes."
+      ],
+      "value": "maintainability",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "registry-contract",
+          "source_label": "Current registry shape and deprecated entry points"
+        },
+        {
+          "source_id": "release-support",
+          "source_label": "Removal constraints and preservation of historical identities"
+        }
+      ]
+    },
+    {
+      "task_id": "verify-binding-consumer-contract",
+      "title": "Verify the binding-backed consumer contract",
+      "objective": "Verify an explicitly admitted collection for an initial control-only API read without unproven resource joins.",
+      "inputs": [
+        "The exact binding projection and its bibliography display metadata.",
+        "API owner inventory: no Git-admitted legacy doc-NN library contract was found; verify separately whether any out-of-band consumer exists.",
+        "Search owner inventory: the current public Search roster cannot prove an exact association to these References bindings."
+      ],
+      "outputs": [
+        "An owner-verified collection scope and consumer identity contract."
+      ],
+      "changes": [
+        "Use the existing References store query for bound members and the existing missing-PDF query for unbound requirements.",
+        "Start with References-owned binding identity and bibliography display metadata only. Omit filenames, Search status, availability fields, and source, transcript, and Search links. Defer reference-search routing until owners can prove an exact association."
+      ],
+      "acceptance": [
+        "No legacy short document ID is minted or reinterpreted. No path, resource association, or authority status is inferred.",
+        "The configured scope is explicitly verified for control use; the first read grants no public visibility."
+      ],
+      "non_goals": [
+        "Changing reference acceptance, document custody, or Search ownership."
+      ],
+      "value": "integrity",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "collection-binding-projection",
+          "source_label": "Exact binding and display metadata read contract"
+        },
+        {
+          "source_id": "registry-contract",
+          "source_label": "Legacy display fields and identities"
+        }
+      ]
+    },
+    {
+      "task_id": "cut-over-configured-registry",
+      "title": "Cut over the reader and retire the registry",
+      "objective": "Switch the API consumer and operator configuration to the authorized store and collection, then remove the deprecated runtime.",
+      "inputs": [
+        "An owner-verified collection scope and consumer identity contract."
+      ],
+      "outputs": [
+        "A verified API read using exact bindings and no v1 display registry dependency."
+      ],
+      "changes": [
+        "Verify the API with mutually compatible pinned References and core revisions and synthetic data. With operator authorization, switch API composition and configured scope together, then remove the v1 registry, codec, and legacy reader."
+      ],
+      "acceptance": [
+        "The API serves only the verified admitted binding collection without relying on its old registry.",
+        "No API route, fallback, or dual runtime reads the deprecated format."
+      ],
+      "non_goals": [
+        "Deploying or changing private configuration without separate owner authorization."
+      ],
+      "value": "continuity",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "collection-binding-projection",
+          "source_label": "References-owned replacement read path"
+        },
+        {
+          "source_id": "release-support",
+          "source_label": "Removal constraints and preservation of historical identities"
+        }
+      ]
+    }
+  ],
+  "decomposition_edges": [
+    {
+      "parent_task_id": "retire-registry-v1-json",
+      "child_task_id": "verify-binding-consumer-contract",
+      "contribution": "Verifies collection scope and the consumer's document identity boundary."
+    },
+    {
+      "parent_task_id": "retire-registry-v1-json",
+      "child_task_id": "cut-over-configured-registry",
+      "contribution": "Removes dependence on the deprecated registry and then removes its runtime."
+    }
+  ],
+  "dependency_edges": [
+    {
+      "prerequisite_task_id": "verify-binding-consumer-contract",
+      "prerequisite_output": "An owner-verified collection scope and consumer identity contract.",
+      "dependent_task_id": "cut-over-configured-registry",
+      "dependent_input": "An owner-verified collection scope and consumer identity contract.",
+      "rationale": "Removing the registry requires verified scope and explicit consumer identity handling."
+    }
+  ]
+}

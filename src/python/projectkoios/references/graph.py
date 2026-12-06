@@ -10,6 +10,7 @@ from dataclasses import field as dataclass_field
 from pathlib import Path
 from typing import Self
 
+from projectkoios.base import DataObjectModel
 from projectkoios.references.citation.key.validation import validate_citekey
 from projectkoios.references.filesystem.limit.error import FilesystemLimitError
 from projectkoios.references.filesystem.path.read import read_path_bytes
@@ -29,10 +30,13 @@ from projectkoios.references.filesystem.root.preflight.storage import (
     RootStorageClass,
 )
 from projectkoios.references.io_limits import (
+    _LimitDiagnostic,
     bounded_csv_field_size,
     bounded_utf8_size,
 )
 from projectkoios.references.models import normalize_doi
+from projectkoios.serialization.mapping_json import TypedJsonMappingSerializer
+from projectkoios.serialization.typed_values import SerializableValue
 
 _GRAPH_SCHEMA_VERSION = 1
 _GRAPH_BATCH_SCHEMA_VERSION = 3
@@ -80,7 +84,26 @@ class CitationGraphError(ValueError):
 
 
 class CitationGraphLimitError(CitationGraphError):
-    """Typed graph-limit diagnostic that cannot imply absent citations."""
+    """Report that citation-graph import stopped at an effective limit.
+
+    Parameters
+    ----------
+    resource : str
+        Input or work that exceeded the configured bound.
+    limit_name : str
+        Name of the exceeded import dimension.
+    limit : int
+        Effective ceiling for that dimension.
+    observed : int
+        Count or size measured when the import stopped.
+    limits : GraphImportLimits
+        Complete effective import profile for the attempted batch.
+
+    Notes
+    -----
+    Incomplete coverage does not mean that citations were absent. This
+    exception is a diagnostic, not a partially imported graph.
+    """
 
     code = "citation-graph-limit-exceeded"
     coverage_status = "incomplete"
@@ -94,6 +117,21 @@ class CitationGraphLimitError(CitationGraphError):
         observed: int,
         limits: GraphImportLimits,
     ) -> None:
+        """Build a diagnostic for a stopped import.
+
+        Parameters
+        ----------
+        resource : str
+            Input or work that exceeded the limit.
+        limit_name : str
+            Name of the exceeded dimension.
+        limit : int
+            Effective ceiling for that dimension.
+        observed : int
+            Observed count or size at failure.
+        limits : GraphImportLimits
+            Effective profile that bounded the import.
+        """
         self.resource = resource
         self.limit_name = limit_name
         self.limit = limit
@@ -113,33 +151,70 @@ class CitationGraphLimitError(CitationGraphError):
             f"limit {limit}; coverage remains incomplete"
         )
 
-    def to_dict(self) -> dict[str, object]:
-        return {
-            "code": self.code,
-            "coverage_status": self.coverage_status,
-            "resource": self.resource,
-            "limit_name": self.limit_name,
-            "limit": self.limit,
-            "observed": self.observed,
-            "effective_limits": asdict(self.limits),
-            "effective_limits_id": self.limits.evidence_id,
-        }
+    def to_dict(self) -> dict[str, SerializableValue]:
+        """Project the failure as an output-only diagnostic mapping.
+
+        Returns
+        -------
+        dict[str, SerializableValue]
+            Error code, incomplete coverage, exceeded value and ceiling,
+            and the full effective graph profile and its content identity.
+        """
+        diagnostic = _LimitDiagnostic(
+            code=self.code,
+            coverage_status=self.coverage_status,
+            resource=self.resource,
+            limit_name=self.limit_name,
+            limit=self.limit,
+            observed=self.observed,
+            effective_limits=self.limits.to_dict(),
+            effective_limits_id=self.limits.evidence_id,
+        )
+        return diagnostic.to_dict()
 
     def to_json(self) -> str:
-        return (
-            json.dumps(
-                self.to_dict(),
-                ensure_ascii=True,
-                indent=2,
-                sort_keys=True,
-            )
-            + "\n"
-        )
+        """Render the diagnostic without changing any graph identity.
+
+        Returns
+        -------
+        str
+            Sorted JSON with escaped non-ASCII text and one trailing newline.
+        """
+        # Serialize the report, not the compact payload hashed by evidence_id.
+        wire = TypedJsonMappingSerializer().serialize(self.to_dict())
+        return wire.decode("utf-8")
 
 
 @dataclass(frozen=True)
-class GraphImportLimits:
-    """Caller-tightenable limits for one three-file direct graph import."""
+class GraphImportLimits(DataObjectModel):
+    """Set the effective limits for one three-file direct citation import.
+
+    Parameters
+    ----------
+    max_file_bytes : int, optional
+        Maximum bytes in one CSV input.
+    max_total_bytes : int, optional
+        Maximum bytes across the source, candidate, and edge CSVs.
+    max_sources : int, optional
+        Maximum number of source-observation rows.
+    max_candidates : int, optional
+        Maximum number of citation-candidate rows.
+    max_edges : int, optional
+        Maximum number of direct citation edges.
+    max_breadth_per_source : int, optional
+        Maximum outgoing edges per source observation.
+    max_text_bytes : int, optional
+        Maximum bytes in one ordinary text field.
+    max_verbatim_bytes : int, optional
+        Maximum bytes in a verbatim bibliography entry.
+    max_json_depth : int, optional
+        Maximum nesting depth in JSON-valued CSV fields.
+
+    Raises
+    ------
+    CitationGraphError
+        A limit is not a positive integer within its hard ceiling.
+    """
 
     max_file_bytes: int = 2_000_000
     max_total_bytes: int = 4_000_000
@@ -152,6 +227,13 @@ class GraphImportLimits:
     max_json_depth: int = 64
 
     def __post_init__(self) -> None:
+        """Check each caller-supplied bound against its hard ceiling.
+
+        Raises
+        ------
+        CitationGraphError
+            A bound is invalid or exceeds the repository limit.
+        """
         hard_limits = {
             "max_file_bytes": 2_000_000,
             "max_total_bytes": 4_000_000,
@@ -171,10 +253,39 @@ class GraphImportLimits:
                     f"{hard_limit}"
                 )
 
+    def to_dict(self) -> dict[str, int]:
+        """Return the effective limit fields used by graph records.
+
+        Returns
+        -------
+        dict[str, int]
+            The exact limit mapping used in evidence and diagnostic output.
+        """
+        # Do not admit new attributes into the identity format implicitly.
+        return {
+            "max_file_bytes": self.max_file_bytes,
+            "max_total_bytes": self.max_total_bytes,
+            "max_sources": self.max_sources,
+            "max_candidates": self.max_candidates,
+            "max_edges": self.max_edges,
+            "max_breadth_per_source": self.max_breadth_per_source,
+            "max_text_bytes": self.max_text_bytes,
+            "max_verbatim_bytes": self.max_verbatim_bytes,
+            "max_json_depth": self.max_json_depth,
+        }
+
     @property
     def evidence_id(self) -> str:
+        """Identify the exact limits used to evaluate a graph import.
+
+        Returns
+        -------
+        str
+            ``graph-import-limits:sha256:`` followed by a digest of the
+            profile's compact, sorted, ASCII JSON.
+        """
         rendered = json.dumps(
-            asdict(self),
+            self.to_dict(),
             sort_keys=True,
             separators=(",", ":"),
         ).encode("ascii")
@@ -785,7 +896,7 @@ class CitationGraph:
             ),
             "schema_version": _GRAPH_BATCH_SCHEMA_VERSION,
             "coverage_status": "complete",
-            "effective_limits": asdict(self.effective_limits),
+            "effective_limits": self.effective_limits.to_dict(),
             "effective_limits_id": self.effective_limits.evidence_id,
             "root_preflights": [asdict(item) for item in self.root_preflights],
             "sources": [json.loads(item.to_json()) for item in self.sources],

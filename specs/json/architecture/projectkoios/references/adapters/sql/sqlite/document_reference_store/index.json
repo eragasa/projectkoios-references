@@ -1,0 +1,58 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.sqlite-document-reference-store",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "SQLite document/reference store",
+  "sections": [
+    {
+      "title": "Current responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`SqliteDocumentReferenceStore` implements the owner repository with an explicit local database-root capability and bounded database leaf name. It initializes or verifies `DocumentReferenceSchema`, performs exact idempotent registration, derives missing PDFs through an injected vendor-neutral bibliography metadata reader, retains receipt observations, and uses `BEGIN IMMEDIATE` for conflict-safe one-to-one binding."
+        },
+        {
+          "type": "paragraph",
+          "text": "The adapter does not open or write the schema-5 catalog and contains no import of the 107 monograph records."
+        },
+        {
+          "type": "paragraph",
+          "text": "The collection binding query returns existing neutral `ReferenceDocumentBinding` records. A separate read-only projection pairs those exact bindings with `ReferenceDisplayMetadata` from the bound bibliography entries. Neither read uses the legacy display registry."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Class",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[`SqliteDocumentReferenceStore`](SqliteDocumentReferenceStore/index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation and evidence",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematic](schematic.md)",
+            "[Implementation](implementation.md)",
+            "[Operator operations](../../../../../../../document-reference-operations.md)",
+            "[Schema module](../document_reference_schema/index.md)",
+            "source: [`document_reference_store.py`](../../../../../../../../src/python/projectkoios/references/adapters/sql/sqlite/document_reference_store.py)",
+            "tests: [`test__DocumentReferenceOperations.py`](../../../../../../../../tests/package/projectkoios/references/document/reference/test__DocumentReferenceOperations.py)",
+            "[References architecture](../../../../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

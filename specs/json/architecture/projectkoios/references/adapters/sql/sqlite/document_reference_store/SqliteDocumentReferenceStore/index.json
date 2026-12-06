@@ -1,0 +1,34 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.sqlite-document-reference-store.class",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class SqliteDocumentReferenceStore",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Local-root-confined repository for exact registration, receipt observations, missing-PDF queries, and one-to-one binding. The read-only list_collection_bindings operation returns the exact bindings for members of an existing collection in citekey order. It checks identity and the collection cap before returning. `list_collection_binding_metadata()` returns the same ordered bindings paired with bounded bibliography display metadata, from the same read snapshot. Neither method modifies the store or opens PDFs."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation and evidence",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Store index](../index.md)",
+            "[Store implementation](../implementation.md)",
+            "[Focused tests](../../../../../../../../../tests/package/projectkoios/references/document/reference/test__DocumentReferenceOperations.py)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

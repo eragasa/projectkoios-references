@@ -1,10 +1,21 @@
-# `projectkoios.references.catalog`
+<!-- Generated from specs/json/architecture/projectkoios/references/catalog/index.json. -->
 
-This package owns the rebuildable SQLite working projection for reference
-identity, assets, review history, state projections, and citation graphs. The
-public import path remains `projectkoios.references.catalog`; the package split
-does not change the catalog schema, schema fingerprint, migration order,
-transaction boundaries, JSON exports, or database compatibility.
+# References catalog
+
+> **GENERATED MARKDOWN.**
+> [`specs/json/architecture/projectkoios/references/catalog/index.json`](../../../../../specs/json/architecture/projectkoios/references/catalog/index.json) is authoritative.
+> Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/projectkoios/references/catalog/index.json --write`; do not edit it independently.
+
+- Architecture ID: `projectkoios.references.architecture.catalog`
+- Architecture version: `0.1.0`
+- Status: **Draft**
+- Source SHA-256: `54ae8f9ae3fe14e1a4a650f4606db7dc95a0f9f2892f34eb20c51efdf37555db`
+
+## Current responsibility
+
+This package owns the rebuildable SQLite working projection for reference identity, assets, review history, state projections, and citation graphs. The public import path remains `projectkoios.references.catalog`; the package split does not change the catalog schema, schema fingerprint, migration order, transaction boundaries, JSON exports, or database compatibility.
+
+The catalog document binding, display metadata, and read request use the shared Project Koios typed-record pipeline. The deprecated v1 registry remains a separate compatibility boundary pending the configured API cutover.
 
 ## Public classes
 
@@ -19,7 +30,7 @@ transaction boundaries, JSON exports, or database compatibility.
 - [`ReferenceDocumentAudience`](ReferenceDocumentAudience/index.md)
 - [`ReferenceDocumentBinding`](ReferenceDocumentBinding/index.md)
 - [`ReferenceDocumentRegistry`](ReferenceDocumentRegistry/index.md)
-- [`ReferenceDocument`](ReferenceDocument/index.md)
+- [`ReferenceDocumentMetadata`](ReferenceDocumentMetadata/index.md)
 - [`ReferenceDocumentReadRequest`](ReferenceDocumentReadRequest/index.md)
 - [`ReferenceDocumentReadResult`](ReferenceDocumentReadResult/index.md)
 - [`ReferenceDocumentReader`](ReferenceDocumentReader/index.md)
@@ -29,12 +40,9 @@ transaction boundaries, JSON exports, or database compatibility.
 
 ## Authority boundary
 
-The catalog is a non-authoritative, rebuildable working projection. Successful
-storage, migration, replay, or export does not grant identity, rights,
-scientific, review, Search, ingestion, use, or publication authority.
-Authoritative immutable records remain owned by their source contracts.
+The catalog is a non-authoritative, rebuildable working projection. Successful storage, migration, replay, or export does not grant identity, rights, scientific, review, Search, ingestion, use, or publication authority. Authoritative immutable records remain owned by their source contracts.
 
-## Detail
+## Navigation and evidence
 
 - [Schematic](schematic.md)
 - [Implementation](implementation.md)

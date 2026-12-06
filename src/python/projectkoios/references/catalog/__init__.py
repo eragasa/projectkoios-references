@@ -40,9 +40,9 @@ from projectkoios.references.state_projection import ReferenceStateProjection
 
 from ._internals import _CatalogInternals
 from .documents import (
-    ReferenceDocument,
     ReferenceDocumentAudience,
     ReferenceDocumentBinding,
+    ReferenceDocumentMetadata,
     ReferenceDocumentNotFound,
     ReferenceDocumentReader,
     ReferenceDocumentReadError,
@@ -102,9 +102,9 @@ __all__ = [
     "CatalogSchemaError",
     "CatalogSchemaInfo",
     "ReferenceCatalog",
-    "ReferenceDocument",
     "ReferenceDocumentAudience",
     "ReferenceDocumentBinding",
+    "ReferenceDocumentMetadata",
     "ReferenceDocumentNotFound",
     "ReferenceDocumentReadError",
     "ReferenceDocumentReader",

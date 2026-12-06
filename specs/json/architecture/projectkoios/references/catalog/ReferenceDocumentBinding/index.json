@@ -1,0 +1,51 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.catalog.referencedocumentbinding",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class ReferenceDocumentBinding",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Immutable binding from one stable application document ID to one proposed citekey, collection, label, and safe display filename. It contains no path or content hash or authority to accept a reference."
+        },
+        {
+          "type": "paragraph",
+          "text": "`BaseTypedRecord` supplies `to_dict()`, `from_dict()`, `to_json()`, and `from_json()` for this binding. References owns the exact five-field mapping used both by the standalone binding codec and by the enclosing registry. Reconstruction rejects extra or missing fields and checks labels and the filename again. The binding methods are not deprecated with the registry's v1 JSON entry points."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Source and verification",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`src/python/projectkoios/references/catalog/documents.py` owns the implementation.",
+            "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentBinding.py` verifies standalone round trips and invalid-field rejection.",
+            "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentReader.py` verifies unchanged v1 registry bytes and IDs."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Document registry](../ReferenceDocumentRegistry/index.md)",
+            "[Catalog package](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

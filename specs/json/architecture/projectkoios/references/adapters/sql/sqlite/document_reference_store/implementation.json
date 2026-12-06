@@ -1,0 +1,60 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.sqlite-document-reference-store.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "SQLite document/reference store implementation",
+  "sections": [
+    {
+      "title": "Owned persistence and replay",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The adapter opens a database only below the supplied local `AuthorizedRoot` and verifies the exact schema before operations. Registration uses exact insert or exact replay semantics. It never replaces BibTeX, collection provenance, or PDF requirement. BibTeX parsing is delegated through an injected vendor-neutral `BibliographyMetadataReader`."
+        },
+        {
+          "type": "paragraph",
+          "text": "Missing rows are a bounded join over collection membership, requirement, and binding. Their human display fields come from the injected reader without exposing raw BibTeX or parser-owned values. PDF receipt records document identity and an immutable source observation in one database transaction after byte publication. Binding runs under `BEGIN IMMEDIATE`; exact retries succeed while citekey or digest reuse with a different counterpart rolls back as a typed conflict."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    R[Typed request] --> V[Validate exact schema and inputs]\n    V --> T[Bounded query or immediate transaction]\n    T --> D[Typed result]\n    T --> C[Typed conflict with rollback]"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Collection binding read",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The store opens SQLite in read-only mode and reads collection existence and joined membership/binding rows in one snapshot. It fetches at most the collection cap plus one, then rejects overflow. Unknown collections are distinct from empty binding sets."
+        },
+        {
+          "type": "paragraph",
+          "text": "Bindings are reconstructed by the same owner factory used for writes. The store checks that the reference and PDF identities are present in the database and that the binding ID matches the exact stored fields. The binding-only query does not read bibliography text. No PDF is opened. The schema, existing IDs, and legacy catalog reader are unchanged."
+        },
+        {
+          "type": "paragraph",
+          "text": "The metadata projection uses the same read transaction and reads only the BibTeX entries of verified bindings. It validates each stored entry, caps aggregate UTF-8 input at 50,000,000 bytes, and calls the injected bibliography reader. A malformed entry, mismatched citekey, or overflow fails the whole projection. It adds no filename, rights, review, or publication fields."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module index](index.md)",
+            "[Schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

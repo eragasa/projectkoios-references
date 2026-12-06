@@ -1,0 +1,51 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.graph.citationgraphlimiterror",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class CitationGraphLimitError",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`projectkoios.references.graph.CitationGraphLimitError` reports an incomplete citation import rather than returning a partial graph or asserting that a citation is absent. It projects the exceeded dimension, observed count or size, effective import limits, and their exact profile ID."
+        },
+        {
+          "type": "paragraph",
+          "text": "`to_dict()` uses the same diagnostic field mapping as `ReferenceIOLimitError`; `to_json()` serializes it using `projectkoios.serialization.TypedJsonMappingSerializer`. The diagnostic has no reciprocal loader. Its encoding neither computes nor changes graph, candidate, edge, or limit-profile identities."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Source and verification",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`src/python/projectkoios/references/graph.py` owns the implementation.",
+            "`tests/test__IOBounds.py` verifies the supported behavior and unchanged wire bytes."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Effective graph import bounds](../GraphImportLimits/index.md)",
+            "[Source-backed citation graph](../../../../../citation-graph.md)",
+            "[References package](../../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

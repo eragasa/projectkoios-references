@@ -1,0 +1,27 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/document-families/schema/v0/schema.json",
+  "schema_version": 1,
+  "families": [
+    {
+      "name": "Architecture",
+      "document_type": "architecture",
+      "source_root": "specs/json/architecture",
+      "output_root": "docs/architecture",
+      "schema_path": "specs/json/architecture/schema/v0/schema.json"
+    },
+    {
+      "name": "Policy",
+      "document_type": "policy",
+      "source_root": "specs/json/policy",
+      "output_root": "docs/policy",
+      "schema_path": "specs/json/policy/schema/v0/schema.json"
+    },
+    {
+      "name": "Tasks",
+      "document_type": "tasks",
+      "source_root": "specs/json/tasks",
+      "output_root": "docs/tasks",
+      "schema_path": "specs/json/tasks/schema/v0/schema.json"
+    }
+  ]
+}

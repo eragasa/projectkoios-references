@@ -1,0 +1,45 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.sqlite-document-reference-store.schematics",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "SQLite document/reference store schematics",
+  "sections": [
+    {
+      "title": "Owner operations",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "sequenceDiagram\n    participant O as References operation\n    participant S as SQLite store\n    participant D as Parallel database\n    O->>S: typed request\n    S->>D: BEGIN IMMEDIATE when mutating\n    S->>D: derive, exact insert, or exact replay\n    alt compatible\n        D-->>S: rows/result\n        S-->>O: typed success\n    else conflict\n        D-->>S: incompatible existing row\n        S-->>O: typed conflict after rollback\n    end"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Collection binding read",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    C[Collection membership] --> J[Join stored bindings in one read snapshot]\n    B[ReferenceDocumentBinding rows] --> J\n    J --> V[Verify reference, document and binding identity]\n    V --> O[Ordered tuple of exact bindings]\n    V --> M[Metadata projection reads only the bound BibTeX entries]\n    M --> P[Pair original binding with display metadata]"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module index](index.md)",
+            "[Implementation](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.catalog.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Catalog implementation",
+  "sections": [
+    {
+      "title": "Implementation ownership",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`ReferenceCatalog` remains the storage facade. `ReferenceDocumentReader` is a small read actionizer over that facade and an explicit identity registry; it introduces no second store or schema:"
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "`schema.py` owns normalized SQL, schema fingerprints, schema metadata, known legacy layouts, migration plans, and catalog exception types.",
+            "`serialization.py` owns explicit bounded row-value construction for canonical immutable records.",
+            "`_replay.py` owns private persisted-row reconstruction and exact semantic replay checks.",
+            "`_internals.py` owns private schema inspection, migration snapshot/restore, exact inserts, SQLite setup, and path authorization.",
+            "`documents.py` owns stable application document IDs and privacy-reduced reads; it performs no writes and does not depend on Search or Ingestion.",
+            "`_registry_v1.py` contains only the deprecated registry JSON codec; domain validation and content IDs remain with the registry.",
+            "`__init__.py` preserves intentional public imports and owns storage orchestration, transactions, exports, and domain-facing catalog operations."
+          ]
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    D[ReferenceDocumentReader] --> C[ReferenceCatalog facade]\n    D --> G[Explicit ReferenceDocumentRegistry]\n    C --> T[Explicit read or write transaction]\n    T --> S[Schema inspection and exact fingerprint]\n    S -->|unknown or inconsistent| F[Fail closed without mutation]\n    S -->|known legacy| M[Explicit migration plan]\n    M --> B[Validated in-memory snapshot]\n    B --> N[Create exact target schema]\n    N --> R[Restore through exact inserts]\n    R --> V[Foreign keys and semantic replay]\n    V -->|failure| X[Rollback transaction]\n    V -->|success| K[Commit current schema]\n    S -->|current| O[Catalog operation]\n    O --> E[Explicit row serialization]\n    E --> V"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Catalog storage and replay",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Migrations remain single `BEGIN IMMEDIATE` transactions. Snapshots are bounded by the existing source schema and are restored in dependency order. Exact insert checks reject differing evidence instead of replacing it. Reads rebuild canonical objects from stored JSON and require exact correspondence with indexed columns and replay-derived projections."
+        },
+        {
+          "type": "paragraph",
+          "text": "The schema version remains 5 and `CATALOG_SCHEMA_FINGERPRINT` is still computed from the same normalized target SQL. Existing current databases and every known legacy fingerprint continue through the same inspection and migration behavior."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Document serialization",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "BaseTypedRecord implements the dict-to-JSON and JSON-to-dict pipeline for bindings, display metadata, and read requests. References owns each exact mapping. The display record validates its fields on construction, including when reconstructed from a mapping. The document reader still owns catalog visibility; serializing a record grants no access or acceptance."
+        },
+        {
+          "type": "paragraph",
+          "text": "The registry still writes v1 JSON and computes the registry ID from the established compact encoding of its ordered binding mappings. Request and result IDs also retain their established compact hash formats. Shared typed JSON output, including the author tuple envelope, does not enter those hashes."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Verification",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "source: [`catalog`](../../../../../src/python/projectkoios/references/catalog/)",
+            "package compatibility tests: [`test__CatalogPackage.py`](../../../../../tests/test__CatalogPackage.py)",
+            "schema and migration tests: [`test__CatalogSchema.py`](../../../../../tests/test__CatalogSchema.py)",
+            "catalog tests: [`test__ReferenceCatalog.py`](../../../../../tests/test__ReferenceCatalog.py)",
+            "state tests: [`test__StateProjection.py`](../../../../../tests/test__StateProjection.py)"
+          ]
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentBinding.py` verifies binding dict and JSON boundaries.",
+            "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentReader.py` verifies v1 registry bytes and IDs.",
+            "`tests/package/projectkoios/references/catalog/documents/test__ReferenceDocumentMetadata.py` verifies the retained read-result ID."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module index](index.md)",
+            "[Schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

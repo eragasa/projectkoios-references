@@ -28,10 +28,10 @@ MIGRATED_MODULES = {
         "CatalogSchemaError",
         "CatalogSchemaInfo",
         "ReferenceCatalog",
-        "ReferenceDocument",
         "ReferenceDocumentAudience",
         "ReferenceDocumentBinding",
         "ReferenceDocumentCatalog",
+        "ReferenceDocumentMetadata",
         "ReferenceDocumentNotFound",
         "ReferenceDocumentReadError",
         "ReferenceDocumentReader",
@@ -307,6 +307,12 @@ def _public_classes(path: Path) -> set[str]:
     return result
 
 
+PARTIAL_MODULE_CLASSES = {
+    "graph": {"CitationGraphLimitError", "GraphImportLimits"},
+    "io_limits": {"ReferenceIOLimitError", "ReferenceIOLimits"},
+}
+
+
 # Build exact expectations rather than accepting arbitrary Markdown additions;
 # this makes missing, stale, and orphaned architecture pages review-visible.
 def _expected_documents() -> set[Path]:
@@ -333,6 +339,12 @@ def _expected_documents() -> set[Path]:
             module_directories[module_name] / class_name / "index.md"
             for class_name in public_classes
         )
+    references_docs = ARCHITECTURE / "projectkoios" / "references"
+    expected.update(
+        references_docs / module / name / "index.md"
+        for module, names in PARTIAL_MODULE_CLASSES.items()
+        for name in names
+    )
     expected.update(COURSES_ARCHITECTURE.rglob("*.md"))
     return expected
 
@@ -537,6 +549,12 @@ def test__architecture_docs__cover_exact_touched_vertical_slices() -> None:
             else source_root.joinpath(*module_name.split("/"))
         )
         assert _public_classes(module_path) == public_classes
+
+    # Class pages for a bounded slice do not imply full module coverage.
+    for module_name, public_classes in PARTIAL_MODULE_CLASSES.items():
+        assert public_classes <= _public_classes(
+            source_root / f"{module_name}.py"
+        )
 
     actual = set(ARCHITECTURE.rglob("*.md"))
     expected = _expected_documents()

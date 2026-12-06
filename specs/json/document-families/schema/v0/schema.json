@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://projectkoios.com/specs/json/document-families/schema/v0/schema.json",
+  "title": "Project Koios document-family configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "families"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "https://projectkoios.com/specs/json/document-families/schema/v0/schema.json"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "families": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "document_type",
+          "source_root",
+          "output_root",
+          "schema_path"
+        ],
+        "properties": {
+          "name": {
+            "enum": [
+              "Architecture",
+              "Policy",
+              "Tasks"
+            ]
+          },
+          "document_type": {
+            "enum": [
+              "architecture",
+              "policy",
+              "tasks"
+            ]
+          },
+          "source_root": {
+            "type": "string",
+            "pattern": "^specs/json/[a-z][a-z0-9/-]*$"
+          },
+          "output_root": {
+            "type": "string",
+            "pattern": "^docs/[a-z][a-z0-9/-]*$"
+          },
+          "schema_path": {
+            "type": "string",
+            "pattern": "^specs/json/.+\\.json$"
+          }
+        }
+      }
+    }
+  }
+}

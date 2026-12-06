@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
+  "title": "Project Koios development-task document",
+  "description": "Closed structural contract for human-authored, non-executable development tasks and explicitly asserted graph relationships.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "document_id",
+    "document_version",
+    "status",
+    "title",
+    "purpose",
+    "source_materials",
+    "tasks",
+    "decomposition_edges",
+    "dependency_edges"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "document_id": {
+      "$ref": "#/$defs/document_identifier"
+    },
+    "document_version": {
+      "$ref": "#/$defs/nonempty_string"
+    },
+    "status": {
+      "enum": [
+        "Draft",
+        "Accepted",
+        "Superseded"
+      ]
+    },
+    "title": {
+      "$ref": "#/$defs/nonempty_string"
+    },
+    "purpose": {
+      "$ref": "#/$defs/nonempty_string"
+    },
+    "source_materials": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/source_material"
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4096,
+      "items": {
+        "$ref": "#/$defs/task"
+      }
+    },
+    "decomposition_edges": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 16384,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/decomposition_edge"
+      }
+    },
+    "dependency_edges": {
+      "type": "array",
+      "maxItems": 16384,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/dependency_edge"
+      }
+    }
+  },
+  "$defs": {
+    "nonempty_string": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65536
+    },
+    "document_identifier": {
+      "type": "string",
+      "minLength": 22,
+      "maxLength": 256,
+      "pattern": "^projectkoios\\.tasks\\.[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$"
+    },
+    "local_identifier": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 80,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "not": {
+        "anyOf": [
+          {
+            "pattern": "^.*-[0-9]+$"
+          },
+          {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          {
+            "pattern": "^[0-9a-f]{32,80}$"
+          }
+        ]
+      }
+    },
+    "text_array": {
+      "type": "array",
+      "maxItems": 4096,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/nonempty_string"
+      }
+    },
+    "repository_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65536,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*//)(?!.*(?:^|/)(?:\\.|\\.\\.)(?:/|$)).+$"
+    },
+    "source_material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "role",
+        "repository_path",
+        "sha256",
+        "byte_count"
+      ],
+      "properties": {
+        "source_id": {
+          "$ref": "#/$defs/local_identifier"
+        },
+        "role": {
+          "const": "requirements_source"
+        },
+        "repository_path": {
+          "$ref": "#/$defs/repository_path"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "source_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "source_label"
+      ],
+      "properties": {
+        "source_id": {
+          "$ref": "#/$defs/local_identifier"
+        },
+        "source_label": {
+          "$ref": "#/$defs/nonempty_string"
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "title",
+        "objective",
+        "inputs",
+        "outputs",
+        "changes",
+        "acceptance",
+        "non_goals",
+        "value",
+        "estimated_size",
+        "source_bindings"
+      ],
+      "properties": {
+        "task_id": {
+          "$ref": "#/$defs/local_identifier"
+        },
+        "title": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "objective": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "inputs": {
+          "$ref": "#/$defs/text_array"
+        },
+        "outputs": {
+          "$ref": "#/$defs/text_array"
+        },
+        "changes": {
+          "$ref": "#/$defs/text_array"
+        },
+        "acceptance": {
+          "$ref": "#/$defs/text_array"
+        },
+        "non_goals": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text_array"
+            },
+            {
+              "minItems": 1
+            }
+          ]
+        },
+        "value": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/local_identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estimated_size": {
+          "enum": [
+            "small",
+            "medium",
+            "large",
+            null
+          ]
+        },
+        "source_bindings": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/source_binding"
+          }
+        }
+      }
+    },
+    "decomposition_edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parent_task_id",
+        "child_task_id",
+        "contribution"
+      ],
+      "properties": {
+        "parent_task_id": {
+          "$ref": "#/$defs/local_identifier"
+        },
+        "child_task_id": {
+          "$ref": "#/$defs/local_identifier"
+        },
+        "contribution": {
+          "$ref": "#/$defs/nonempty_string"
+        }
+      }
+    },
+    "dependency_edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prerequisite_task_id",
+        "prerequisite_output",
+        "dependent_task_id",
+        "dependent_input",
+        "rationale"
+      ],
+      "properties": {
+        "prerequisite_task_id": {
+          "$ref": "#/$defs/local_identifier"
+        },
+        "prerequisite_output": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "dependent_task_id": {
+          "$ref": "#/$defs/local_identifier"
+        },
+        "dependent_input": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "rationale": {
+          "$ref": "#/$defs/nonempty_string"
+        }
+      }
+    }
+  }
+}
