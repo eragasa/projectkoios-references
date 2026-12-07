@@ -346,11 +346,10 @@ def _expected_documents() -> set[Path]:
         for name in names
     )
     expected.update(COURSES_ARCHITECTURE.rglob("*.md"))
-    crop_rules = (
-        ARCHITECTURE / "python/projectkoios/ingestion/tables/crop_rules"
-    )
+    ingestion = ARCHITECTURE / "python/projectkoios/ingestion"
     expected.update(
-        crop_rules / name
+        ingestion / module / name
+        for module in ("tables/crop_rules", "pdf/raster_geometry")
         for name in ("index.md", "schematics.md", "implementation.md")
     )
     return expected

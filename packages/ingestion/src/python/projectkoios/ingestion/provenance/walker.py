@@ -15,6 +15,10 @@ from projectkoios.ingestion.models import (
     SourceSpan,
 )
 from projectkoios.ingestion.pdf.models import RenderedRegion
+from projectkoios.ingestion.pdf.raster_geometry import (
+    CROP_BOUND_PIXEL_ROUNDING,
+    page_crop_intersection,
+)
 from projectkoios.ingestion.provenance.audit import (
     _BOX_TOLERANCE,
     _MAX_VISITED_OBJECTS,
@@ -255,6 +259,21 @@ class _ContractAuditWalker:
                         _object_id(value),
                     )
         if isinstance(value, RenderedRegion):
+            if value.pixel_rounding == CROP_BOUND_PIXEL_ROUNDING:
+                try:
+                    expected = page_crop_intersection(
+                        raster=value.raster_source_bounding_box,
+                        page=(0.0, 0.0, page.width, page.height),
+                    )
+                except TypeError, ValueError, OverflowError:
+                    expected = None
+                if value.effective_source_bounding_box != expected:
+                    self._add(
+                        DerivationAuditFindingCode.UPSTREAM_ARTIFACT_MISMATCH,
+                        f"{path}.effective_source_bounding_box",
+                        "effective coverage differs from the crop intersection",
+                        value.region_id,
+                    )
             if value.page_rotation_degrees != page.rotation_degrees:
                 self._add(
                     DerivationAuditFindingCode.UPSTREAM_ARTIFACT_MISMATCH,

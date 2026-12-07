@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.pdf.raster-geometry.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "PDF raster footprints — implementation and verification",
+  "sections": [
+    {
+      "title": "Owning contract",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`pdf/raster_geometry.py` owns the affine envelope and its intersection with a source page. PyMuPDF continues to plan the exact device rectangle, preflight configured limits, render that rectangle, and verify pixmap dimensions and origin.",
+            "If the raster footprint is already inside the crop, emit the existing convention, fields, and identity unchanged. If the footprint crosses the crop, use a distinct convention in the existing rounding field. `effective_source_bounding_box` records the intersection; `raster_source_bounding_box` is derived from the unchanged affine and PNG dimensions. The changed record has its own identity. Do not reinterpret historical records carrying the original convention.",
+            "Intrinsic validation keeps the original exact-affine rule for the original convention. The crop-bound convention requires a strict, positive sub-box of the full raster, and may discard at most one mapped pixel of extent at each edge. The derivation audit independently recomputes the intersection using the verified root page dimensions and still checks source bounds without a new tolerance. Full-page layout projection verifies the same calculation against its exact requested page."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Verification",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Check fractional page edges, inset crop origin and quarter-turn rotation using a hand-authored page fixture. Check that PNG dimensions and affine remain true, requested clips remain exact, and a forged effective sub-box fails the independent audit. Keep maintained golden inputs and renderer budgets unchanged. Trial the original failing PDF with the strict audit still in force."
+        },
+        {
+          "type": "paragraph",
+          "text": "[Back to PDF raster footprints and source page bounds](index.md)"
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.pdf.raster-geometry.schematics",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "PDF raster footprints — schematics",
+  "sections": [
+    {
+      "title": "Where the boxes come from",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    Requested[Requested PDF clip] --> Rounded[Outward-rounded device pixmap]\n    Rounded --> Raster[Affine envelope of full PNG]\n    Raster --> Effective[Intersection with verified page crop]\n    Crop[Unrotated page crop] --> Effective\n    Effective --> Audit[Strict audit against root extraction]\n    Raster --> Audit"
+        },
+        {
+          "type": "paragraph",
+          "text": "[Back to PDF raster footprints and source page bounds](index.md)"
+        }
+      ],
+      "sections": []
+    }
+  ]
+}
