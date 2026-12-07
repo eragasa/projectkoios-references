@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import re
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, BinaryIO, cast
@@ -30,6 +31,7 @@ from projectkoios.ingestion.pdf.models import (
 )
 from projectkoios.ingestion.pdf.renderer import PageRegionRenderer
 from projectkoios.ingestion.sha256.hash import SHA256Hash
+from projectkoios.ingestion.tables.crop_rules import TableRuleCropAdjustment
 
 TABLE_CONTRACT_VERSION = "1.0"
 TABLE_DETECTOR_VERSION = "1"
@@ -911,6 +913,15 @@ class PyMuPdfTableRuleInspector(TableRuleInspector):
     name = "pymupdf-table-rule-inspector"
     version = TABLE_RULE_INSPECTOR_VERSION
 
+    def __init__(
+        self,
+        *,
+        observe_crop_adjustment: Callable[[TableRuleCropAdjustment], None]
+        | None = None,
+    ) -> None:
+        """Use an optional local observer for changed or excluded rules."""
+        self._observe_crop_adjustment = observe_crop_adjustment
+
     def inspect(
         self,
         document: ExtractedDocument,
@@ -921,7 +932,13 @@ class PyMuPdfTableRuleInspector(TableRuleInspector):
             inspect_pdf_table_rules,
         )
 
-        return inspect_pdf_table_rules(self, document, content, configuration)
+        return inspect_pdf_table_rules(
+            self,
+            document,
+            content,
+            configuration,
+            observe_crop_adjustment=self._observe_crop_adjustment,
+        )
 
 
 class TableCandidateDetector(ABC):

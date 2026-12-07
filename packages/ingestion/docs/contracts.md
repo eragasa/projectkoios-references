@@ -304,8 +304,12 @@ rectangle-edge segments from PDF drawing commands. Every segment retains exact
 source/blob/page identity, orientation, endpoints, stroke width, a drawing-item
 locator, stable ID, and inspector/backend provenance. Unsupported or non-axis-
 aligned drawing items are not converted into rules; their page-local count is
-retained explicitly. The inspector is an adapter, not an OS sandbox, and native
-backend memory remains a deployment/source-admission responsibility.
+retained explicitly. Axis-aligned segments are restricted to the unrotated
+source crop before creating evidence. The
+[crop-boundary contract](../../../docs/architecture/python/projectkoios/ingestion/tables/crop_rules/index.md)
+defines retained, clipped, and excluded rules. The inspector is an adapter,
+not an OS sandbox, and native backend memory remains a deployment/source-admission
+responsibility.
 
 Detection groups repeated source-block row positions and column anchors,
 requires configurable minimum row and column support, incorporates nearby

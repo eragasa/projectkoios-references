@@ -1,8 +1,19 @@
+<!-- Generated from specs/json/architecture/index.json. -->
+
 # References component architecture
 
-This navigator covers architecture pages migrated with current implementation
-vertical slices. It does not claim repository-wide documentation coverage.
-Cross-repository product architecture remains owned by `projectkoios`.
+> **GENERATED MARKDOWN.**
+> [`specs/json/architecture/index.json`](../../specs/json/architecture/index.json) is authoritative.
+> Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/index.json --write`; do not edit it independently.
+
+- Architecture ID: `projectkoios.references.architecture.index`
+- Architecture version: `0.1.0`
+- Status: **Draft**
+- Source SHA-256: `b5a648739b1b5cca378655fd0a517f0474eca204cb42c2fe8d1d46e98c228c2c`
+
+## Coverage
+
+This navigator covers architecture pages migrated with current implementation slices. It does not claim repository-wide documentation coverage. Cross-repository product architecture remains owned by `projectkoios`.
 
 ## Documented packages
 
@@ -31,11 +42,9 @@ The packaged `scripts` package remains outside the migrated slice.
 - [`projectkoios.references.adapters.filesystem.sha256_pdf_object_store`](projectkoios/references/adapters/filesystem/sha256_pdf_object_store/index.md)
 - [`projectkoios.references.adapters.sql.sqlite.document_reference_schema`](projectkoios/references/adapters/sql/sqlite/document_reference_schema/index.md)
 - [`projectkoios.references.adapters.sql.sqlite.document_reference_store`](projectkoios/references/adapters/sql/sqlite/document_reference_store/index.md)
+- [Ingestion table rules at the PDF crop boundary](python/projectkoios/ingestion/tables/crop_rules/index.md)
 
-The Courses slice uses the four-view convention for every package, cohesive
-public module, and public contract class: overview, schematics, numerics, and
-scientific authority. Coverage is derived from the source tree rather than a
-manually maintained page count.
+The Courses slice uses overview, schematics, numerics, and scientific authority views for every package, cohesive public module, and public contract class. Coverage is derived from the source tree rather than a manually maintained page count.
 
 ## Remaining unmigrated modules
 
@@ -61,6 +70,4 @@ manually maintained page count.
 - `scripts.koios_ref`
 - `scripts.verify_taxonomy_milestone`
 
-[`test__ArchitectureDocumentation.py`](../../tests/test__ArchitectureDocumentation.py)
-validates only this touched slice, including exact coverage, links,
-reachability, and Mermaid presence.
+[`test__ArchitectureDocumentation.py`](../../tests/test__ArchitectureDocumentation.py) validates the touched slices for coverage, links, reachability, and Mermaid presence.

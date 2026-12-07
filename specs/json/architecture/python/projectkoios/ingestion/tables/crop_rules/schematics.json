@@ -1,0 +1,25 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.tables.crop-rules.schematics",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Table-rule crop handling — schematics",
+  "sections": [
+    {
+      "title": "From drawn item to a validated rule",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    Pdf[Exact PDF] --> Drawings[Bounded axis-aligned segments]\n    Drawings --> Crop[Intersect centerline with unrotated crop]\n    Crop -->|Positive length| Rule[Existing rule with original item locator]\n    Crop -->|Outside or point only| Skip[No rule emitted]\n    Crop -->|Changed or excluded| Diagnostics[Optional crop observation]\n    Rule --> Validate[Strict page-rule validator]"
+        },
+        {
+          "type": "paragraph",
+          "text": "[Back to table rules at the PDF crop boundary](index.md)"
+        }
+      ],
+      "sections": []
+    }
+  ]
+}
