@@ -9,13 +9,13 @@
 - Policy ID: `projectkoios.references.policy.release-support`
 - Policy version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `6751a453370cefcc843e743520acbb1fba0fa7efedb99752e25924491244002d`
+- Source SHA-256: `c7bf624a77ee26cf33b7b9489d8691f436b7de020c1a40db4d5f315f55882fe8`
 
 ## Current status
 
 `projectkoios-references` is a commit-pinned internal pre-release package. Version `0.0.0` does not represent a stable public release, semantic-versioning promise, or permission to consume undocumented implementation details.
 
-The References wheel declares the exact `projectkoios` core Git revision in its dependency metadata. The package version `0.0.0` alone cannot distinguish a core with `projectkoios.serialization` from an older base-only core. Consumers with their own explicit core pins, including API, must update that pin and their References pin together before adopting this References revision. API deployments that retain their current References pin do not need to change.
+The References wheel requires `projectkoios==0.0.0`; the exact compatible core Git revision is selected by the reviewed workspace source table and lock rather than embedded in wheel dependency metadata. The package version `0.0.0` alone cannot distinguish a core with `projectkoios.serialization` from an older base-only core. Consumers with their own explicit core pins, including API, must update that pin and their References pin together before adopting this References revision. API deployments that retain their current References pin do not need to change.
 
 The package currently requires Python 3.14 or newer. Python support is chosen intentionally at the repository boundary; compatibility with older versions is not implied.
 
@@ -64,7 +64,7 @@ uv build
 
 These commands must not require private reference assets, a live operator catalog, network discovery, cache deletion, or state from an earlier branch. When a supported Python version changes, update `requires-python`, Ruff's target, the documented local environment, and affected contract documentation in the same reviewed change.
 
-When package dependencies change, run `bash tools/smoke_reference_wheel.sh`. It builds without workspace source overrides, resolves and installs the wheel in a fresh environment, verifies the installed core commit, and round-trips a synthetic request. The dependency install may fetch the declared Git revision and ordinary build or runtime dependencies; it does not access private reference assets.
+When package dependencies change, run `bash tools/smoke_reference_wheel.sh`. It reads the exact core source from the reviewed workspace source table, fetches and verifies that revision in a disposable checkout, builds both Mothership and References without workspace source overrides, installs both wheels in a fresh environment, and round-trips a synthetic request. The check may fetch the declared Git revision and ordinary build or runtime dependencies; it does not access private reference assets.
 
 ## Future release decision
 

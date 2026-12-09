@@ -42,7 +42,12 @@ bash tools/smoke_document_workspace_wheels.sh
 Run each package's tests from its own directory so its pytest configuration,
 fixture paths, and similarly named tests are scoped correctly. Use the
 workspace interpreter with `python -m mypy` from each package root so local
-mypy plugins resolve without developer-checkout paths. The wheel smoke also
+mypy plugins resolve without developer-checkout paths. The wheel smoke reads
+the exact Mothership and Workflow revisions from the root source table, fetches
+those revisions into disposable checkouts, and builds six distributions:
+Mothership, Workflow SDK, Workflow service, References, Ingestion, and Search.
+It installs only those locally built wheels for Project Koios distributions,
+then resolves ordinary third-party dependencies and runs `pip check`. It also
 checks installed-file ownership: Ingestion and Search carry `py.typed` in
 subpackages they own, not at `projectkoios/py.typed`, where it would overwrite
 core's marker and could be removed when either wheel is uninstalled.
@@ -57,9 +62,10 @@ the earlier golden fixtures to admit a new extraction behavior.
 
 ## Main-branch gate
 
-Run the three package suites and fresh-wheel installation from the same
-workspace snapshot using the root lock. API and Applications are outside this
-consolidation; neither a downstream smoke nor an Applications migration is
+Run the three package suites and exact-source six-wheel installation from the
+same workspace snapshot using the root lock and root source revisions. API and
+Applications are outside this consolidation; neither a downstream smoke nor an
+Applications migration is
 a gate to merging this workspace. This does not verify downstream pin adoption
 or authorize changes to live API configuration. The current Applications pin
 still imports pre-migration Ingestion and References exports; leave that

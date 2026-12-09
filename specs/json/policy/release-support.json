@@ -15,7 +15,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The References wheel declares the exact `projectkoios` core Git revision in its dependency metadata. The package version `0.0.0` alone cannot distinguish a core with `projectkoios.serialization` from an older base-only core. Consumers with their own explicit core pins, including API, must update that pin and their References pin together before adopting this References revision. API deployments that retain their current References pin do not need to change."
+          "text": "The References wheel requires `projectkoios==0.0.0`; the exact compatible core Git revision is selected by the reviewed workspace source table and lock rather than embedded in wheel dependency metadata. The package version `0.0.0` alone cannot distinguish a core with `projectkoios.serialization` from an older base-only core. Consumers with their own explicit core pins, including API, must update that pin and their References pin together before adopting this References revision. API deployments that retain their current References pin do not need to change."
         },
         {
           "type": "paragraph",
@@ -107,7 +107,7 @@
         },
         {
           "type": "paragraph",
-          "text": "When package dependencies change, run `bash tools/smoke_reference_wheel.sh`. It builds without workspace source overrides, resolves and installs the wheel in a fresh environment, verifies the installed core commit, and round-trips a synthetic request. The dependency install may fetch the declared Git revision and ordinary build or runtime dependencies; it does not access private reference assets."
+          "text": "When package dependencies change, run `bash tools/smoke_reference_wheel.sh`. It reads the exact core source from the reviewed workspace source table, fetches and verifies that revision in a disposable checkout, builds both Mothership and References without workspace source overrides, installs both wheels in a fresh environment, and round-trips a synthetic request. The check may fetch the declared Git revision and ordinary build or runtime dependencies; it does not access private reference assets."
         }
       ],
       "sections": []
