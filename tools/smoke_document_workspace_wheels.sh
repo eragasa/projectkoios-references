@@ -20,19 +20,31 @@ import json
 from importlib.metadata import distribution
 from pathlib import Path
 
+from projectkoios.docs.renderers.latex import LatexDocumentRenderer
+from projectkoios.docs.renderers.markdown import MarkdownDocumentRenderer
+from projectkoios.docs.semantic.document import SemanticDocument
+from projectkoios.docs.semantic.transcript import SemanticTranscript
 from projectkoios.ingestion.pdf import models
 from projectkoios.references.adapters.sql.sqlite.document_reference_store import (
     SqliteDocumentReferenceStore,
 )
 from projectkoios.search.code_search_chunk import CodeSearchChunk
 
-core_revision: str = "5c4c30dc9032fb8b45da07e7d2a7ba2800d4810e"
+core_revision: str = "8e1ea2da3d6b3454129d4a5778f125c7cf0aa810"
 core_requirement: str = (
     "projectkoios @ git+https://github.com/eragasa/projectkoios.git@"
     + core_revision
 )
-core = json.loads(distribution("projectkoios").read_text("direct_url.json"))
+core_distribution = distribution("projectkoios")
+core = json.loads(core_distribution.read_text("direct_url.json"))
+assert core_distribution.version == "0.2.0"
 assert core["vcs_info"]["commit_id"] == core_revision
+assert SemanticDocument.PROFILE_ID == "projectkoios.docs.semantic-document:v1"
+assert SemanticTranscript.PROFILE_ID == "projectkoios.docs.semantic-transcript:v1"
+assert MarkdownDocumentRenderer.__module__ == (
+    "projectkoios.docs.renderers.markdown"
+)
+assert LatexDocumentRenderer.__module__ == "projectkoios.docs.renderers.latex"
 assert importlib.util.find_spec("projectkoios.chunking") is None
 assert hasattr(SqliteDocumentReferenceStore, "list_collection_binding_metadata")
 assert models.__name__ == "projectkoios.ingestion.pdf.models"
@@ -69,6 +81,8 @@ for package, namespace_roots in expected.items():
     assert provenance["url"].rsplit("/", 1)[-1] in actual_wheels, package
     if package in {"projectkoios-references", "projectkoios-ingestion"}:
         assert core_requirement in dist.requires, package
+    if package == "projectkoios-search":
+        assert "projectkoios==0.2.0" in dist.requires, package
 assert distribution("pymongo").version == "4.10.1"
 print("Three installed wheels preserve package ownership and resolve one core pin.")
 PY

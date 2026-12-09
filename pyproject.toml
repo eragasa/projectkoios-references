@@ -9,7 +9,7 @@ authors = [
     { name = "Eugene Ragasa", email = "eugene@projectkoios.com" },
 ]
 dependencies = [
-    "projectkoios @ git+https://github.com/eragasa/projectkoios.git@5c4c30dc9032fb8b45da07e7d2a7ba2800d4810e",
+    "projectkoios @ git+https://github.com/eragasa/projectkoios.git@8e1ea2da3d6b3454129d4a5778f125c7cf0aa810",
     "pybtex>=0.25",
 ]
 
@@ -37,6 +37,7 @@ dev = [
     "pytest>=8.0",
     "ruff>=0.8",
     "setuptools>=61.0.0",
+    "types-jsonschema>=4.23",
 ]
 
 [tool.pytest.ini_options]

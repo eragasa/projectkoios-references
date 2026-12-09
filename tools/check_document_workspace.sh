@@ -8,7 +8,10 @@ python="$root/.venv/bin/python"
 
 "$python" -m ruff check .
 "$python" -m ruff format --check .
-"$python" -m mypy src/python/projectkoios/references tools/render_documents.py
+"$python" -m mypy \
+  src/python/projectkoios/references \
+  tools/render_documents.py \
+  tests/test__SemanticDocumentConsumer.py
 for family in Architecture Policy Tasks; do
   "$python" -m tools.render_documents --family "$family" --all --check
 done
@@ -18,7 +21,7 @@ done
   cd packages/ingestion
   "$python" -m ruff check .
   # Run as a module from this directory so its mypy plugin is importable.
-  "$python" -m mypy src/python
+  "$python" -m mypy src/python tests/test__SemanticTranscriptConsumer.py
   "$python" -m pytest -q -m 'not private_integration'
 )
 
