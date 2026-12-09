@@ -112,6 +112,7 @@ class TestReferenceDocumentMetadata:
         with_enum: ReferenceDocumentMetadata = replace(
             document, source_status=_SourceStatus.LOCAL
         )
+        assert type(with_enum.source_status) is str
         assert with_enum.to_json() == document.to_json()
 
     @pytest.mark.parametrize(

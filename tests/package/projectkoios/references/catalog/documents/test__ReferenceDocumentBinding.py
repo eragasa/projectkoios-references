@@ -60,6 +60,7 @@ class TestReferenceDocumentBinding:
             "proposed_citekey": "example2024",
         }
         mapping: Mapping[str, SerializableValue] = binding.to_dict()
+        assert type(binding.collection_label) is str
         assert mapping == expected
         assert type(mapping["collection_label"]) is str
         reconstructed: ReferenceDocumentBinding = (

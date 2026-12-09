@@ -147,6 +147,19 @@ class ReferenceDocumentBinding(base.DataObjectModel, BaseTypedRecord):
             raise ReferenceDocumentReadError(
                 "reference document filename must be a basename"
             )
+        # Older callers supply StrEnum display labels. Canonicalize their
+        # represented text before the Mothership exact-primitive sieve.
+        for name in (
+            "document_id",
+            "proposed_citekey",
+            "collection_id",
+            "collection_label",
+            "filename",
+        ):
+            value = getattr(self, name)
+            if type(value) is not str:
+                object.__setattr__(self, name, str.__str__(value))
+        super().__post_init__()
 
     def _mapping(self) -> Mapping[str, SerializableValue]:
         """Return the binding mapping embedded in registry records.
@@ -167,7 +180,7 @@ class ReferenceDocumentBinding(base.DataObjectModel, BaseTypedRecord):
         }
 
     @classmethod
-    def _from_mapping(cls, values: Mapping[str, SerializableValue]) -> Self:
+    def from_mapping(cls, values: Mapping[str, SerializableValue]) -> Self:
         """Reconstruct one binding from its exact field mapping.
 
         Parameters
@@ -535,6 +548,26 @@ class ReferenceDocumentMetadata(base.DataObjectModel, BaseTypedRecord):
             or "\\" in self.filename
         ):
             raise ReferenceDocumentReadError("filename must be a basename")
+        # Retain legacy StrEnum inputs while storing exact built-in strings for
+        # cooperative Mothership validation and deterministic reconstruction.
+        for name, value in self._labels().items():
+            if type(value) is not str:
+                object.__setattr__(self, name, str.__str__(value))
+        for name in ("title", "year"):
+            optional_value = getattr(self, name)
+            if optional_value is not None and type(optional_value) is not str:
+                object.__setattr__(
+                    self,
+                    name,
+                    str.__str__(optional_value),
+                )
+        if any(type(author) is not str for author in self.authors):
+            object.__setattr__(
+                self,
+                "authors",
+                tuple(str.__str__(author) for author in self.authors),
+            )
+        super().__post_init__()
 
     def _labels(self) -> dict[str, str]:
         """Select required display labels without reflecting dataclass fields.
@@ -579,7 +612,7 @@ class ReferenceDocumentMetadata(base.DataObjectModel, BaseTypedRecord):
         }
 
     @classmethod
-    def _from_mapping(cls, values: Mapping[str, SerializableValue]) -> Self:
+    def from_mapping(cls, values: Mapping[str, SerializableValue]) -> Self:
         """Load one document metadata record without consulting the catalog.
 
         Parameters
@@ -710,6 +743,7 @@ class ReferenceDocumentReadRequest(
             raise ReferenceDocumentReadError(
                 "reference document limit is outside its bounds"
             )
+        super().__post_init__()
         # Use the same fields as the shared serializer, but keep the
         # established compact encoding that determines request identities.
         object.__setattr__(
@@ -741,7 +775,7 @@ class ReferenceDocumentReadRequest(
         }
 
     @classmethod
-    def _from_mapping(cls, values: Mapping[str, SerializableValue]) -> Self:
+    def from_mapping(cls, values: Mapping[str, SerializableValue]) -> Self:
         """Reconstruct a request and derive its identity from the input fields.
 
         Parameters

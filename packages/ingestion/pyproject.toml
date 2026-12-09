@@ -9,7 +9,7 @@ authors = [
     { name = "Eugene Ragasa", email = "eugene@projectkoios.com" },
 ]
 dependencies = [
-    "projectkoios @ git+https://github.com/eragasa/projectkoios.git@5c4c30dc9032fb8b45da07e7d2a7ba2800d4810e",
+    "projectkoios==0.0.0",
 ]
 
 [project.scripts]
@@ -57,6 +57,7 @@ layout-reading-order = [
 ]
 
 [tool.uv.sources]
+projectkoios = { git = "https://github.com/eragasa/projectkoios.git", rev = "f8309738d3c74f3c88602065bc153d8844dc274f" }
 snakes = { git = "https://github.com/eragasa/projectkoios-snakes.git", rev = "72dbb1dbf0a91349faca21ceb660923cc442a8e9" }
 
 [tool.pytest.ini_options]

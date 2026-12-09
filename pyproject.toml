@@ -9,9 +9,14 @@ authors = [
     { name = "Eugene Ragasa", email = "eugene@projectkoios.com" },
 ]
 dependencies = [
-    "projectkoios @ git+https://github.com/eragasa/projectkoios.git@5c4c30dc9032fb8b45da07e7d2a7ba2800d4810e",
+    "projectkoios==0.0.0",
     "pybtex>=0.25",
 ]
+
+[tool.uv.sources]
+projectkoios = { git = "https://github.com/eragasa/projectkoios.git", rev = "f8309738d3c74f3c88602065bc153d8844dc274f" }
+projectkoios-workflow = { git = "https://github.com/eragasa/projectkoios-workflow.git", rev = "8524307506a7811adc47524ab2b3dddd4737c62c" }
+projectkoios-workflow-sdk = { git = "https://github.com/eragasa/projectkoios-workflow.git", rev = "8524307506a7811adc47524ab2b3dddd4737c62c", subdirectory = "python" }
 
 [project.scripts]
 koios-ref = "scripts.koios_ref:main"
@@ -37,6 +42,10 @@ dev = [
     "pytest>=8.0",
     "ruff>=0.8",
     "setuptools>=61.0.0",
+]
+workflow-consumer-acceptance = [
+    "projectkoios-workflow==0.0.0",
+    "projectkoios-workflow-sdk==0.2.0a1",
 ]
 
 [tool.pytest.ini_options]
