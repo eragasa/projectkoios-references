@@ -14,9 +14,9 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-projectkoios = { git = "https://github.com/eragasa/projectkoios.git", rev = "f8309738d3c74f3c88602065bc153d8844dc274f" }
-projectkoios-workflow = { git = "https://github.com/eragasa/projectkoios-workflow.git", rev = "8524307506a7811adc47524ab2b3dddd4737c62c" }
-projectkoios-workflow-sdk = { git = "https://github.com/eragasa/projectkoios-workflow.git", rev = "8524307506a7811adc47524ab2b3dddd4737c62c", subdirectory = "python" }
+projectkoios = { git = "https://github.com/eragasa/projectkoios.git", rev = "f7c21870d7557a1dc2a0c17f9ae3d9c2135ddfd2" }
+projectkoios-workflow = { git = "https://github.com/eragasa/projectkoios-workflow.git", rev = "5a04c1c26a8718de3fa701a27f04d6a8ed7fc516" }
+projectkoios-workflow-sdk = { git = "https://github.com/eragasa/projectkoios-workflow.git", rev = "5a04c1c26a8718de3fa701a27f04d6a8ed7fc516", subdirectory = "python" }
 
 [project.scripts]
 koios-ref = "scripts.koios_ref:main"

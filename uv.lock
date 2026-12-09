@@ -917,7 +917,7 @@ wheels = [
 [[package]]
 name = "projectkoios"
 version = "0.0.0"
-source = { git = "https://github.com/eragasa/projectkoios.git?rev=f8309738d3c74f3c88602065bc153d8844dc274f#f8309738d3c74f3c88602065bc153d8844dc274f" }
+source = { git = "https://github.com/eragasa/projectkoios.git?rev=f7c21870d7557a1dc2a0c17f9ae3d9c2135ddfd2#f7c21870d7557a1dc2a0c17f9ae3d9c2135ddfd2" }
 dependencies = [
     { name = "jsonschema" },
 ]
@@ -976,7 +976,7 @@ requires-dist = [
     { name = "numpy", marker = "extra == 'layout-detector'", specifier = "==2.4.3" },
     { name = "onnxruntime", marker = "extra == 'layout-detector'", specifier = "==1.24.4" },
     { name = "pillow", marker = "extra == 'layout-detector'", specifier = "==12.1.1" },
-    { name = "projectkoios", git = "https://github.com/eragasa/projectkoios.git?rev=f8309738d3c74f3c88602065bc153d8844dc274f" },
+    { name = "projectkoios", git = "https://github.com/eragasa/projectkoios.git?rev=f7c21870d7557a1dc2a0c17f9ae3d9c2135ddfd2" },
     { name = "pymongo", marker = "extra == 'mongodb'", specifier = "==4.10.1" },
     { name = "pymupdf", marker = "extra == 'dev'", specifier = ">=1.24,<2" },
     { name = "pymupdf", marker = "extra == 'pdf'", specifier = ">=1.24,<2" },
@@ -1012,9 +1012,9 @@ workflow-consumer-acceptance = [
 [package.metadata]
 requires-dist = [
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.13" },
-    { name = "projectkoios", git = "https://github.com/eragasa/projectkoios.git?rev=f8309738d3c74f3c88602065bc153d8844dc274f" },
-    { name = "projectkoios-workflow", marker = "extra == 'workflow-consumer-acceptance'", git = "https://github.com/eragasa/projectkoios-workflow.git?rev=8524307506a7811adc47524ab2b3dddd4737c62c" },
-    { name = "projectkoios-workflow-sdk", marker = "extra == 'workflow-consumer-acceptance'", git = "https://github.com/eragasa/projectkoios-workflow.git?subdirectory=python&rev=8524307506a7811adc47524ab2b3dddd4737c62c" },
+    { name = "projectkoios", git = "https://github.com/eragasa/projectkoios.git?rev=f7c21870d7557a1dc2a0c17f9ae3d9c2135ddfd2" },
+    { name = "projectkoios-workflow", marker = "extra == 'workflow-consumer-acceptance'", git = "https://github.com/eragasa/projectkoios-workflow.git?rev=5a04c1c26a8718de3fa701a27f04d6a8ed7fc516" },
+    { name = "projectkoios-workflow-sdk", marker = "extra == 'workflow-consumer-acceptance'", git = "https://github.com/eragasa/projectkoios-workflow.git?subdirectory=python&rev=5a04c1c26a8718de3fa701a27f04d6a8ed7fc516" },
     { name = "pybtex", specifier = ">=0.25" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.8" },
@@ -1045,7 +1045,7 @@ dev = [
 requires-dist = [
     { name = "mongomock", marker = "extra == 'dev'", specifier = ">=4.3,<5" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.13" },
-    { name = "projectkoios", git = "https://github.com/eragasa/projectkoios.git?rev=f8309738d3c74f3c88602065bc153d8844dc274f" },
+    { name = "projectkoios", git = "https://github.com/eragasa/projectkoios.git?rev=f7c21870d7557a1dc2a0c17f9ae3d9c2135ddfd2" },
     { name = "projectkoios-ingestion", editable = "packages/ingestion" },
     { name = "projectkoios-references", editable = "." },
     { name = "pymongo", specifier = ">=4.10,<4.11" },
@@ -1057,7 +1057,7 @@ provides-extras = ["dev"]
 [[package]]
 name = "projectkoios-workflow"
 version = "0.0.0"
-source = { git = "https://github.com/eragasa/projectkoios-workflow.git?rev=8524307506a7811adc47524ab2b3dddd4737c62c#8524307506a7811adc47524ab2b3dddd4737c62c" }
+source = { git = "https://github.com/eragasa/projectkoios-workflow.git?rev=5a04c1c26a8718de3fa701a27f04d6a8ed7fc516#5a04c1c26a8718de3fa701a27f04d6a8ed7fc516" }
 dependencies = [
     { name = "projectkoios" },
     { name = "projectkoios-workflow-sdk" },
@@ -1066,7 +1066,7 @@ dependencies = [
 [[package]]
 name = "projectkoios-workflow-sdk"
 version = "0.2.0a1"
-source = { git = "https://github.com/eragasa/projectkoios-workflow.git?subdirectory=python&rev=8524307506a7811adc47524ab2b3dddd4737c62c#8524307506a7811adc47524ab2b3dddd4737c62c" }
+source = { git = "https://github.com/eragasa/projectkoios-workflow.git?subdirectory=python&rev=5a04c1c26a8718de3fa701a27f04d6a8ed7fc516#5a04c1c26a8718de3fa701a27f04d6a8ed7fc516" }
 dependencies = [
     { name = "projectkoios" },
 ]

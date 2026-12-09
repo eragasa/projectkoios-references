@@ -1,4 +1,4 @@
-"""Verify References as an exact Workflow 8524307 consumer."""
+"""Verify References as an exact Workflow 5a04c1c consumer."""
 
 import tomllib
 from dataclasses import replace
@@ -111,14 +111,14 @@ class TestReferencesWorkflowPilot:
             (repository_root / "packages/ingestion/pyproject.toml").read_text()
         )
 
-        assert SDK_REVISION == "8524307506a7811adc47524ab2b3dddd4737c62c"
+        assert SDK_REVISION == "5a04c1c26a8718de3fa701a27f04d6a8ed7fc516"
         assert "projectkoios-workflow==0.0.0" not in dependencies
         assert pilot_dependencies == [
             "projectkoios-workflow==0.0.0",
             "projectkoios-workflow-sdk==0.2.0a1",
         ]
         assert sources["projectkoios"]["rev"] == (
-            "f8309738d3c74f3c88602065bc153d8844dc274f"
+            "f7c21870d7557a1dc2a0c17f9ae3d9c2135ddfd2"
         )
         assert sources["projectkoios-workflow"]["rev"] == SDK_REVISION
         assert sources["projectkoios-workflow-sdk"] == {
@@ -128,7 +128,7 @@ class TestReferencesWorkflowPilot:
         }
         assert (
             ingestion["tool"]["uv"]["sources"]["projectkoios"]["rev"]
-            == "f8309738d3c74f3c88602065bc153d8844dc274f"
+            == "f7c21870d7557a1dc2a0c17f9ae3d9c2135ddfd2"
         )
 
     def test__dependency__uses_the_nominal_mothership_task_hierarchy(

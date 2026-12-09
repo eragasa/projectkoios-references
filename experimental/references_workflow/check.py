@@ -49,6 +49,7 @@ from projectkoios.workflow.sdk.workflow.identities import (
 )
 
 from .source import (
+    SDK_REVISION,
     decode_source,
     document_processing_workflow,
     encode_source,
@@ -354,7 +355,7 @@ def main() -> None:
         closure: WorkflowExecutionPlanClosure = compile_source(workflow=decoded)
         print(
             f"{workflow.task_id}: compiled {len(closure.plans)} plan(s) "
-            f"at Workflow 8524307"
+            f"at Workflow {SDK_REVISION[:7]}"
         )
 
 

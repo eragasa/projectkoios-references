@@ -1,4 +1,4 @@
-"""Non-executing References authoring experiment for Workflow 8524307."""
+"""Non-executing References authoring experiment for Workflow 5a04c1c."""
 
 from dataclasses import dataclass
 from hashlib import sha256
@@ -66,7 +66,7 @@ from projectkoios.workflow.sdk.task.payloads import (
 )
 from projectkoios.workflow.sdk.task.source import Task, Workflow
 
-SDK_REVISION = "8524307506a7811adc47524ab2b3dddd4737c62c"
+SDK_REVISION = "5a04c1c26a8718de3fa701a27f04d6a8ed7fc516"
 _VERSION = "0.2.0a1"
 RECONCILIATION_ACTION_ID = (
     "projectkoios.references.collections.reconciliation.operation@1"
