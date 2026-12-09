@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.rendering.architecture.schematic",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Rendering package schematic",
+  "sections": [
+    {
+      "title": "Ownership and dependency direction",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    M[Mothership SemanticDocument] --> R[projectkoios-rendering]\n    R --> H[Escaped standalone HTML text]\n    H --> W[Future WWW adapter]\n    H --> C[Future console adapter]\n    R -.- N[No semantic authority browser insertion I/O acceptance publication or deployment]"
+        },
+        {
+          "type": "paragraph",
+          "text": "Mothership remains the semantic-model and schema authority. Rendering owns only presentation derivation. WWW and console adapters may transport or display the exact renderer result but do not transfer semantic or publication authority to this package."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Package index](index.md)",
+            "[Implementation](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

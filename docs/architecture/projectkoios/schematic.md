@@ -3,7 +3,9 @@
 ```mermaid
 flowchart TD
     N[projectkoios namespace] --> R[projectkoios.references]
+    N --> H[projectkoios.rendering]
     R --> B[Exact Project Koios base dependency]
+    H --> B
     N -. sibling packages are external .-> X[Other Project Koios components]
 ```
 

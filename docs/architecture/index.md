@@ -8,11 +8,13 @@ Cross-repository product architecture remains owned by `projectkoios`.
 
 - [`projectkoios`](projectkoios/index.md)
 - [`projectkoios.references`](projectkoios/references/index.md)
+- [`projectkoios.rendering`](projectkoios/rendering/index.md)
 
 The packaged `scripts` package remains outside the migrated slice.
 
 ## Current migrated slices
 
+- [`projectkoios.rendering.html`](projectkoios/rendering/html/index.md)
 - [`projectkoios.references.asset.application`](projectkoios/references/asset/application/index.md)
 - [`projectkoios.references.citations`](projectkoios/references/citations/index.md)
 - [`projectkoios.references.bibliography`](projectkoios/references/bibliography/index.md)

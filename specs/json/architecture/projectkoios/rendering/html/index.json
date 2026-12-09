@@ -1,0 +1,48 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.rendering.architecture.html",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Module projectkoios.rendering.html",
+  "sections": [
+    {
+      "title": "Current responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The module derives deterministic standalone HTML5 text from Mothership `SemanticDocument` values and valid specializations. It escapes all owner-provided text and quoted attributes, emits only fixed renderer-owned elements and fragment-only citation links, and retains opaque math, code, and diagram source without executing it."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Public classes",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[`HtmlDocumentRenderer`](HtmlDocumentRenderer/index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation and evidence",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematic](schematic.md)",
+            "[Implementation](implementation.md)",
+            "source: [`html.py`](../../../../../packages/rendering/src/python/projectkoios/rendering/html.py)",
+            "tests: [`test__HtmlDocumentRenderer.py`](../../../../../packages/rendering/tests/projectkoios/rendering/test__HtmlDocumentRenderer.py)",
+            "[Package index](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

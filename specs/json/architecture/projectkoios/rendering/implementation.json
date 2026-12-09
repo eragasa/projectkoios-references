@@ -1,0 +1,56 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.rendering.architecture.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Rendering package implementation",
+  "sections": [
+    {
+      "title": "Package boundary",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`projectkoios-rendering` is a separate wheel and root-workspace member. It installs only the `projectkoios.rendering` namespace and depends on the exact reviewed Mothership revision that owns `SemanticDocument`, `SemanticTranscript`, semantic component records, and canonical Task records."
+        },
+        {
+          "type": "paragraph",
+          "text": "The wheel does not install files beneath `projectkoios.docs` or `projectkoios.references`. Exact-source wheel smoke tests verify that its files do not overlap Mothership, References, Ingestion, or Search ownership."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    P[projectkoios-rendering wheel] --> N[projectkoios.rendering namespace]\n    N --> H[HtmlDocumentRenderer]\n    H --> D[Mothership SemanticDocument dependency]\n    P -.- O[No files owned by docs references ingestion or search wheels]"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Verification",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`packages/rendering/tests/projectkoios/rendering/test__HtmlDocumentRenderer.py` verifies exact HTML bytes, the complete supported block and canonical Task union, hostile owner-text escaping, source immutability, and fail-closed public inputs.",
+            "`tools/smoke_document_workspace_wheels.sh` builds the workspace wheels from source distributions, installs them with exact Mothership provenance, and verifies namespace-file ownership and the rendering distribution version.",
+            "Passing software checks do not establish browser appearance, accessibility acceptance, publication readiness, or deployment safety."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Package index](index.md)",
+            "[Schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

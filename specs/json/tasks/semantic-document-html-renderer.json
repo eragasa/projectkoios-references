@@ -1,0 +1,168 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
+  "schema_version": 1,
+  "document_id": "projectkoios.tasks.semantic-document-html-renderer",
+  "document_version": "0.1.0",
+  "status": "Draft",
+  "title": "Establish the downstream semantic-document HTML renderer",
+  "purpose": "Provide one deterministic escaped HTML presentation adapter in the References workspace for later WWW and console consumers without transferring semantic, acceptance, publication, or effect authority from their owners.",
+  "source_materials": [
+    {
+      "source_id": "rendering-package-architecture",
+      "role": "requirements_source",
+      "repository_path": "specs/json/architecture/projectkoios/rendering/index.json",
+      "sha256": "6e4a75166242b5049cdaf49e37491643a1813c06543810a2f01c27665d1ae205",
+      "byte_count": 1845
+    },
+    {
+      "source_id": "html-renderer-implementation-architecture",
+      "role": "requirements_source",
+      "repository_path": "specs/json/architecture/projectkoios/rendering/html/implementation.json",
+      "sha256": "9861d70bd425c9d1ffcd902ec3c728c5409e83327706c0757139277af54c6494",
+      "byte_count": 2714
+    },
+    {
+      "source_id": "rendering-package-metadata",
+      "role": "requirements_source",
+      "repository_path": "packages/rendering/pyproject.toml",
+      "sha256": "5f29ca9244b76dd93800066c2c4b04ab33694d80bef4cf1924056ce1cbe73477",
+      "byte_count": 1115
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "establish-rendering-workspace-member",
+      "title": "Establish the rendering workspace member",
+      "objective": "Keep downstream presentation ownership separate from Mothership semantic authority and the References, Ingestion, and Search wheels.",
+      "inputs": [
+        "The exact reviewed Mothership semantic-document revision and the rendering package architecture."
+      ],
+      "outputs": [
+        "A separately installed projectkoios-rendering wheel with one root workspace lock."
+      ],
+      "changes": [
+        "Add packages/rendering as a root workspace member with its own source, tests, type marker, metadata, and package instructions.",
+        "Pin the exact Mothership 0.2.0 revision that owns SemanticDocument and canonical Task records.",
+        "Extend installed-wheel ownership checks without adding files beneath another distribution's namespace root."
+      ],
+      "acceptance": [
+        "The rendering wheel owns only projectkoios.rendering files and co-installs with Mothership, References, Ingestion, and Search without overlap.",
+        "The package imports from an installed wheel outside source checkouts and reports version 0.1.0.",
+        "No Mothership semantic, schema, Task, renderer-target, or compatibility authority is duplicated."
+      ],
+      "non_goals": [
+        "Move SemanticDocument or canonical Task records out of Mothership.",
+        "Add a browser application, API route, console command, deployment, package publication, or release."
+      ],
+      "value": "bounded-presentation-ownership",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "rendering-package-architecture",
+          "source_label": "Separate package ownership and consumer boundary"
+        },
+        {
+          "source_id": "rendering-package-metadata",
+          "source_label": "Exact distribution and Mothership dependency metadata"
+        }
+      ]
+    },
+    {
+      "task_id": "implement-safe-html-renderer",
+      "title": "Implement safe deterministic HTML rendering",
+      "objective": "Render the closed semantic document algebra as standalone HTML5 text suitable for transport to later WWW and console adapters.",
+      "inputs": [
+        "A valid Mothership SemanticDocument or specialization and optional exact bibliography presentation overrides."
+      ],
+      "outputs": [
+        "Deterministic text/html; charset=utf-8 output ending with one newline."
+      ],
+      "changes": [
+        "Render recursive sections, prose, citations, opaque math, proofs, lists, tables, code, diagrams, bibliography entries, and canonical Task records in semantic order.",
+        "Escape all owner-provided text and quoted attribute values and generate citation targets from percent-encoded keys.",
+        "Retain code, diagram, and math source as escaped text without executing notation or adding scripts, styles, or external URLs."
+      ],
+      "acceptance": [
+        "A representative document matches one independently maintained complete HTML byte string.",
+        "Every member of the closed section and inline unions has explicit renderer coverage.",
+        "Rendering leaves the source document unchanged and performs no file, network, browser, persistence, acceptance, publication, or deployment effect."
+      ],
+      "non_goals": [
+        "Render raw owner HTML, execute JavaScript, interpret LaTeX or Mermaid, select CSS, compile assets, or insert output into a browser DOM.",
+        "Own WWW routing, HTTP responses, console paths, authorization, review, acceptance, or publication."
+      ],
+      "value": "safe-html-presentation",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "html-renderer-implementation-architecture",
+          "source_label": "Deterministic rendering and escaping boundary"
+        }
+      ]
+    },
+    {
+      "task_id": "verify-html-renderer-boundaries",
+      "title": "Verify HTML renderer boundaries",
+      "objective": "Provide independent software evidence for deterministic output, closed dispatch, hostile-input escaping, and installed-wheel ownership.",
+      "inputs": [
+        "The rendering package and exact Mothership semantic dependency."
+      ],
+      "outputs": [
+        "Focused renderer tests and workspace-level source-wheel smoke evidence."
+      ],
+      "changes": [
+        "Add exact-output, closed-union, adversarial escaping, malformed-input, and source-immutability tests.",
+        "Type-check the renderer implementation and tests under strict package configuration.",
+        "Build and co-install every workspace wheel with the exact Mothership source revision."
+      ],
+      "acceptance": [
+        "Hostile owner text cannot create script, image, SVG, event-handler, or extra attribute syntax in parsed output.",
+        "Malformed configuration, non-document input, and absent bibliography identities fail closed.",
+        "Ruff, formatting, strict MyPy, package tests, generated-document checks, workspace tests, and installed-wheel smoke pass."
+      ],
+      "non_goals": [
+        "Claim browser visual equivalence, accessibility acceptance, live WWW safety, console integration, publication readiness, or deployment verification from synthetic software tests."
+      ],
+      "value": "renderer-verification",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "html-renderer-implementation-architecture",
+          "source_label": "Safety and evidence limits"
+        },
+        {
+          "source_id": "rendering-package-metadata",
+          "source_label": "Installed distribution boundary"
+        }
+      ]
+    }
+  ],
+  "decomposition_edges": [
+    {
+      "parent_task_id": "implement-safe-html-renderer",
+      "child_task_id": "establish-rendering-workspace-member",
+      "contribution": "Provides a separately installed owner boundary for the renderer."
+    },
+    {
+      "parent_task_id": "implement-safe-html-renderer",
+      "child_task_id": "verify-html-renderer-boundaries",
+      "contribution": "Provides deterministic and adversarial software evidence for the implementation."
+    }
+  ],
+  "dependency_edges": [
+    {
+      "prerequisite_task_id": "establish-rendering-workspace-member",
+      "prerequisite_output": "A separately installed projectkoios-rendering wheel with one root workspace lock.",
+      "dependent_task_id": "implement-safe-html-renderer",
+      "dependent_input": "A valid Mothership SemanticDocument or specialization and optional exact bibliography presentation overrides.",
+      "rationale": "The renderer must have a reviewed owner and exact semantic dependency before its public presentation API is implemented."
+    },
+    {
+      "prerequisite_task_id": "implement-safe-html-renderer",
+      "prerequisite_output": "Deterministic text/html; charset=utf-8 output ending with one newline.",
+      "dependent_task_id": "verify-html-renderer-boundaries",
+      "dependent_input": "The rendering package and exact Mothership semantic dependency.",
+      "rationale": "Verification exercises the exact implemented public renderer boundary."
+    }
+  ]
+}

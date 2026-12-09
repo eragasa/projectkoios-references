@@ -1,12 +1,14 @@
 # projectkoios-references
 
-This workspace brings together three distinct implementation packages:
+This workspace brings together four distinct implementation packages:
 
 - References at the root owns reference management, citation handling, and
   reference authority contracts.
 - `packages/ingestion` owns source ingestion, document processing, and exact
   owner-defined evidence projections.
 - `packages/search` owns chunk derivation, indexing, ranking, and retrieval.
+- `packages/rendering` owns deterministic downstream presentation adapters for
+  semantic documents consumed by WWW and console surfaces.
 
 Co-location does not change the authority of a record or permit dependency
 cycles. Keep separate wheels and one root workspace lock. Apply member rules

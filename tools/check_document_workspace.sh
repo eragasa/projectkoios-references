@@ -32,4 +32,12 @@ done
   "$python" -m pytest -q
 )
 
+(
+  cd packages/rendering
+  "$python" -m ruff check .
+  "$python" -m ruff format --check .
+  "$python" -m mypy src/python tests
+  "$python" -m pytest -q
+)
+
 bash tools/smoke_document_workspace_wheels.sh

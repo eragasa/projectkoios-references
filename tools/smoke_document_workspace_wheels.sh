@@ -22,12 +22,16 @@ from pathlib import Path
 
 from projectkoios.docs.renderers.latex import LatexDocumentRenderer
 from projectkoios.docs.renderers.markdown import MarkdownDocumentRenderer
+from projectkoios.docs.semantic.blocks.paragraph import Paragraph
+from projectkoios.docs.semantic.blocks.sections.section import DocumentSection
 from projectkoios.docs.semantic.document import SemanticDocument
+from projectkoios.docs.semantic.text import Text
 from projectkoios.docs.semantic.transcript import SemanticTranscript
 from projectkoios.ingestion.pdf import models
 from projectkoios.references.adapters.sql.sqlite.document_reference_store import (
     SqliteDocumentReferenceStore,
 )
+from projectkoios.rendering.html import HtmlDocumentRenderer
 from projectkoios.search.code_search_chunk import CodeSearchChunk
 
 core_revision: str = "8e1ea2da3d6b3454129d4a5778f125c7cf0aa810"
@@ -45,6 +49,23 @@ assert MarkdownDocumentRenderer.__module__ == (
     "projectkoios.docs.renderers.markdown"
 )
 assert LatexDocumentRenderer.__module__ == "projectkoios.docs.renderers.latex"
+assert HtmlDocumentRenderer.__module__ == "projectkoios.rendering.html"
+assert HtmlDocumentRenderer.MEDIA_TYPE == "text/html; charset=utf-8"
+installed_html: str = HtmlDocumentRenderer().render(
+    document=SemanticDocument(
+        id="installed-renderer",
+        title="Installed & renderer",
+        sections=(
+            DocumentSection(
+                id="body",
+                title="Body",
+                content=(Paragraph(content=(Text(value="Wheel < smoke"),)),),
+            ),
+        ),
+    )
+)
+assert "<title>Installed &amp; renderer</title>" in installed_html
+assert "<p>Wheel &lt; smoke</p>" in installed_html
 assert importlib.util.find_spec("projectkoios.chunking") is None
 assert hasattr(SqliteDocumentReferenceStore, "list_collection_binding_metadata")
 assert models.__name__ == "projectkoios.ingestion.pdf.models"
@@ -56,6 +77,7 @@ expected: dict[str, set[str]] = {
     "projectkoios-references": {"references"},
     "projectkoios-ingestion": {"ingestion", "llm"},
     "projectkoios-search": {"indexing", "search"},
+    "projectkoios-rendering": {"rendering"},
 }
 actual_wheels: set[str] = {path.name for path in Path("wheels").glob("*.whl")}
 assert len(actual_wheels) == len(expected), actual_wheels
@@ -79,10 +101,15 @@ for package, namespace_roots in expected.items():
         claimed[path] = package
     provenance = json.loads(dist.read_text("direct_url.json"))
     assert provenance["url"].rsplit("/", 1)[-1] in actual_wheels, package
-    if package in {"projectkoios-references", "projectkoios-ingestion"}:
+    if package in {
+        "projectkoios-references",
+        "projectkoios-ingestion",
+        "projectkoios-rendering",
+    }:
         assert core_requirement in dist.requires, package
     if package == "projectkoios-search":
         assert "projectkoios==0.2.0" in dist.requires, package
+assert distribution("projectkoios-rendering").version == "0.1.0"
 assert distribution("pymongo").version == "4.10.1"
-print("Three installed wheels preserve package ownership and resolve one core pin.")
+print("Four installed wheels preserve package ownership and resolve one core pin.")
 PY

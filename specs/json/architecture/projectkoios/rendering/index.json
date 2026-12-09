@@ -1,0 +1,52 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.rendering.architecture",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Package projectkoios.rendering",
+  "sections": [
+    {
+      "title": "Current responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The separately installed `projectkoios-rendering` workspace member owns deterministic downstream presentation adapters for closed Mothership `SemanticDocument` values. Its initial HTML adapter is intended for later WWW and console consumers."
+        },
+        {
+          "type": "paragraph",
+          "text": "Rendering consumes semantic state without owning or reconstructing its meaning. The package performs no extraction, layout, reference acceptance, review, persistence, browser insertion, network access, publication, or deployment effect."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Public modules",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[HTML rendering](html/index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation and evidence",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematic](schematic.md)",
+            "[Implementation](implementation.md)",
+            "source: [`projectkoios.rendering`](../../../../packages/rendering/src/python/projectkoios/rendering/)",
+            "tests: [`test__HtmlDocumentRenderer.py`](../../../../packages/rendering/tests/projectkoios/rendering/test__HtmlDocumentRenderer.py)",
+            "[Workspace README](../../../../README.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

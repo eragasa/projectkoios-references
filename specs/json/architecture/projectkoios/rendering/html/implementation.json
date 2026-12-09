@@ -1,0 +1,59 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.rendering.architecture.html.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "HTML renderer implementation",
+  "sections": [
+    {
+      "title": "Deterministic presentation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`HtmlDocumentRenderer.render()` aggregates the document bibliography once, traverses top-level and nested sections in semantic order, dispatches exact concrete members of the closed section and inline unions, and joins fixed output lines with LF plus one trailing newline. The result media type is `text/html; charset=utf-8`."
+        },
+        {
+          "type": "paragraph",
+          "text": "Recursive section headings cap at `h6`. Paragraphs, citations, opaque inline and display math, proofs, lists, tables, code, diagrams, canonical Task source records, DevelopmentTask records, and Task graph edges retain their source order. Bibliography entries retain aggregate order and use percent-encoded citation keys for internal fragment targets."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    D[SemanticDocument] --> A[Aggregate bibliography]\n    A --> S[Traverse recursive sections]\n    S --> C[Closed exact-type dispatch]\n    C --> E[Escape text and attributes]\n    E --> H[Standalone HTML5 with one trailing newline]"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Safety boundary",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "Text nodes use standard HTML escaping; quoted data attributes use quote-aware escaping.",
+            "Owner values never select element names, attribute names, scripts, styles, or external URLs.",
+            "Math and diagram notation are retained as escaped source and are not interpreted or executed.",
+            "Code remains escaped preformatted text, so source terminators cannot close renderer-owned elements.",
+            "A later WWW adapter must preserve the renderer bytes and must not concatenate untrusted raw markup. Rendering alone does not authorize DOM insertion or publication."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module index](index.md)",
+            "[Schematic](schematic.md)",
+            "[`HtmlDocumentRenderer`](HtmlDocumentRenderer/index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}
