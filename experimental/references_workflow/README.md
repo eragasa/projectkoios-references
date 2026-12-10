@@ -1,8 +1,8 @@
 # References Workflow consumer-acceptance pilot
 
 This bounded experiment verifies References as a source consumer of exact
-Workflow revision `5a04c1c26a8718de3fa701a27f04d6a8ed7fc516` and Mothership
-revision `f7c21870d7557a1dc2a0c17f9ae3d9c2135ddfd2`. It is not installed by the
+Workflow revision `b9d016935ab9807861c03e797dc7d53aa057cff4` and Mothership
+revision `3ed348bb2dfd06ed5795ee2da836844007410035`. It is not installed by the
 References wheel and is not connected to a website, worker, scheduler, provider,
 or effect host.
 
@@ -41,9 +41,9 @@ production adoption.
 The `workflow-consumer-acceptance` optional extra and workspace lock resolve:
 
 - `projectkoios` from
-  `f7c21870d7557a1dc2a0c17f9ae3d9c2135ddfd2`;
+  `3ed348bb2dfd06ed5795ee2da836844007410035`;
 - `projectkoios-workflow` from
-  `5a04c1c26a8718de3fa701a27f04d6a8ed7fc516`; and
+  `b9d016935ab9807861c03e797dc7d53aa057cff4`; and
 - `projectkoios-workflow-sdk` from the `python/` subdirectory of the same
   Workflow revision.
 

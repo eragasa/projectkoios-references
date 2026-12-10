@@ -9,7 +9,7 @@
 - Policy ID: `projectkoios.references.policy.release-support`
 - Policy version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `6751a453370cefcc843e743520acbb1fba0fa7efedb99752e25924491244002d`
+- Source SHA-256: `9f9ed474fa12df2cd525f0c3d360d78b7df5278bf6860125c5aa4c030b601292`
 
 ## Current status
 
@@ -52,19 +52,16 @@ JSON methods must not maintain a second field mapping independent of dictionary 
 
 ## Local verification
 
-Hosted continuous integration is intentionally not required. Before merging a change, run the repository-owned checks from a clean worktree:
+Hosted continuous integration runs the maintained document-workspace checks on pull requests and `main`, but it does not replace local review. Before merging a change, run the repository-owned checks from a clean worktree:
 
 ```bash
-uv run --extra dev pytest -q
-uv run --extra dev ruff check .
-uv run --extra dev ruff format --check .
-uv run --extra dev mypy src/python/projectkoios/references
-uv build
+bash tools/check_document_workspace.sh
+bash tools/smoke_reference_wheel.sh
 ```
 
-These commands must not require private reference assets, a live operator catalog, network discovery, cache deletion, or state from an earlier branch. When a supported Python version changes, update `requires-python`, Ruff's target, the documented local environment, and affected contract documentation in the same reviewed change.
+These commands must not require private reference assets, a live operator catalog, unbounded network discovery, cache deletion, or state from an earlier branch. Exact public source revisions declared by reviewed dependency metadata may be fetched into disposable checkouts. When a supported Python version changes, update `requires-python`, Ruff's target, the documented local environment, and affected contract documentation in the same reviewed change.
 
-When package dependencies change, run `bash tools/smoke_reference_wheel.sh`. It builds without workspace source overrides, resolves and installs the wheel in a fresh environment, verifies the installed core commit, and round-trips a synthetic request. The dependency install may fetch the declared Git revision and ordinary build or runtime dependencies; it does not access private reference assets.
+When package dependencies change, run `bash tools/smoke_reference_wheel.sh`. It reads the exact core Git requirement from References metadata, fetches and verifies that revision in a disposable checkout, builds Mothership and References from source distributions, installs only those built Project Koios wheels plus ordinary third-party dependencies in a fresh environment, runs `pip check`, and round-trips a synthetic request. It does not access private reference assets.
 
 ## Future release decision
 

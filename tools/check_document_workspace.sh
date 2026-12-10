@@ -10,12 +10,15 @@ python="$root/.venv/bin/python"
 "$python" -m ruff format --check .
 "$python" -m mypy \
   src/python/projectkoios/references \
+  experimental/references_workflow \
   tools/render_documents.py \
   tests/test__SemanticDocumentConsumer.py
 for family in Architecture Policy Tasks; do
   "$python" -m tools.render_documents --family "$family" --all --check
 done
+"$python" -m experimental.references_workflow.check
 "$python" -m pytest -q
+"$python" -m pytest -q experimental/references_workflow/tests
 
 (
   cd packages/ingestion

@@ -36,15 +36,20 @@ fresh-wheel smoke. The underlying test and packaging commands are:
 
 ```bash
 uv sync --locked --all-packages --all-extras
+.venv/bin/python -m experimental.references_workflow.check
 .venv/bin/python -m pytest -q
+.venv/bin/python -m pytest -q experimental/references_workflow/tests
 (cd packages/ingestion && ../../.venv/bin/python -m pytest -q -m 'not private_integration')
 (cd packages/search && ../../.venv/bin/python -m pytest -q)
 (cd packages/rendering && ../../.venv/bin/python -m pytest -q)
 bash tools/smoke_document_workspace_wheels.sh
 ```
 
-Run each package's tests from its own directory so its pytest configuration,
-fixture paths, and similarly named tests are scoped correctly. Use the
+The experimental Workflow consumer checker and focused tests exercise the
+optional exact-source Workflow and SDK pins without making either distribution
+a mandatory References dependency. Run each package's tests from its own
+directory so its pytest configuration, fixture paths, and similarly named tests
+are scoped correctly. Use the
 workspace interpreter with `python -m mypy` from each package root so local
 mypy plugins resolve without developer-checkout paths. The wheel smoke reads
 the exact Mothership dependency and Workflow source revisions from the root
