@@ -1,0 +1,61 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.rendering.architecture.html.html-document-renderer",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class HtmlDocumentRenderer",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`HtmlDocumentRenderer` is a pure downstream presentation adapter. `render(document=...)` accepts a Mothership `SemanticDocument` or valid specialization and returns deterministic escaped standalone HTML5 ending in one newline. The fixed `MEDIA_TYPE` is `text/html; charset=utf-8`."
+        },
+        {
+          "type": "paragraph",
+          "text": "Optional bibliography overrides are copied into an immutable mapping and must map built-in strings to built-in strings. Unknown documents or malformed overrides fail before output; missing citation identities fail through the canonical bibliography lookup."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Authority and effect limits",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The class does not mutate or reconstruct semantic state and performs no file, console, HTTP, browser, persistence, acceptance, publication, release, or deployment action. WWW and console owners remain responsible for their transport, response, path, authorization, and operator boundaries."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Source and verification",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`packages/rendering/src/python/projectkoios/rendering/html.py`",
+            "`packages/rendering/tests/projectkoios/rendering/test__HtmlDocumentRenderer.py`"
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module](../index.md)",
+            "[Implementation](../implementation.md)",
+            "[Package](../../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

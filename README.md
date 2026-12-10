@@ -8,6 +8,7 @@ retain their Python imports and individual wheel distributions:
 | `projectkoios-references` | root | References, citation identity, and authority contracts |
 | `projectkoios-ingestion` | [`packages/ingestion`](packages/ingestion) | Source ingestion and document evidence |
 | `projectkoios-search` | [`packages/search`](packages/search) | Chunking, indexing, ranking, and retrieval |
+| `projectkoios-rendering` | [`packages/rendering`](packages/rendering) | Safe deterministic HTML for WWW and console adapters |
 
 See [workspace validation and source provenance](docs/document-workspace.md).
 The candidate does not change canonical repository routing or retire external

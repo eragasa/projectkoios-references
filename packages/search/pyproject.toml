@@ -9,7 +9,7 @@ authors = [
     { name = "Eugene Ragasa", email = "eugene@projectkoios.com" },
 ]
 dependencies = [
-    "projectkoios==0.0.0",
+    "projectkoios==0.2.0",
     "projectkoios-ingestion==0.0.0",
     "projectkoios-references==0.0.0",
     "pymongo>=4.10,<4.11",

@@ -235,6 +235,9 @@ PACKAGE_DIRECTORIES = {
     ARCHITECTURE / "projectkoios",
     ARCHITECTURE / "projectkoios" / "references",
 }
+RENDERING_PACKAGE_DIRECTORY = ARCHITECTURE / "projectkoios" / "rendering"
+RENDERING_HTML_DIRECTORY = RENDERING_PACKAGE_DIRECTORY / "html"
+RENDERING_CLASS_DIRECTORY = RENDERING_HTML_DIRECTORY / "HtmlDocumentRenderer"
 NODE_DOCUMENTS = {"implementation.md", "index.md", "schematic.md"}
 # Courses adopts the stronger four-view convention independently of older
 # three-page migrated slices, so its expected tree is checked explicitly.
@@ -345,6 +348,12 @@ def _expected_documents() -> set[Path]:
         for module, names in PARTIAL_MODULE_CLASSES.items()
         for name in names
     )
+    for directory in (
+        RENDERING_PACKAGE_DIRECTORY,
+        RENDERING_HTML_DIRECTORY,
+    ):
+        expected.update(directory / name for name in NODE_DOCUMENTS)
+    expected.add(RENDERING_CLASS_DIRECTORY / "index.md")
     expected.update(COURSES_ARCHITECTURE.rglob("*.md"))
     return expected
 
@@ -550,6 +559,12 @@ def test__architecture_docs__cover_exact_touched_vertical_slices() -> None:
         )
         assert _public_classes(module_path) == public_classes
 
+    rendering_source = (
+        REPOSITORY
+        / "packages/rendering/src/python/projectkoios/rendering/html.py"
+    )
+    assert _public_classes(rendering_source) == {"HtmlDocumentRenderer"}
+
     # Class pages for a bounded slice do not imply full module coverage.
     for module_name, public_classes in PARTIAL_MODULE_CLASSES.items():
         assert public_classes <= _public_classes(
@@ -566,6 +581,8 @@ def test__architecture_docs__cover_exact_touched_vertical_slices() -> None:
             *PACKAGE_DIRECTORIES,
             *MODULE_DIRECTORIES.values(),
             *FILE_MODULE_DIRECTORIES.values(),
+            RENDERING_PACKAGE_DIRECTORY,
+            RENDERING_HTML_DIRECTORY,
         )
         for name in ("schematic.md", "implementation.md")
     }

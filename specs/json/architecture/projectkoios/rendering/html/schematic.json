@@ -1,0 +1,34 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.rendering.architecture.html.schematic",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "HTML renderer schematic",
+  "sections": [
+    {
+      "title": "Rendering flow",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    D[SemanticDocument or SemanticTranscript] --> B[Aggregate local bibliographies]\n    B --> S[Render recursive sections in owner order]\n    S --> U[Dispatch closed semantic block and Task union]\n    U --> E[Escape text and quoted attributes]\n    E --> H[Standalone HTML5 text]\n    H -.- X[No script style external URL raw HTML DOM insertion file network or publication effect]"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module index](index.md)",
+            "[Implementation](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

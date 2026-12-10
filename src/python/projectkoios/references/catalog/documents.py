@@ -167,7 +167,7 @@ class ReferenceDocumentBinding(base.DataObjectModel, BaseTypedRecord):
         }
 
     @classmethod
-    def _from_mapping(cls, values: Mapping[str, SerializableValue]) -> Self:
+    def from_mapping(cls, values: Mapping[str, SerializableValue]) -> Self:
         """Reconstruct one binding from its exact field mapping.
 
         Parameters
@@ -579,7 +579,7 @@ class ReferenceDocumentMetadata(base.DataObjectModel, BaseTypedRecord):
         }
 
     @classmethod
-    def _from_mapping(cls, values: Mapping[str, SerializableValue]) -> Self:
+    def from_mapping(cls, values: Mapping[str, SerializableValue]) -> Self:
         """Load one document metadata record without consulting the catalog.
 
         Parameters
@@ -741,7 +741,7 @@ class ReferenceDocumentReadRequest(
         }
 
     @classmethod
-    def _from_mapping(cls, values: Mapping[str, SerializableValue]) -> Self:
+    def from_mapping(cls, values: Mapping[str, SerializableValue]) -> Self:
         """Reconstruct a request and derive its identity from the input fields.
 
         Parameters

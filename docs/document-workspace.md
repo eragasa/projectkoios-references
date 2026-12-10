@@ -1,11 +1,13 @@
 # Document workspace validation
 
 This is a local migration candidate, not a routing or deployment decision.
-References, Ingestion, and Search share one `uv.lock` and one reviewable
-change. Their source contracts, historical identities, and installed wheels
-remain distinct. Ingestion does not produce Search chunks; Search may consume
-explicit Ingestion evidence and References authority contracts. No old core
-chunking module or compatibility runtime is added.
+References, Ingestion, Search, and Rendering share one `uv.lock` and one
+reviewable change. Their source contracts, historical identities, and installed
+wheels remain distinct. Ingestion does not produce Search chunks; Search may
+consume explicit Ingestion evidence and References authority contracts.
+Rendering derives escaped HTML from closed Mothership semantic documents for
+later WWW and console adapters without owning semantic state or publication.
+No old core chunking module or compatibility runtime is added.
 
 ## Source provenance
 
@@ -20,6 +22,7 @@ they are not release or acceptance records.
 | References | `5a2afb9a693db9a1a89280febf31f7eca2743b91` | `363560afd50220789549b1e8e6b943214ac4a66fb72b7001f346b0f351a45c43` |
 | Ingestion | `5f705e339f3b09d34a6675e87c04a72dddb78bbd` | `78de47e7aaf47418dc2d149228d14c8863452a241e804eb3fb9334a619de10be` |
 | Search | `fcd9e8fb5f0c6c031c3f45dfc8fd43389b5a58b9` | `d4ff7b71f9e551d9715335575165f9c11958b66c79a10a626ef37af76f59faf4` |
+| Rendering | New workspace member | Not an imported overlay |
 
 Member fixtures remain byte-exact with their existing attribution. No private
 roots, managed corpus, caches, generated model outputs, or frozen prototype
@@ -36,6 +39,7 @@ uv sync --locked --all-packages --all-extras
 .venv/bin/python -m pytest -q
 (cd packages/ingestion && ../../.venv/bin/python -m pytest -q -m 'not private_integration')
 (cd packages/search && ../../.venv/bin/python -m pytest -q)
+(cd packages/rendering && ../../.venv/bin/python -m pytest -q)
 bash tools/smoke_document_workspace_wheels.sh
 ```
 
@@ -43,9 +47,10 @@ Run each package's tests from its own directory so its pytest configuration,
 fixture paths, and similarly named tests are scoped correctly. Use the
 workspace interpreter with `python -m mypy` from each package root so local
 mypy plugins resolve without developer-checkout paths. The wheel smoke also
-checks installed-file ownership: Ingestion and Search carry `py.typed` in
-subpackages they own, not at `projectkoios/py.typed`, where it would overwrite
-core's marker and could be removed when either wheel is uninstalled.
+checks installed-file ownership: Ingestion, Search, and Rendering carry
+`py.typed` in subpackages they own, not at `projectkoios/py.typed`, where it
+would overwrite core's marker and could be removed when a workspace wheel is
+uninstalled.
 
 The workspace keeps Search's existing PyMongo bound and verifies Ingestion's
 optional Mongo adapter at the shared 4.10.1 pin. PyMongo 4.18.2 causes the
@@ -57,10 +62,14 @@ the earlier golden fixtures to admit a new extraction behavior.
 
 ## Main-branch gate
 
-Run the three package suites and fresh-wheel installation from the same
-workspace snapshot using the root lock. API and Applications are outside this
-consolidation; neither a downstream smoke nor an Applications migration is
-a gate to merging this workspace. This does not verify downstream pin adoption
+Run the four package suites and fresh-wheel installation from the same
+workspace snapshot using the root lock. The root
+[CI workflow](../.github/workflows/ci.yml) runs
+`tools/check_document_workspace.sh` and the standalone References-wheel smoke
+on Python 3.14 for pull requests to `main`, pushes to `main`, and explicit
+workflow dispatches. API and Applications are outside this consolidation;
+neither a downstream smoke nor an Applications migration is a gate to merging
+this workspace. This does not verify downstream pin adoption
 or authorize changes to live API configuration. The current Applications pin
 still imports pre-migration Ingestion and References exports; leave that
 compatibility issue for a separate downstream change, not an owner shim.
@@ -78,4 +87,6 @@ workspace revision for those pins, with its compatible core revision; retain
 the existing distribution and import names. Applications must also replace its
 retired owner imports and stale wheel-test locator. Verify Applications and
 the API's default and configured workflows against the new pins before any
-live switch. These follow-ups do not block the workspace merge.
+live switch. Future WWW and console owners may adopt `projectkoios-rendering`
+through separate consumer changes; this workspace does not create either
+surface. These follow-ups do not block the workspace merge.

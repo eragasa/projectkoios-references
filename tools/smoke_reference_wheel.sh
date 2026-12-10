@@ -18,6 +18,10 @@ import json
 import re
 from importlib.metadata import distribution
 
+from projectkoios.docs.renderers.latex import LatexDocumentRenderer
+from projectkoios.docs.renderers.markdown import MarkdownDocumentRenderer
+from projectkoios.docs.semantic.document import SemanticDocument
+from projectkoios.docs.semantic.transcript import SemanticTranscript
 from projectkoios.references import catalog
 
 # Both packages must come from the wheel resolution, not a workspace override.
@@ -30,10 +34,18 @@ core_requirement, = (
 match = re.fullmatch(r"projectkoios @ git\+(.+)@([0-9a-f]{40})", core_requirement)
 assert match is not None, "wheel must require an exact core commit"
 url, revision = match.groups()
-origin = json.loads(distribution("projectkoios").read_text("direct_url.json") or "{}")
+core = distribution("projectkoios")
+origin = json.loads(core.read_text("direct_url.json") or "{}")
+assert core.version == "0.2.0"
 assert origin["url"] == url
 assert origin["vcs_info"]["vcs"] == "git"
 assert origin["vcs_info"]["commit_id"] == revision
+assert SemanticDocument.PROFILE_ID == "projectkoios.docs.semantic-document:v1"
+assert SemanticTranscript.PROFILE_ID == "projectkoios.docs.semantic-transcript:v1"
+assert MarkdownDocumentRenderer.__module__ == (
+    "projectkoios.docs.renderers.markdown"
+)
+assert LatexDocumentRenderer.__module__ == "projectkoios.docs.renderers.latex"
 
 assert "ReferenceDocumentMetadata" in catalog.__all__
 assert not hasattr(catalog, "ReferenceDocument"), "old export must not ship"
