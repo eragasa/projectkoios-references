@@ -63,9 +63,13 @@ the earlier golden fixtures to admit a new extraction behavior.
 ## Main-branch gate
 
 Run the four package suites and fresh-wheel installation from the same
-workspace snapshot using the root lock. API and Applications are outside this
-consolidation; neither a downstream smoke nor an Applications migration is
-a gate to merging this workspace. This does not verify downstream pin adoption
+workspace snapshot using the root lock. The root
+[CI workflow](../.github/workflows/ci.yml) runs
+`tools/check_document_workspace.sh` and the standalone References-wheel smoke
+on Python 3.14 for pull requests to `main`, pushes to `main`, and explicit
+workflow dispatches. API and Applications are outside this consolidation;
+neither a downstream smoke nor an Applications migration is a gate to merging
+this workspace. This does not verify downstream pin adoption
 or authorize changes to live API configuration. The current Applications pin
 still imports pre-migration Ingestion and References exports; leave that
 compatibility issue for a separate downstream change, not an owner shim.
