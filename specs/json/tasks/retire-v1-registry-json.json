@@ -25,8 +25,8 @@
       "source_id": "release-support",
       "role": "requirements_source",
       "repository_path": "specs/json/policy/release-support.json",
-      "sha256": "6751a453370cefcc843e743520acbb1fba0fa7efedb99752e25924491244002d",
-      "byte_count": 7039
+      "sha256": "9f9ed474fa12df2cd525f0c3d360d78b7df5278bf6860125c5aa4c030b601292",
+      "byte_count": 7220
     }
   ],
   "tasks": [

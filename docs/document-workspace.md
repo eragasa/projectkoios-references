@@ -36,21 +36,31 @@ fresh-wheel smoke. The underlying test and packaging commands are:
 
 ```bash
 uv sync --locked --all-packages --all-extras
+.venv/bin/python -m experimental.references_workflow.check
 .venv/bin/python -m pytest -q
+.venv/bin/python -m pytest -q experimental/references_workflow/tests
 (cd packages/ingestion && ../../.venv/bin/python -m pytest -q -m 'not private_integration')
 (cd packages/search && ../../.venv/bin/python -m pytest -q)
 (cd packages/rendering && ../../.venv/bin/python -m pytest -q)
 bash tools/smoke_document_workspace_wheels.sh
 ```
 
-Run each package's tests from its own directory so its pytest configuration,
-fixture paths, and similarly named tests are scoped correctly. Use the
+The experimental Workflow consumer checker and focused tests exercise the
+optional exact-source Workflow and SDK pins without making either distribution
+a mandatory References dependency. Run each package's tests from its own
+directory so its pytest configuration, fixture paths, and similarly named tests
+are scoped correctly. Use the
 workspace interpreter with `python -m mypy` from each package root so local
-mypy plugins resolve without developer-checkout paths. The wheel smoke also
-checks installed-file ownership: Ingestion, Search, and Rendering carry
-`py.typed` in subpackages they own, not at `projectkoios/py.typed`, where it
-would overwrite core's marker and could be removed when a workspace wheel is
-uninstalled.
+mypy plugins resolve without developer-checkout paths. The wheel smoke reads
+the exact Mothership dependency and Workflow source revisions from the root
+metadata, fetches those revisions into disposable checkouts, and builds seven
+distributions: Mothership, Workflow SDK, Workflow service, References,
+Ingestion, Search, and Rendering. It installs only those locally built Project
+Koios wheels, then resolves ordinary third-party dependencies and runs
+`pip check`. It also checks installed-file ownership: Ingestion, Search, and
+Rendering carry `py.typed` in subpackages they own, not at
+`projectkoios/py.typed`, where it would overwrite core's marker and could be
+removed when a workspace wheel is uninstalled.
 
 The workspace keeps Search's existing PyMongo bound and verifies Ingestion's
 optional Mongo adapter at the shared 4.10.1 pin. PyMongo 4.18.2 causes the
@@ -62,15 +72,15 @@ the earlier golden fixtures to admit a new extraction behavior.
 
 ## Main-branch gate
 
-Run the four package suites and fresh-wheel installation from the same
-workspace snapshot using the root lock. The root
-[CI workflow](../.github/workflows/ci.yml) runs
+Run the four package suites and exact-source seven-wheel installation from the
+same workspace snapshot using the root lock and reviewed source revisions. The
+root [CI workflow](../.github/workflows/ci.yml) runs
 `tools/check_document_workspace.sh` and the standalone References-wheel smoke
 on Python 3.14 for pull requests to `main`, pushes to `main`, and explicit
 workflow dispatches. API and Applications are outside this consolidation;
 neither a downstream smoke nor an Applications migration is a gate to merging
-this workspace. This does not verify downstream pin adoption
-or authorize changes to live API configuration. The current Applications pin
+this workspace. This does not verify downstream pin adoption or authorize
+changes to live API configuration. The current Applications pin
 still imports pre-migration Ingestion and References exports; leave that
 compatibility issue for a separate downstream change, not an owner shim.
 

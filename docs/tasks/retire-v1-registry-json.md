@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.references.retire-v1-registry-json`
 - Document version: `0.4.0`
 - Status: **Draft**
-- Source SHA-256: `7aa770964af00a46ca21b1b17d89713b26c1a16c7f56391645c7fbd46c4f3968`
+- Source SHA-256: `2ba88637cdaeb94878e781cef0c39e30b4444b820e3765c9464f3ca9a259e8ac`
 
 ## Purpose
 
@@ -27,7 +27,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | --- | --- | --- | --- |
 | `registry-contract` | specs/json/architecture/projectkoios/references/catalog/ReferenceDocumentRegistry/index.json | `6ab0438cc0ccd23ccd7fb6199650ae6c9237ebc17982cea861db768b28003c89` | 2380 |
 | `collection-binding-projection` | specs/json/architecture/projectkoios/references/adapters/sql/sqlite/document_reference_store/implementation.json | `54074f4739e9c74e6db6f36fee95a4617df1b37b7a74143b4bebefd9b28b8290` | 3281 |
-| `release-support` | specs/json/policy/release-support.json | `6751a453370cefcc843e743520acbb1fba0fa7efedb99752e25924491244002d` | 7039 |
+| `release-support` | specs/json/policy/release-support.json | `9f9ed474fa12df2cd525f0c3d360d78b7df5278bf6860125c5aa4c030b601292` | 7220 |
 
 ## Tasks
 

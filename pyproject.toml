@@ -13,6 +13,10 @@ dependencies = [
     "pybtex>=0.25",
 ]
 
+[tool.uv.sources]
+projectkoios-workflow = { git = "https://github.com/eragasa/projectkoios-workflow.git", rev = "b9d016935ab9807861c03e797dc7d53aa057cff4" }
+projectkoios-workflow-sdk = { git = "https://github.com/eragasa/projectkoios-workflow.git", rev = "b9d016935ab9807861c03e797dc7d53aa057cff4", subdirectory = "python" }
+
 [project.scripts]
 koios-ref = "scripts.koios_ref:main"
 
@@ -38,6 +42,10 @@ dev = [
     "ruff>=0.8",
     "setuptools>=61.0.0",
     "types-jsonschema>=4.23",
+]
+workflow-consumer-acceptance = [
+    "projectkoios-workflow==0.0.0",
+    "projectkoios-workflow-sdk==0.2.0a1",
 ]
 
 [tool.pytest.ini_options]

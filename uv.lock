@@ -1008,18 +1008,24 @@ dev = [
     { name = "setuptools" },
     { name = "types-jsonschema" },
 ]
+workflow-consumer-acceptance = [
+    { name = "projectkoios-workflow" },
+    { name = "projectkoios-workflow-sdk" },
+]
 
 [package.metadata]
 requires-dist = [
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.13" },
     { name = "projectkoios", git = "https://github.com/eragasa/projectkoios.git?rev=3ed348bb2dfd06ed5795ee2da836844007410035" },
+    { name = "projectkoios-workflow", marker = "extra == 'workflow-consumer-acceptance'", git = "https://github.com/eragasa/projectkoios-workflow.git?rev=b9d016935ab9807861c03e797dc7d53aa057cff4" },
+    { name = "projectkoios-workflow-sdk", marker = "extra == 'workflow-consumer-acceptance'", git = "https://github.com/eragasa/projectkoios-workflow.git?subdirectory=python&rev=b9d016935ab9807861c03e797dc7d53aa057cff4" },
     { name = "pybtex", specifier = ">=0.25" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.8" },
     { name = "setuptools", marker = "extra == 'dev'", specifier = ">=61.0.0" },
     { name = "types-jsonschema", marker = "extra == 'dev'", specifier = ">=4.23" },
 ]
-provides-extras = ["dev"]
+provides-extras = ["dev", "workflow-consumer-acceptance"]
 
 [[package]]
 name = "projectkoios-rendering"
@@ -1076,6 +1082,23 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.8" },
 ]
 provides-extras = ["dev"]
+
+[[package]]
+name = "projectkoios-workflow"
+version = "0.0.0"
+source = { git = "https://github.com/eragasa/projectkoios-workflow.git?rev=b9d016935ab9807861c03e797dc7d53aa057cff4#b9d016935ab9807861c03e797dc7d53aa057cff4" }
+dependencies = [
+    { name = "projectkoios" },
+    { name = "projectkoios-workflow-sdk" },
+]
+
+[[package]]
+name = "projectkoios-workflow-sdk"
+version = "0.2.0a1"
+source = { git = "https://github.com/eragasa/projectkoios-workflow.git?subdirectory=python&rev=b9d016935ab9807861c03e797dc7d53aa057cff4#b9d016935ab9807861c03e797dc7d53aa057cff4" }
+dependencies = [
+    { name = "projectkoios" },
+]
 
 [[package]]
 name = "protobuf"
