@@ -36,7 +36,7 @@ assert match is not None, "wheel must require an exact core commit"
 url, revision = match.groups()
 core = distribution("projectkoios")
 origin = json.loads(core.read_text("direct_url.json") or "{}")
-assert core.version == "0.2.0"
+assert core.version == "0.2.1"
 assert origin["url"] == url
 assert origin["vcs_info"]["vcs"] == "git"
 assert origin["vcs_info"]["commit_id"] == revision

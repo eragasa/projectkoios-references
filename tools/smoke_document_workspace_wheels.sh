@@ -34,14 +34,14 @@ from projectkoios.references.adapters.sql.sqlite.document_reference_store import
 from projectkoios.rendering.html import HtmlDocumentRenderer
 from projectkoios.search.code_search_chunk import CodeSearchChunk
 
-core_revision: str = "8e1ea2da3d6b3454129d4a5778f125c7cf0aa810"
+core_revision: str = "3ed348bb2dfd06ed5795ee2da836844007410035"
 core_requirement: str = (
     "projectkoios @ git+https://github.com/eragasa/projectkoios.git@"
     + core_revision
 )
 core_distribution = distribution("projectkoios")
 core = json.loads(core_distribution.read_text("direct_url.json"))
-assert core_distribution.version == "0.2.0"
+assert core_distribution.version == "0.2.1"
 assert core["vcs_info"]["commit_id"] == core_revision
 assert SemanticDocument.PROFILE_ID == "projectkoios.docs.semantic-document:v1"
 assert SemanticTranscript.PROFILE_ID == "projectkoios.docs.semantic-transcript:v1"
@@ -108,7 +108,7 @@ for package, namespace_roots in expected.items():
     }:
         assert core_requirement in dist.requires, package
     if package == "projectkoios-search":
-        assert "projectkoios==0.2.0" in dist.requires, package
+        assert "projectkoios==0.2.1" in dist.requires, package
 assert distribution("projectkoios-rendering").version == "0.1.0"
 assert distribution("pymongo").version == "4.10.1"
 print("Four installed wheels preserve package ownership and resolve one core pin.")

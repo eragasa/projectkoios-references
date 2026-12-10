@@ -9,7 +9,7 @@ authors = [
     { name = "Eugene Ragasa", email = "eugene@projectkoios.com" },
 ]
 dependencies = [
-    "projectkoios @ git+https://github.com/eragasa/projectkoios.git@8e1ea2da3d6b3454129d4a5778f125c7cf0aa810",
+    "projectkoios @ git+https://github.com/eragasa/projectkoios.git@3ed348bb2dfd06ed5795ee2da836844007410035",
     "pybtex>=0.25",
 ]
 

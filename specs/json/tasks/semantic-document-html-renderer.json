@@ -25,7 +25,7 @@
       "source_id": "rendering-package-metadata",
       "role": "requirements_source",
       "repository_path": "packages/rendering/pyproject.toml",
-      "sha256": "5f29ca9244b76dd93800066c2c4b04ab33694d80bef4cf1924056ce1cbe73477",
+      "sha256": "fd222c680d0044096f319119818e97d1fcee4f10166efea283658f56c3e8f5fa",
       "byte_count": 1115
     }
   ],
@@ -42,7 +42,7 @@
       ],
       "changes": [
         "Add packages/rendering as a root workspace member with its own source, tests, type marker, metadata, and package instructions.",
-        "Pin the exact Mothership 0.2.0 revision that owns SemanticDocument and canonical Task records.",
+        "Pin the exact Mothership 0.2.1 revision that owns SemanticDocument and canonical Task records.",
         "Extend installed-wheel ownership checks without adding files beneath another distribution's namespace root."
       ],
       "acceptance": [
