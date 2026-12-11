@@ -1,4 +1,4 @@
-"""Verify References as an exact Workflow b9d0169 consumer."""
+"""Verify References as an exact Workflow d4d9739 consumer."""
 
 import tomllib
 from dataclasses import replace
@@ -114,9 +114,9 @@ class TestReferencesWorkflowPilot:
         core_requirement: str = (
             "projectkoios @ "
             "git+https://github.com/eragasa/projectkoios.git@"
-            "3ed348bb2dfd06ed5795ee2da836844007410035"
+            "e04fd9a715f3cd8546186fec7fb07bbda41238b1"
         )
-        assert SDK_REVISION == "b9d016935ab9807861c03e797dc7d53aa057cff4"
+        assert SDK_REVISION == "d4d9739a4c38f3516cbf616c8c671638e99e78cd"
         assert dependencies[0] == core_requirement
         assert "projectkoios-workflow==0.0.0" not in dependencies
         assert pilot_dependencies == [

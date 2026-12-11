@@ -25,7 +25,7 @@
       "source_id": "rendering-package-metadata",
       "role": "requirements_source",
       "repository_path": "packages/rendering/pyproject.toml",
-      "sha256": "fd222c680d0044096f319119818e97d1fcee4f10166efea283658f56c3e8f5fa",
+      "sha256": "3d2540c12f8a000279aec2d9bcf2ea9442fe2532b68621848934631feaed6efd",
       "byte_count": 1115
     }
   ],
