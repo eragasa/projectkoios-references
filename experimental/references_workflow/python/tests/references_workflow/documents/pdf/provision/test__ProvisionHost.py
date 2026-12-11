@@ -9,16 +9,17 @@ import pytest
 from projectkoios.workflow.sdk.lifecycle.effectful import (
     EffectfulTaskMethodOutcomeKind,
 )
-
-from experimental.references_workflow.owner_fixture.reference.document.provision.contracts import (
+from references_workflow.documents.pdf.provision.contracts import (
+    AuthorityStatus,
+    ReferenceDocumentProvisionAttemptEvidence,
     ReferenceDocumentProvisionPartialEffect,
     ReferenceDocumentProvisionReceipt,
     RetainedReferenceDocumentProvisionRequest,
 )
-from experimental.references_workflow.owner_fixture.reference.document.provision.host import (
+from references_workflow.documents.pdf.provision.host import (
     PreparedReferenceDocumentProvisionAttempt,
 )
-from experimental.references_workflow.owner_fixture.reference.document.provision.persistence import (
+from references_workflow.documents.pdf.provision.persistence import (
     ProvisionStartKeyCollision,
 )
 
@@ -218,5 +219,10 @@ def test__host__cancellation_is_allowed_only_before_entry(
 
     assert outcome.kind is EffectfulTaskMethodOutcomeKind.REJECTED_BEFORE_EFFECT
     assert outcome.reason_codes == ("cancelled-before-effect",)
+    evidence = ReferenceDocumentProvisionAttemptEvidence.from_json(
+        outcome.evidence[0].payload
+    )
+    assert evidence.authority_status is AuthorityStatus.NOT_OBSERVED
+    assert provision_fixture.authority.check_count == 0
     assert replayed == outcome
     assert provision_fixture.staged_reader.open_count == 0

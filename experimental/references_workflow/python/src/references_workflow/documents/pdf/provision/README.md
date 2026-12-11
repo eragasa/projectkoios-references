@@ -1,6 +1,6 @@
-# Reference-document provision effectful owner fixture
+# Reference-PDF provision Workflow evidence
 
-This non-production fixture exercises the References-owned
+This non-production Workflow integration exercises the References-owned
 `ProvideReferencePdf.provide()` operation through Workflow's effectful task
 method contracts. It is software evidence only. It does not authorize provider
 execution, production adoption, acceptance, promotion, publication, release,
@@ -22,7 +22,10 @@ operator's semantic naming correction was recorded at Bootstrap commit
 - Owner action: `ProvideReferencePdf.provide()`
 - Test documents: synthetic local `%PDF-` fixtures only
 
-Workflow tokens retain canonical bounded JSON. They contain opaque staged
+The complete retained owner request is validated by
+`ProvideReferencePdfRequest` and is limited to 16 KiB of canonical JSON before
+any start claim, staged-input read, or effect entry. Workflow tokens retain
+canonical bounded JSON. They contain opaque staged
 observation and capability identities, document SHA-256 and byte size, and
 owner request values. They never contain PDF bytes, filesystem paths,
 credentials, live capabilities, provider bodies, or machine-specific storage

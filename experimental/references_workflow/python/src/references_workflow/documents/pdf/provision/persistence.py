@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -14,7 +15,15 @@ from projectkoios.workflow.sdk.lifecycle.effectful import (
 
 from .contracts import (
     ReferenceDocumentProvisionAttemptEvidence,
+    ReferenceDocumentProvisionIntentReference,
     RetainedReferenceDocumentProvisionRequest,
+    derive_start_key,
+)
+from .descriptor import (
+    OPERATION_NAME,
+    descriptor,
+    inline_evidence,
+    inline_input,
 )
 
 
@@ -46,12 +55,18 @@ class PersistedProvisionAttempt:
 class ReferenceDocumentProvisionAttemptStore:
     """Persist exact intents before entry and append immutable observations."""
 
-    __slots__ = ("_path",)
+    __slots__ = ("_binding_content_identity", "_path")
 
-    def __init__(self, *, path: Path) -> None:
+    def __init__(self, *, path: Path, binding_content_identity: str) -> None:
         if not isinstance(path, Path):
             raise TypeError("path must be a Path")
+        if (
+            type(binding_content_identity) is not str
+            or not binding_content_identity
+        ):
+            raise ValueError("binding_content_identity must be nonempty")
         self._path = path
+        self._binding_content_identity = binding_content_identity
 
     @property
     def path(self) -> Path:
@@ -115,6 +130,10 @@ class ReferenceDocumentProvisionAttemptStore:
             raise TypeError("request must be an exact retained request")
         if type(intent) is not EffectfulTaskMethodIntent:
             raise TypeError("intent must be an exact Workflow intent")
+        if intent.binding_content_identity != self._binding_content_identity:
+            raise ProvisionAttemptStateError(
+                "intent selects a different Workflow binding"
+            )
         request_json = request.to_json()
         intent_json = intent.to_json()
         connection = self._open()
@@ -323,18 +342,19 @@ class ReferenceDocumentProvisionAttemptStore:
             connection.close()
 
     def load(self, *, start_key: str) -> PersistedProvisionAttempt:
-        """Load and verify one exact attempt after process restart."""
+        """Load and cross-validate one exact attempt after process restart."""
         connection = self._open(read_only=True)
         try:
             row = connection.execute(
-                "SELECT request_json, intent_json, start_claimed, "
+                "SELECT request_sha256, request_json, "
+                "intent_content_identity, intent_json, start_claimed, "
                 "entry_recorded FROM provision_attempts WHERE start_key = ?",
                 (start_key,),
             ).fetchone()
             if row is None:
                 raise ProvisionAttemptStateError("unknown start key")
-            request_wire = bytes(row[0])
-            intent_wire = bytes(row[1])
+            request_wire = bytes(row[1])
+            intent_wire = bytes(row[3])
             request = RetainedReferenceDocumentProvisionRequest.from_json(
                 request_wire
             )
@@ -342,35 +362,74 @@ class ReferenceDocumentProvisionAttemptStore:
             if (
                 request.to_json() != request_wire
                 or intent.to_json() != intent_wire
+                or request.request_sha256 != row[0]
+                or intent.content_identity != row[2]
+                or intent.binding_content_identity
+                != self._binding_content_identity
             ):
                 raise ProvisionAttemptStateError(
-                    "retained attempt is not canonical"
+                    "retained attempt identity columns contradict content"
+                )
+            expected_start_key = derive_start_key(
+                operation_name=OPERATION_NAME,
+                descriptor_content_identity=descriptor().content_identity,
+                request=request,
+            )
+            expected_input = inline_input(
+                ReferenceDocumentProvisionIntentReference.from_request(request)
+            )
+            if start_key != expected_start_key or intent.inputs != (
+                expected_input,
+            ):
+                raise ProvisionAttemptStateError(
+                    "retained intent contradicts request or start key"
+                )
+            start_claimed = bool(row[4])
+            entry_recorded = bool(row[5])
+            if entry_recorded and not start_claimed:
+                raise ProvisionAttemptStateError(
+                    "retained entry lacks its start claim"
                 )
             observations = tuple(
-                self._load_evidence(bytes(item[0]))
+                self._validated_evidence_row(
+                    row=item,
+                    start_key=start_key,
+                    request=request,
+                    intent=intent,
+                    entry_recorded=entry_recorded,
+                )
                 for item in connection.execute(
-                    "SELECT evidence_json FROM provision_observations "
-                    "WHERE start_key = ? ORDER BY sequence",
+                    "SELECT evidence_id, evidence_json "
+                    "FROM provision_observations WHERE start_key = ? "
+                    "ORDER BY sequence",
                     (start_key,),
                 ).fetchall()
             )
+            evidence_by_id = {item.evidence_id: item for item in observations}
             outcomes = tuple(
-                self._load_outcome(bytes(item[0]))
+                self._validated_outcome_row(
+                    row=item,
+                    intent=intent,
+                    evidence_by_id=evidence_by_id,
+                )
                 for item in connection.execute(
-                    "SELECT outcome_json FROM provision_outcomes "
+                    "SELECT outcome_content_identity, outcome_kind, "
+                    "evidence_id, outcome_json FROM provision_outcomes "
                     "WHERE start_key = ? ORDER BY sequence",
                     (start_key,),
                 ).fetchall()
             )
-            return PersistedProvisionAttempt(
+            attempt = PersistedProvisionAttempt(
                 start_key=start_key,
                 request=request,
                 intent=intent,
-                start_claimed=bool(row[2]),
-                entry_recorded=bool(row[3]),
+                start_claimed=start_claimed,
+                entry_recorded=entry_recorded,
                 observations=observations,
                 outcomes=outcomes,
             )
+            self.conclusive_outcome(attempt)
+            return attempt
         finally:
             connection.close()
 
@@ -436,22 +495,89 @@ class ReferenceDocumentProvisionAttemptStore:
         )
 
     @staticmethod
-    def _load_evidence(
-        wire: bytes,
+    def _validated_evidence_row(
+        *,
+        row: tuple[object, ...],
+        start_key: str,
+        request: RetainedReferenceDocumentProvisionRequest,
+        intent: EffectfulTaskMethodIntent,
+        entry_recorded: bool,
     ) -> ReferenceDocumentProvisionAttemptEvidence:
+        evidence_id = ReferenceDocumentProvisionAttemptStore._database_text(
+            row[0], "evidence_id"
+        )
+        wire = ReferenceDocumentProvisionAttemptStore._database_blob(
+            row[1], "evidence_json"
+        )
         value = ReferenceDocumentProvisionAttemptEvidence.from_json(wire)
-        if value.to_json() != wire:
+        if (
+            value.to_json() != wire
+            or value.evidence_id != evidence_id
+            or value.intent_content_identity != intent.content_identity
+            or value.request_id != request.request_id
+            or value.request_sha256 != request.request_sha256
+            or value.start_key != start_key
+            or (value.entry_recorded and not entry_recorded)
+        ):
             raise ProvisionAttemptStateError(
-                "retained observation is not canonical"
+                "retained observation contradicts its attempt"
             )
         return value
 
     @staticmethod
-    def _load_outcome(wire: bytes) -> EffectfulTaskMethodOutcome:
+    def _validated_outcome_row(
+        *,
+        row: tuple[object, ...],
+        intent: EffectfulTaskMethodIntent,
+        evidence_by_id: Mapping[str, ReferenceDocumentProvisionAttemptEvidence],
+    ) -> EffectfulTaskMethodOutcome:
+        outcome_identity = (
+            ReferenceDocumentProvisionAttemptStore._database_text(
+                row[0], "outcome_content_identity"
+            )
+        )
+        outcome_kind = ReferenceDocumentProvisionAttemptStore._database_text(
+            row[1], "outcome_kind"
+        )
+        evidence_id = ReferenceDocumentProvisionAttemptStore._database_text(
+            row[2], "evidence_id"
+        )
+        wire = ReferenceDocumentProvisionAttemptStore._database_blob(
+            row[3], "outcome_json"
+        )
         value = EffectfulTaskMethodOutcome.from_json(wire)
-        if value.to_json() != wire:
+        evidence = evidence_by_id.get(evidence_id)
+        if evidence is None:
             raise ProvisionAttemptStateError(
-                "retained outcome is not canonical"
+                "retained outcome lacks correlated evidence"
+            )
+        if (
+            value.to_json() != wire
+            or value.content_identity != outcome_identity
+            or value.kind.to_wire() != outcome_kind
+            or value.intent_content_identity != intent.content_identity
+            or value.occurrence_identifier != intent.occurrence_identifier
+            or value.attempt_identifier != intent.attempt_identifier
+            or value.evidence != (inline_evidence(evidence),)
+        ):
+            raise ProvisionAttemptStateError(
+                "retained outcome contradicts its intent or evidence"
+            )
+        return value
+
+    @staticmethod
+    def _database_text(value: object, label: str) -> str:
+        if type(value) is not str:
+            raise ProvisionAttemptStateError(
+                f"retained {label} is not database text"
+            )
+        return value
+
+    @staticmethod
+    def _database_blob(value: object, label: str) -> bytes:
+        if type(value) is not bytes:
+            raise ProvisionAttemptStateError(
+                f"retained {label} is not a database blob"
             )
         return value
 

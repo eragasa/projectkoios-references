@@ -6,16 +6,16 @@
 from dataclasses import replace
 
 import pytest
+from projectkoios.references.document.reference.constants import MAX_PDF_BYTES
 from projectkoios.workflow.sdk.task.effectful import (
     EffectfulTaskMethodImplementationDescriptor,
 )
-
-from experimental.references_workflow.owner_fixture.reference.document.provision.contracts import (
+from references_workflow.documents.pdf.provision.contracts import (
     ReferenceDocumentProvisionIntentReference,
     RetainedReferenceDocumentProvisionRequest,
     derive_start_key,
 )
-from experimental.references_workflow.owner_fixture.reference.document.provision.descriptor import (
+from references_workflow.documents.pdf.provision.descriptor import (
     IMPLEMENTATION_REVISION,
     OPERATION_NAME,
     binding,
@@ -47,6 +47,7 @@ def test__contracts__round_trip_without_paths_urls_or_pdf_bytes(
     assert str(provision_fixture.root).encode("utf-8") not in wire
     assert b"object_store_capability_id" in wire
     assert b"repository_capability_id" in wire
+    assert len(request.to_json()) <= 16 * 1024
 
 
 def test__contracts__start_key_binds_target_separately_from_request_digest(
@@ -120,6 +121,25 @@ def test__descriptor__uses_exact_bounded_effectful_contracts(
     assert declared_binding.content_identity == (
         provision_fixture.workflow_binding.content_identity
     )
+
+
+def test__contracts__reject_owner_request_values_before_persistence(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    request = provision_fixture.request()
+
+    with pytest.raises(ValueError, match="collection_id"):
+        replace(request, collection_id="invalid collection")
+    with pytest.raises(ValueError, match="citekey"):
+        replace(request, citekey="invalid citekey")
+    with pytest.raises(ValueError, match="source_link"):
+        replace(request, source_link="file:///tmp/document.pdf")
+    with pytest.raises(ValueError, match="supported PDF range"):
+        replace(
+            request,
+            declared_byte_size=MAX_PDF_BYTES + 1,
+            document_byte_size=MAX_PDF_BYTES + 1,
+        )
 
 
 def test__contracts__reject_machine_path_capabilities(

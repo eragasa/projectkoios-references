@@ -8,10 +8,15 @@ from dataclasses import dataclass, field
 from hashlib import sha256
 from typing import Self
 
+from projectkoios.references.document.reference.intake.request import (
+    ProvideReferencePdfRequest,
+)
+from projectkoios.serialization.enums import StrWireEnum
 from projectkoios.serialization.mapping_json import TypedJsonMappingSerializer
 from projectkoios.serialization.records import BaseTypedRecord
 from projectkoios.serialization.typed_values import SerializableValue
 
+_RETAINED_REQUEST_LIMIT = 16 * 1024
 _INTENT_REFERENCE_LIMIT = 4 * 1024
 _SUCCESS_RECEIPT_LIMIT = 8 * 1024
 _PARTIAL_EFFECT_LIMIT = 8 * 1024
@@ -134,12 +139,12 @@ class RetainedReferenceDocumentProvisionRequest(BaseTypedRecord):
 
     def __post_init__(self) -> None:
         super().__post_init__()
-        _validate_text(self.collection_id, "collection_id")
-        _validate_text(self.citekey, "citekey")
-        if self.source_link is not None:
-            _validate_text(self.source_link, "source_link", maximum=4096)
-        if self.declared_byte_size <= 0:
-            raise ValueError("declared_byte_size must be positive")
+        ProvideReferencePdfRequest(
+            collection_id=self.collection_id,
+            citekey=self.citekey,
+            source_link=self.source_link,
+            declared_byte_size=self.declared_byte_size,
+        )
         if self.document_byte_size <= 0:
             raise ValueError("document_byte_size must be positive")
         if self.declared_byte_size != self.document_byte_size:
@@ -171,6 +176,11 @@ class RetainedReferenceDocumentProvisionRequest(BaseTypedRecord):
         object.__setattr__(self, "source_observation_id", source_observation_id)
         object.__setattr__(self, "request_sha256", request_sha256)
         object.__setattr__(self, "request_id", _REQUEST_PREFIX + request_sha256)
+        _validate_wire_size(
+            self,
+            _RETAINED_REQUEST_LIMIT,
+            "retained provision request",
+        )
 
     def _request_values(
         self, *, source_observation_id: str
@@ -622,6 +632,14 @@ class ReferenceDocumentProvisionPartialEffect(BaseTypedRecord):
         return record
 
 
+class AuthorityStatus(StrWireEnum):
+    """Report whether owner authority was observed for one attempt phase."""
+
+    NOT_OBSERVED = "not-observed"
+    AUTHORIZED = "authorized"
+    REJECTED = "rejected"
+
+
 @dataclass(frozen=True, slots=True)
 class ReferenceDocumentProvisionAttemptEvidence(BaseTypedRecord):
     """Retain one query-only observation of an exact attempt."""
@@ -633,7 +651,7 @@ class ReferenceDocumentProvisionAttemptEvidence(BaseTypedRecord):
     start_key: str
     phase: str
     entry_recorded: bool
-    authority_status: str
+    authority_status: AuthorityStatus
     staged_document_status: str
     object_status: str
     document_row_status: str
@@ -662,17 +680,18 @@ class ReferenceDocumentProvisionAttemptEvidence(BaseTypedRecord):
             "cancellation",
         }:
             raise ValueError("phase is unsupported")
+        if type(self.authority_status) is not AuthorityStatus:
+            raise TypeError(
+                "authority_status must be an exact authority status"
+            )
         allowed_statuses = {
             "not-observed",
             "absent",
             "exact",
             "conflict",
             "unavailable",
-            "authorized",
-            "rejected",
         }
         for value, label in (
-            (self.authority_status, "authority_status"),
             (self.staged_document_status, "staged_document_status"),
             (self.object_status, "object_status"),
             (self.document_row_status, "document_row_status"),
@@ -715,7 +734,7 @@ class ReferenceDocumentProvisionAttemptEvidence(BaseTypedRecord):
             "start_key": self.start_key,
             "phase": self.phase,
             "entry_recorded": self.entry_recorded,
-            "authority_status": self.authority_status,
+            "authority_status": self.authority_status.to_wire(),
             "staged_document_status": self.staged_document_status,
             "object_status": self.object_status,
             "document_row_status": self.document_row_status,
@@ -767,8 +786,8 @@ class ReferenceDocumentProvisionAttemptEvidence(BaseTypedRecord):
             start_key=_string(values["start_key"], "start_key"),
             phase=_string(values["phase"], "phase"),
             entry_recorded=_boolean(values["entry_recorded"], "entry_recorded"),
-            authority_status=_string(
-                values["authority_status"], "authority_status"
+            authority_status=AuthorityStatus.from_wire(
+                _string(values["authority_status"], "authority_status")
             ),
             staged_document_status=_string(
                 values["staged_document_status"], "staged_document_status"
@@ -828,6 +847,7 @@ def derive_start_key(
 
 __all__ = (
     "ReferenceDocumentProvisionAttemptEvidence",
+    "AuthorityStatus",
     "ReferenceDocumentProvisionIntentReference",
     "ReferenceDocumentProvisionPartialEffect",
     "ReferenceDocumentProvisionReceipt",

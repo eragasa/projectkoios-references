@@ -23,14 +23,13 @@ from projectkoios.workflow.compilation.execution_plan_bindings import (
 from projectkoios.workflow.sdk.task.effectful import (
     EffectfulTaskMethodImplementationManifest,
 )
-
-from experimental.references_workflow.owner_fixture.reference.document.provision.backend import (
+from references_workflow.documents.pdf.provision.backend import (
     SqliteSha256ReferenceDocumentProvisionBackend,
 )
-from experimental.references_workflow.owner_fixture.reference.document.provision.descriptor import (
+from references_workflow.documents.pdf.provision.descriptor import (
     descriptor,
 )
-from experimental.references_workflow.owner_fixture.reference.document.provision.host import (
+from references_workflow.documents.pdf.provision.host import (
     ReferenceDocumentProvisionHost,
     ReferenceDocumentProvisionRuntime,
 )

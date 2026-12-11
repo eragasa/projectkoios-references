@@ -36,23 +36,22 @@ from projectkoios.references.filesystem.root.preflight.storage import (
 from projectkoios.workflow.compilation.execution_plan_bindings import (
     WorkflowEffectfulTaskMethodImplementationBinding,
 )
-
-from experimental.references_workflow.owner_fixture.reference.document.provision.backend import (
+from references_workflow.documents.pdf.provision.backend import (
     SqliteSha256ReferenceDocumentProvisionBackend,
 )
-from experimental.references_workflow.owner_fixture.reference.document.provision.contracts import (
+from references_workflow.documents.pdf.provision.contracts import (
     RetainedReferenceDocumentProvisionRequest,
 )
-from experimental.references_workflow.owner_fixture.reference.document.provision.descriptor import (
+from references_workflow.documents.pdf.provision.descriptor import (
     binding,
 )
-from experimental.references_workflow.owner_fixture.reference.document.provision.host import (
+from references_workflow.documents.pdf.provision.host import (
     ReferenceDocumentProvisionAuthority,
     ReferenceDocumentProvisionHost,
     ReferenceDocumentProvisionRuntime,
     StagedReferenceDocumentReader,
 )
-from experimental.references_workflow.owner_fixture.reference.document.provision.persistence import (
+from references_workflow.documents.pdf.provision.persistence import (
     ReferenceDocumentProvisionAttemptStore,
 )
 
@@ -146,8 +145,8 @@ def _authorized_root(path: Path, *, alias: str) -> AuthorizedRoot:
 def fixture_source_bundle_sha256(*, repository_root: Path) -> str:
     """Hash the exact fixture source inventory as one canonical bundle."""
     source = (
-        repository_root
-        / "experimental/references_workflow/owner_fixture/reference/document/provision"
+        repository_root / "experimental/references_workflow/python/src/"
+        "references_workflow/documents/pdf/provision"
     )
     digest = sha256()
     for path in sorted(source.glob("*.py"), key=lambda item: item.name):
@@ -208,14 +207,15 @@ def provision_fixture(
         repository=repository,
         max_pdf_bytes=1024 * 1024,
     )
-    attempt_store = ReferenceDocumentProvisionAttemptStore(
-        path=tmp_path / "attempts" / "workflow-attempts.sqlite3"
-    )
-    attempt_store.initialize()
     source_digest = fixture_source_bundle_sha256(
         repository_root=repository_root
     )
     workflow_binding = binding(distribution_sha256=source_digest)
+    attempt_store = ReferenceDocumentProvisionAttemptStore(
+        path=tmp_path / "attempts" / "workflow-attempts.sqlite3",
+        binding_content_identity=workflow_binding.content_identity,
+    )
+    attempt_store.initialize()
     host = ReferenceDocumentProvisionHost(
         binding=workflow_binding,
         store=attempt_store,

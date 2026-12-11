@@ -11,6 +11,7 @@ from projectkoios.references.adapters.sql.sqlite import (
 from projectkoios.references.filesystem.root.capability import AuthorizedRoot
 
 from .contracts import (
+    AuthorityStatus,
     ReferenceDocumentProvisionAttemptEvidence,
     RetainedReferenceDocumentProvisionRequest,
 )
@@ -72,7 +73,7 @@ class SqliteSha256ReferenceDocumentProvisionObserver:
         request: RetainedReferenceDocumentProvisionRequest,
         phase: str,
         entry_recorded: bool,
-        authority_status: str,
+        authority_status: AuthorityStatus,
         staged_document_status: str,
         prior_ambiguous_outcome_identity: str | None = None,
     ) -> ReferenceDocumentProvisionObservation:

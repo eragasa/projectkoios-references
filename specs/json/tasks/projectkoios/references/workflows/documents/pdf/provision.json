@@ -4,70 +4,70 @@
   "document_id": "projectkoios.tasks.references.workflows.documents.pdf.provision",
   "document_version": "0.1.0",
   "status": "Draft",
-  "title": "Exercise reference-document provision through an effectful Workflow owner fixture",
+  "title": "Exercise reference-PDF provision through an effectful Workflow integration",
   "purpose": "Provide bounded non-production software evidence that Workflow can invoke, retain, replay, and query-reconcile the References-owned ProvideReferencePdf.provide operation without transferring document, storage, catalog, acceptance, publication, or production authority.",
   "source_materials": [
     {
       "source_id": "owner-fixture-contract",
       "role": "requirements_source",
-      "repository_path": "experimental/references_workflow/owner_fixture/reference/document/provision/README.md",
-      "sha256": "882fae074c2407ed3888fd23c73015f32b4e72229117b0dde1401e874f24d265",
-      "byte_count": 2867
+      "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/README.md",
+      "sha256": "cefd4702cfe12a9ded4230c1243c66fc8e495db631a164d1c794dd824dcbeba4",
+      "byte_count": 3053
     },
     {
       "source_id": "canonical-retained-records",
       "role": "requirements_source",
-      "repository_path": "experimental/references_workflow/owner_fixture/reference/document/provision/contracts.py",
-      "sha256": "317bc774ec890a686e57e158ad23276a90b803dbe31ade7d49557bfbe31080ae",
-      "byte_count": 32129
+      "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/contracts.py",
+      "sha256": "fc122589ab43bb91ea5e230be36925d044af5b7b424bacb95e7b48ba07249a98",
+      "byte_count": 32702
     },
     {
       "source_id": "workflow-effectful-declaration",
       "role": "requirements_source",
-      "repository_path": "experimental/references_workflow/owner_fixture/reference/document/provision/descriptor.py",
+      "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/descriptor.py",
       "sha256": "bd850e4a3fd1c750927d1533039a890c968282e711bc7d65a314e5bffe46224c",
       "byte_count": 9260
     },
     {
       "source_id": "exact-owner-backend",
       "role": "requirements_source",
-      "repository_path": "experimental/references_workflow/owner_fixture/reference/document/provision/backend.py",
+      "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/backend.py",
       "sha256": "c58af568a051462543aae1b66ed611722026fca4875bdb672dfdef191ec71997",
       "byte_count": 2481
     },
     {
       "source_id": "owner-host-operation",
       "role": "requirements_source",
-      "repository_path": "experimental/references_workflow/owner_fixture/reference/document/provision/host.py",
-      "sha256": "843068ae3b526637fb8fe5a92b2d76c41be1396511fb7d23e6effd9db0ecd389",
-      "byte_count": 26872
+      "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/host.py",
+      "sha256": "dc416a81fab6c7b43dbc06aa2c24c98c176926fabb6b2f4f3dc177ae75418d67",
+      "byte_count": 27809
     },
     {
       "source_id": "query-only-owner-observer",
       "role": "requirements_source",
-      "repository_path": "experimental/references_workflow/owner_fixture/reference/document/provision/observation.py",
-      "sha256": "469c8acc753ca93d9d362c38038cb6a842bb03a617d1e2d42da44b97faecb054",
-      "byte_count": 9186
+      "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/observation.py",
+      "sha256": "ab1a269d4968abfc00aa2069ca3480ced61f3664e7f25427b1fca7784bd23da8",
+      "byte_count": 9219
     },
     {
       "source_id": "durable-attempt-store",
       "role": "requirements_source",
-      "repository_path": "experimental/references_workflow/owner_fixture/reference/document/provision/persistence.py",
-      "sha256": "c199618a0533f011fc0691967032166a51883ad80f60e185b3bc9db60b5358ed",
-      "byte_count": 18272
+      "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/persistence.py",
+      "sha256": "8dd31291d6b3bdec0e554472673ff0f5f52b7f20c982736d669156820da9a831",
+      "byte_count": 23408
     },
     {
       "source_id": "authoritative-consumer-pins",
       "role": "requirements_source",
       "repository_path": "pyproject.toml",
-      "sha256": "58902a3fa3771b3b5388eb9ea376c4aa97d2a1aa994db909dacd983601c95196",
-      "byte_count": 1914
+      "sha256": "74cc8ee9ba2fd4f591f5b6bb7554bc4860f46175ed4c7da9d5d8ac2d1d232d61",
+      "byte_count": 2005
     }
   ],
   "tasks": [
     {
       "task_id": "declare-effectful-owner-contract",
-      "title": "Declare the reference-PDF effectful owner contract",
+      "title": "Declare the reference-PDF effectful integration contract",
       "objective": "Bind the exact References PDF provision operation to bounded canonical Workflow records without exposing document bytes, paths, capabilities, credentials, or provider data.",
       "inputs": [
         "The authoritative Workflow runtime and SDK pins, the document-named References owner operation, and the bounded non-production fixture contract."
@@ -112,7 +112,7 @@
     },
     {
       "task_id": "implement-effectful-owner-fixture",
-      "title": "Implement the reference-document provision effectful owner fixture",
+      "title": "Implement the reference-PDF provision effectful integration",
       "objective": "Exercise the exact document-named ProvideReferencePdf.provide owner operation with Workflow effectful task-method records, durable intent and outcomes, deterministic replay, and query-only reconciliation against the exact SQLite and SHA-256 backend.",
       "inputs": [
         "A synthetic local PDF staged behind an opaque observation identity, a retained SHA-256 and byte size, exact collection and citekey values, exact capability identities, and the authoritative Workflow consumer pins."
@@ -122,9 +122,9 @@
       ],
       "changes": [
         "Declare one TaskMethodRouteKind.EFFECTFUL descriptor, manifest, selection, and execution binding for projectkoios.references.document.reference.intake.provide-pdf@1.",
-        "Atomically claim start and effect entry, revalidate staged document bytes before entry, persist exact canonical intent before invocation, and invoke only ProvideReferencePdf.provide through constructor-injected owner capabilities.",
+        "Validate and bound the exact owner request before start claim, atomically claim start and effect entry, revalidate staged document bytes before entry, persist exact canonical intent before invocation, and invoke only ProvideReferencePdf.provide through constructor-injected owner capabilities.",
         "Construct invocation and observation together from the same exact AuthorizedRoot and SqliteDocumentReferenceStore capabilities and reject backend substitution before start claim or effect entry.",
-        "Retain closed outcomes for bound, already-bound, received-unbound, known-not-applied, ambiguous, and pre-entry rejection states across process restart.",
+        "Cross-validate request, start-key, intent, evidence, and outcome correlations on durable load and retain closed outcomes across process restart.",
         "Block automatic redispatch after any retained conclusive or ambiguous outcome and permit later uncertainty resolution only through query-only reconciliation.",
         "Use synthetic local percent-PDF fixtures and exclude raw PDF bytes, paths, credentials, provider bodies, URLs, and live capabilities from Workflow tokens."
       ],
@@ -132,11 +132,11 @@
         "The exact Workflow descriptor, manifest, selection, binding, payload limits, and canonical JSON identities validate against the pinned SDK.",
         "Intent is durable before entry; an exact repeated start returns retained outcome bytes without opening staged input or invoking the owner operation again.",
         "An already-entered attempt without an outcome routes through query-only reconciliation, and concurrent starts produce one staged-input open and one effect entry.",
-        "Changed staged bytes, capability substitution, authority denial, stable-target request collision, and cancellation reject before effect entry.",
+        "Invalid owner requests, changed staged bytes, capability substitution, authority denial, stable-target request collision, and cancellation reject before effect entry.",
         "BOUND and ALREADY_BOUND map to SUCCEEDED; RECEIVED_UNBOUND and conclusive partial application map to FAILED_AFTER_APPLY.",
-        "Conclusive absence maps to KNOWN_NOT_APPLIED; unavailable, contradictory, or insufficient evidence maps to AMBIGUOUS and blocks start redispatch.",
-        "Response loss and process restart are resolved by exact backend observation; later conclusive evidence may supersede ambiguity while retaining the prior ambiguous outcome identity.",
-        "Query-only recovery cannot invoke, bind, repair, delete, roll back, accept, promote, publish, release, or deploy.",
+        "Conclusive exact absence maps to KNOWN_NOT_APPLIED; unavailable, contradictory, or insufficient evidence maps to AMBIGUOUS and blocks start redispatch.",
+        "Response loss yields success only when exact pre-entry evidence supports the receipt and binding dispositions; otherwise it remains AMBIGUOUS.",
+        "Cancellation records authority as not observed unless it is actually revalidated, and query-only recovery cannot invoke, bind, repair, delete, roll back, accept, promote, publish, release, or deploy.",
         "Focused tests, full References and Workflow-pilot tests, Ruff, formatting, strict MyPy, generated-document checks, lock checks, workspace gates, isolated wheel co-installation, and Git diff checks pass."
       ],
       "non_goals": [
@@ -186,7 +186,7 @@
       "title": "Verify replay and query-only reconciliation",
       "objective": "Provide focused software evidence that exact replay cannot redispatch effects and that restart recovery classifies only conclusively observed SQLite/SHA-256 owner state.",
       "inputs": [
-        "The implemented effectful owner fixture and synthetic local percent-PDF test documents."
+        "The implemented effectful reference-PDF integration and synthetic local percent-PDF test documents."
       ],
       "outputs": [
         "Focused contract, host, persistence, restart, ambiguity, collision, cancellation, partial-effect, and Workflow-binding tests."
@@ -248,7 +248,7 @@
       "prerequisite_task_id": "implement-effectful-owner-fixture",
       "prerequisite_output": "Canonical path-free Workflow input, evidence, success, partial-effect, and rejection records with durable SQLite attempt history and focused software evidence.",
       "dependent_task_id": "verify-replay-and-query-reconciliation",
-      "dependent_input": "The implemented effectful owner fixture and synthetic local percent-PDF test documents.",
+      "dependent_input": "The implemented effectful reference-PDF integration and synthetic local percent-PDF test documents.",
       "rationale": "Recovery tests must exercise the exact implemented durable host and observer behavior."
     }
   ]

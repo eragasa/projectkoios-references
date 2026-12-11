@@ -10,21 +10,27 @@ from threading import Event
 from typing import BinaryIO
 
 import pytest
+from projectkoios.workflow.runtime.effectful_task_methods import (
+    construct_effectful_task_method_intent,
+)
 from projectkoios.workflow.sdk.lifecycle.effectful import (
     EffectfulTaskMethodOutcomeKind,
 )
-
-from experimental.references_workflow.owner_fixture.reference.document.provision.contracts import (
+from references_workflow.documents.pdf.provision.contracts import (
     ReferenceDocumentProvisionAttemptEvidence,
+    ReferenceDocumentProvisionIntentReference,
     ReferenceDocumentProvisionReceipt,
 )
-from experimental.references_workflow.owner_fixture.reference.document.provision.host import (
+from references_workflow.documents.pdf.provision.descriptor import (
+    inline_input,
+)
+from references_workflow.documents.pdf.provision.host import (
     PreparedReferenceDocumentProvisionAttempt,
     ReferenceDocumentProvisionHost,
     SimulatedProvisionProcessCrash,
     StagedReferenceDocumentReader,
 )
-from experimental.references_workflow.owner_fixture.reference.document.provision.persistence import (
+from references_workflow.documents.pdf.provision.persistence import (
     ProvisionAttemptStateError,
     ReferenceDocumentProvisionAttemptStore,
 )
@@ -70,7 +76,10 @@ def _restarted_host(
     provision_fixture: ProvisionFixture,
 ) -> ReferenceDocumentProvisionHost:
     store = ReferenceDocumentProvisionAttemptStore(
-        path=provision_fixture.attempt_store.path
+        path=provision_fixture.attempt_store.path,
+        binding_content_identity=(
+            provision_fixture.workflow_binding.content_identity
+        ),
     )
     store.initialize()
     return ReferenceDocumentProvisionHost(
@@ -95,6 +104,27 @@ def test__recovery__crash_before_entry_is_known_not_applied(
 
     assert outcome.kind is EffectfulTaskMethodOutcomeKind.KNOWN_NOT_APPLIED
     assert outcome.reason_codes == ("effect-entry-not-recorded",)
+    assert provision_fixture.staged_reader.open_count == 0
+
+
+def test__recovery__entered_exact_absence_is_known_not_applied(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    prepared = _prepare(provision_fixture)
+    assert provision_fixture.attempt_store.claim_start(
+        start_key=prepared.start_key
+    )
+    assert provision_fixture.attempt_store.claim_entry(
+        start_key=prepared.start_key
+    )
+
+    outcome = provision_fixture.host.reconcile(
+        start_key=prepared.start_key,
+        runtime=provision_fixture.runtime,
+    )
+
+    assert outcome.kind is EffectfulTaskMethodOutcomeKind.KNOWN_NOT_APPLIED
+    assert outcome.reason_codes == ("owner-state-absent",)
     assert provision_fixture.staged_reader.open_count == 0
 
 
@@ -168,6 +198,51 @@ def test__recovery__response_loss_reconstructs_success_after_restart(
     assert outcome.kind is EffectfulTaskMethodOutcomeKind.SUCCEEDED
     assert receipt.provision_status == "bound"
     assert receipt.receipt_disposition == "received"
+    assert provision_fixture.staged_reader.open_count == opened
+
+
+def test__recovery__unavailable_pre_evidence_keeps_response_loss_ambiguous(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    prepared = _prepare(provision_fixture)
+
+    def crash_after_owner_result(_result: object) -> None:
+        raise SimulatedProvisionProcessCrash()
+
+    with pytest.raises(SimulatedProvisionProcessCrash):
+        provision_fixture.host.start(
+            start_key=prepared.start_key,
+            runtime=replace(
+                provision_fixture.runtime,
+                after_invoke=crash_after_owner_result,
+            ),
+        )
+    attempt = provision_fixture.attempt_store.load(start_key=prepared.start_key)
+    pre = provision_fixture.attempt_store.latest_pre_entry_observation(attempt)
+    assert pre is not None
+    unavailable = replace(
+        pre,
+        object_status="unavailable",
+        document_row_status="unavailable",
+        receipt_status="unavailable",
+        binding_status="unavailable",
+        receipt_id=None,
+        binding_id=None,
+        reasons=("synthetic-pre-observation-unavailable",),
+    )
+    provision_fixture.attempt_store.append_observation(
+        start_key=prepared.start_key,
+        evidence=unavailable,
+    )
+    opened = provision_fixture.staged_reader.open_count
+
+    outcome = _restarted_host(provision_fixture).reconcile(
+        start_key=prepared.start_key,
+        runtime=provision_fixture.runtime,
+    )
+
+    assert outcome.kind is EffectfulTaskMethodOutcomeKind.AMBIGUOUS
+    assert outcome.reason_codes == ("success-disposition-inconclusive",)
     assert provision_fixture.staged_reader.open_count == opened
 
 
@@ -338,6 +413,168 @@ def test__recovery__cancellation_after_entry_is_forbidden(
             start_key=prepared.start_key,
             runtime=provision_fixture.runtime,
         )
+
+
+def test__recovery__canonical_request_contradiction_fails_closed(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    prepared = _prepare(provision_fixture)
+    retained = provision_fixture.attempt_store.load(
+        start_key=prepared.start_key
+    )
+    changed = replace(
+        retained.request,
+        source_link="https://example.test/changed-source.pdf",
+    )
+    connection = sqlite3.connect(provision_fixture.attempt_store.path)
+    try:
+        connection.execute(
+            "UPDATE provision_attempts SET request_sha256 = ?, "
+            "request_json = ? WHERE start_key = ?",
+            (
+                changed.request_sha256,
+                changed.to_json(),
+                prepared.start_key,
+            ),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    with pytest.raises(ProvisionAttemptStateError, match="contradicts"):
+        provision_fixture.attempt_store.load(start_key=prepared.start_key)
+
+
+def test__recovery__canonical_intent_input_contradiction_fails_closed(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    prepared = _prepare(provision_fixture)
+    retained = provision_fixture.attempt_store.load(
+        start_key=prepared.start_key
+    )
+    changed_request = replace(
+        retained.request,
+        staged_document_observation_id="staged-document:other-observation",
+    )
+    changed_intent = replace(
+        retained.intent,
+        inputs=(
+            inline_input(
+                ReferenceDocumentProvisionIntentReference.from_request(
+                    changed_request
+                )
+            ),
+        ),
+    )
+    connection = sqlite3.connect(provision_fixture.attempt_store.path)
+    try:
+        connection.execute(
+            "UPDATE provision_attempts SET intent_content_identity = ?, "
+            "intent_json = ? WHERE start_key = ?",
+            (
+                changed_intent.content_identity,
+                changed_intent.to_json(),
+                prepared.start_key,
+            ),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    with pytest.raises(ProvisionAttemptStateError, match="contradicts"):
+        provision_fixture.attempt_store.load(start_key=prepared.start_key)
+
+
+def test__recovery__canonical_binding_contradiction_fails_closed(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    prepared = _prepare(provision_fixture)
+    retained = provision_fixture.attempt_store.load(
+        start_key=prepared.start_key
+    )
+    substituted_binding = replace(
+        provision_fixture.workflow_binding,
+        task_path=("substituted-reference-pdf-provision",),
+    )
+    changed_intent = construct_effectful_task_method_intent(
+        binding=substituted_binding,
+        occurrence_identifier=retained.intent.occurrence_identifier,
+        attempt_identifier=retained.intent.attempt_identifier,
+        attempt_ordinal=retained.intent.attempt_ordinal,
+        inputs=retained.intent.inputs,
+    )
+    connection = sqlite3.connect(provision_fixture.attempt_store.path)
+    try:
+        connection.execute(
+            "UPDATE provision_attempts SET intent_content_identity = ?, "
+            "intent_json = ? WHERE start_key = ?",
+            (
+                changed_intent.content_identity,
+                changed_intent.to_json(),
+                prepared.start_key,
+            ),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    with pytest.raises(ProvisionAttemptStateError, match="contradict"):
+        provision_fixture.attempt_store.load(start_key=prepared.start_key)
+
+
+def test__recovery__canonical_evidence_contradiction_fails_closed(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    prepared = _prepare(provision_fixture)
+    provision_fixture.host.start(
+        start_key=prepared.start_key,
+        runtime=provision_fixture.runtime,
+    )
+    retained = provision_fixture.attempt_store.load(
+        start_key=prepared.start_key
+    )
+    evidence = retained.observations[-1]
+    changed = replace(evidence, phase="reconciliation")
+    connection = sqlite3.connect(provision_fixture.attempt_store.path)
+    try:
+        connection.execute(
+            "UPDATE provision_observations SET evidence_json = ? "
+            "WHERE evidence_id = ?",
+            (changed.to_json(), evidence.evidence_id),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    with pytest.raises(ProvisionAttemptStateError, match="observation"):
+        provision_fixture.attempt_store.load(start_key=prepared.start_key)
+
+
+def test__recovery__canonical_outcome_contradiction_fails_closed(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    prepared = _prepare(provision_fixture)
+    outcome = provision_fixture.host.start(
+        start_key=prepared.start_key,
+        runtime=provision_fixture.runtime,
+    )
+    changed = replace(
+        outcome,
+        occurrence_identifier="contradictory-occurrence",
+    )
+    connection = sqlite3.connect(provision_fixture.attempt_store.path)
+    try:
+        connection.execute(
+            "UPDATE provision_outcomes SET outcome_json = ? "
+            "WHERE outcome_content_identity = ?",
+            (changed.to_json(), outcome.content_identity),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    with pytest.raises(ProvisionAttemptStateError, match="outcome"):
+        provision_fixture.attempt_store.load(start_key=prepared.start_key)
 
 
 def test__recovery__tampered_retained_intent_fails_closed(

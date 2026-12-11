@@ -1,4 +1,4 @@
-"""Bounded host coordinator for the document-provision owner fixture."""
+"""Bounded host coordinator for reference-PDF provision."""
 
 from __future__ import annotations
 
@@ -34,6 +34,7 @@ from projectkoios.workflow.sdk.lifecycle.effectful import (
 
 from .backend import SqliteSha256ReferenceDocumentProvisionBackend
 from .contracts import (
+    AuthorityStatus,
     ReferenceDocumentProvisionIntentReference,
     ReferenceDocumentProvisionPartialEffect,
     ReferenceDocumentProvisionReceipt,
@@ -224,7 +225,7 @@ class ReferenceDocumentProvisionHost:
                 request=attempt.request,
                 phase="pre-entry",
                 entry_recorded=False,
-                authority_status="rejected",
+                authority_status=AuthorityStatus.REJECTED,
                 staged_document_status="not-observed",
             )
             return self._retain_reason_outcome(
@@ -245,7 +246,7 @@ class ReferenceDocumentProvisionHost:
                 request=attempt.request,
                 phase="pre-entry",
                 entry_recorded=False,
-                authority_status="authorized",
+                authority_status=AuthorityStatus.AUTHORIZED,
                 staged_document_status="conflict",
             )
             return self._retain_reason_outcome(
@@ -261,7 +262,7 @@ class ReferenceDocumentProvisionHost:
                 request=attempt.request,
                 phase="pre-entry",
                 entry_recorded=False,
-                authority_status="authorized",
+                authority_status=AuthorityStatus.AUTHORIZED,
                 staged_document_status="exact",
             )
             self._store.append_observation(
@@ -289,7 +290,7 @@ class ReferenceDocumentProvisionHost:
                     request=attempt.request,
                     phase="post-entry",
                     entry_recorded=True,
-                    authority_status="authorized",
+                    authority_status=AuthorityStatus.AUTHORIZED,
                     staged_document_status="exact",
                 )
                 return self._retain_observed_outcome(
@@ -303,7 +304,7 @@ class ReferenceDocumentProvisionHost:
             request=attempt.request,
             phase="post-entry",
             entry_recorded=True,
-            authority_status="authorized",
+            authority_status=AuthorityStatus.AUTHORIZED,
             staged_document_status="exact",
         )
         return self._retain_observed_outcome(
@@ -332,9 +333,9 @@ class ReferenceDocumentProvisionHost:
             phase="reconciliation",
             entry_recorded=attempt.entry_recorded,
             authority_status=(
-                "authorized"
+                AuthorityStatus.AUTHORIZED
                 if runtime.authority.admits(request=attempt.request)
-                else "rejected"
+                else AuthorityStatus.REJECTED
             ),
             staged_document_status="not-observed",
             prior_ambiguous_outcome_identity=(
@@ -383,7 +384,7 @@ class ReferenceDocumentProvisionHost:
             request=attempt.request,
             phase="cancellation",
             entry_recorded=False,
-            authority_status="authorized",
+            authority_status=AuthorityStatus.NOT_OBSERVED,
             staged_document_status="not-observed",
         )
         return self._retain_reason_outcome(
@@ -415,6 +416,13 @@ class ReferenceDocumentProvisionHost:
                 observation=observation,
                 result=result,
             )
+            if receipt is None:
+                return self._retain_reason_outcome(
+                    attempt=attempt,
+                    observation=observation,
+                    kind=EffectfulTaskMethodOutcomeKind.AMBIGUOUS,
+                    reasons=("success-disposition-inconclusive",),
+                )
             outcome = EffectfulTaskMethodOutcome(
                 intent_content_identity=attempt.intent.content_identity,
                 occurrence_identifier=attempt.intent.occurrence_identifier,
@@ -443,6 +451,13 @@ class ReferenceDocumentProvisionHost:
                 observation=observation,
                 error_kind="reference-document-partial-effect",
                 result=result,
+            )
+        if observation.classification == "absent":
+            return self._retain_reason_outcome(
+                attempt=attempt,
+                observation=observation,
+                kind=EffectfulTaskMethodOutcomeKind.KNOWN_NOT_APPLIED,
+                reasons=("owner-state-absent",),
             )
         return self._retain_reason_outcome(
             attempt=attempt,
@@ -550,7 +565,7 @@ class ReferenceDocumentProvisionHost:
         attempt: PersistedProvisionAttempt,
         observation: ReferenceDocumentProvisionObservation,
         result: ProvideReferencePdfResult | None,
-    ) -> ReferenceDocumentProvisionReceipt:
+    ) -> ReferenceDocumentProvisionReceipt | None:
         if result is not None:
             if result.binding is None:
                 raise ProvisionAttemptStateError(
@@ -563,9 +578,15 @@ class ReferenceDocumentProvisionHost:
         else:
             pre = self._store.latest_pre_entry_observation(attempt)
             if pre is None:
-                raise ProvisionAttemptStateError(
-                    "response-loss recovery lacks pre-entry evidence"
-                )
+                return None
+            statuses = (
+                pre.object_status,
+                pre.document_row_status,
+                pre.receipt_status,
+                pre.binding_status,
+            )
+            if any(status not in {"absent", "exact"} for status in statuses):
+                return None
             if (
                 pre.object_status == "absent"
                 or pre.document_row_status == "absent"
