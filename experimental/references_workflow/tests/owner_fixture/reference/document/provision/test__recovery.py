@@ -3,33 +3,13 @@
 # Deep owner-package imports are intentionally explicit in this fixture.
 # ruff: noqa: E501
 
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from threading import Event
+from typing import BinaryIO
 
 import pytest
-from projectkoios.references.adapters.filesystem.sha256_pdf_object_store import (
-    Sha256PdfObjectStore,
-)
-from projectkoios.references.document.reference.bindings.explicit.action import (
-    BindPdfToReference,
-)
-from projectkoios.references.document.reference.documents.pdf.stored import (
-    StoredPdfObject,
-)
-from projectkoios.references.document.reference.documents.receipt.action import (
-    ReceivePdf,
-)
-from projectkoios.references.document.reference.documents.receipt.effect import (
-    ReceiptRecordEffect,
-)
-from projectkoios.references.document.reference.documents.receipt.repository import (
-    PdfReceiptRepository,
-)
-from projectkoios.references.document.reference.errors import (
-    DocumentReferenceStoreError,
-)
-from projectkoios.references.document.reference.intake.action import (
-    ProvideReferencePdf,
-)
 from projectkoios.workflow.sdk.lifecycle.effectful import (
     EffectfulTaskMethodOutcomeKind,
 )
@@ -42,26 +22,35 @@ from experimental.references_workflow.owner_fixture.reference.document.provision
     PreparedReferenceDocumentProvisionAttempt,
     ReferenceDocumentProvisionHost,
     SimulatedProvisionProcessCrash,
+    StagedReferenceDocumentReader,
 )
 from experimental.references_workflow.owner_fixture.reference.document.provision.persistence import (
     ProvisionAttemptStateError,
     ReferenceDocumentProvisionAttemptStore,
 )
 
-from .conftest import ProvisionFixture
+from .conftest import (
+    _PDF_ONE,
+    FixtureStagedDocumentReader,
+    ProvisionFixture,
+)
 
 
-class _FailingReceiptRepository(PdfReceiptRepository):
-    """Fail after the object store has durably accepted the document."""
+class _BlockingStagedDocumentReader(StagedReferenceDocumentReader):
+    """Hold the sole claimed start open while a concurrent start races."""
 
-    def record_pdf_receipt(
-        self,
-        *,
-        document: StoredPdfObject,
-        source_link: str | None,
-    ) -> ReceiptRecordEffect:
-        del document, source_link
-        raise DocumentReferenceStoreError("synthetic receipt commit failure")
+    def __init__(self, *, delegate: FixtureStagedDocumentReader) -> None:
+        self._delegate = delegate
+        self.entered = Event()
+        self.release = Event()
+        self.open_count = 0
+
+    def open_document(self, *, observation_id: str) -> BinaryIO:
+        self.open_count += 1
+        self.entered.set()
+        if not self.release.wait(timeout=5.0):
+            raise TimeoutError("concurrent start test did not release input")
+        return self._delegate.open_document(observation_id=observation_id)
 
 
 def _prepare(
@@ -87,6 +76,9 @@ def _restarted_host(
     return ReferenceDocumentProvisionHost(
         binding=provision_fixture.workflow_binding,
         store=store,
+        backend=provision_fixture.backend,
+        object_store_capability_id="fixture.document-object-store.v1",
+        repository_capability_id="fixture.document-reference-store.v1",
     )
 
 
@@ -109,31 +101,33 @@ def test__recovery__crash_before_entry_is_known_not_applied(
 def test__recovery__object_without_receipt_is_failed_after_apply(
     provision_fixture: ProvisionFixture,
 ) -> None:
-    prepared = _prepare(provision_fixture)
-    failing_receive = ReceivePdf(
-        objects=Sha256PdfObjectStore(
-            root=provision_fixture.object_root,
-            max_pdf_bytes=1024 * 1024,
-        ),
-        repository=_FailingReceiptRepository(),
+    request = provision_fixture.request()
+    prepared = provision_fixture.host.prepare(
+        request=request,
+        occurrence_identifier="object-only-occurrence",
+        attempt_identifier="object-only-attempt",
+        attempt_ordinal=0,
     )
-    failing_provide = ProvideReferencePdf(
-        receive=failing_receive,
-        bind=BindPdfToReference(repository=provision_fixture.repository),
+    assert provision_fixture.attempt_store.claim_start(
+        start_key=prepared.start_key
     )
-    runtime = replace(provision_fixture.runtime, provide=failing_provide)
+    assert provision_fixture.attempt_store.claim_entry(
+        start_key=prepared.start_key
+    )
+    object_path = (
+        provision_fixture.root / "objects" / f"{request.document_sha256}.pdf"
+    )
+    object_path.write_bytes(_PDF_ONE)
 
-    outcome = provision_fixture.host.start(
+    outcome = provision_fixture.host.reconcile(
         start_key=prepared.start_key,
-        runtime=runtime,
+        runtime=provision_fixture.runtime,
     )
 
     assert outcome.kind is EffectfulTaskMethodOutcomeKind.FAILED_AFTER_APPLY
     assert outcome.error_code == "reference-document-partial-effect"
     assert (
-        provision_fixture.root
-        / "objects"
-        / f"{provision_fixture.request().document_sha256}.pdf"
+        provision_fixture.root / "objects" / f"{request.document_sha256}.pdf"
     ).is_file()
 
 
@@ -161,8 +155,9 @@ def test__recovery__response_loss_reconstructs_success_after_restart(
     assert retained.entry_recorded is True
     assert retained.outcomes == ()
 
+    opened = provision_fixture.staged_reader.open_count
     restarted = _restarted_host(provision_fixture)
-    outcome = restarted.reconcile(
+    outcome = restarted.start(
         start_key=prepared.start_key,
         runtime=provision_fixture.runtime,
     )
@@ -173,6 +168,72 @@ def test__recovery__response_loss_reconstructs_success_after_restart(
     assert outcome.kind is EffectfulTaskMethodOutcomeKind.SUCCEEDED
     assert receipt.provision_status == "bound"
     assert receipt.receipt_disposition == "received"
+    assert provision_fixture.staged_reader.open_count == opened
+
+
+def test__recovery__effect_entry_claim_is_atomic(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    prepared = _prepare(provision_fixture)
+    assert provision_fixture.attempt_store.claim_start(
+        start_key=prepared.start_key
+    )
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        claims = tuple(
+            executor.map(
+                lambda _index: provision_fixture.attempt_store.claim_entry(
+                    start_key=prepared.start_key
+                ),
+                range(2),
+            )
+        )
+
+    assert tuple(sorted(claims)) == (False, True)
+    retained = provision_fixture.attempt_store.load(
+        start_key=prepared.start_key
+    )
+    assert retained.entry_recorded is True
+
+
+def test__recovery__concurrent_start_has_one_reader_and_one_owner_entry(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    prepared = _prepare(provision_fixture)
+    reader = _BlockingStagedDocumentReader(
+        delegate=provision_fixture.staged_reader
+    )
+    runtime = replace(provision_fixture.runtime, staged_documents=reader)
+
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        first = executor.submit(
+            provision_fixture.host.start,
+            start_key=prepared.start_key,
+            runtime=runtime,
+        )
+        assert reader.entered.wait(timeout=5.0)
+        try:
+            with pytest.raises(
+                ProvisionAttemptStateError,
+                match="already claimed|concurrently claimed",
+            ):
+                provision_fixture.host.start(
+                    start_key=prepared.start_key,
+                    runtime=runtime,
+                )
+        finally:
+            reader.release.set()
+        outcome = first.result(timeout=5.0)
+
+    assert outcome.kind is EffectfulTaskMethodOutcomeKind.SUCCEEDED
+    assert reader.open_count == 1
+    assert provision_fixture.staged_reader.open_count == 1
+    retained = provision_fixture.attempt_store.load(
+        start_key=prepared.start_key
+    )
+    assert retained.start_claimed is True
+    assert retained.entry_recorded is True
+    assert retained.outcomes == (outcome,)
 
 
 def test__recovery__ambiguous_outcome_blocks_start_then_resolves_by_query(
@@ -236,7 +297,12 @@ def test__recovery__corrupt_observation_stays_ambiguous_and_never_redispatches(
         attempt_identifier="corrupt-attempt",
         attempt_ordinal=0,
     )
-    provision_fixture.attempt_store.mark_entry(start_key=prepared.start_key)
+    assert provision_fixture.attempt_store.claim_start(
+        start_key=prepared.start_key
+    )
+    assert provision_fixture.attempt_store.claim_entry(
+        start_key=prepared.start_key
+    )
     corrupt = (
         provision_fixture.root / "objects" / f"{request.document_sha256}.pdf"
     )
@@ -260,7 +326,12 @@ def test__recovery__cancellation_after_entry_is_forbidden(
     provision_fixture: ProvisionFixture,
 ) -> None:
     prepared = _prepare(provision_fixture)
-    provision_fixture.attempt_store.mark_entry(start_key=prepared.start_key)
+    assert provision_fixture.attempt_store.claim_start(
+        start_key=prepared.start_key
+    )
+    assert provision_fixture.attempt_store.claim_entry(
+        start_key=prepared.start_key
+    )
 
     with pytest.raises(ProvisionAttemptStateError, match="forbidden"):
         provision_fixture.host.cancel_before_entry(
@@ -273,8 +344,6 @@ def test__recovery__tampered_retained_intent_fails_closed(
     provision_fixture: ProvisionFixture,
 ) -> None:
     prepared = _prepare(provision_fixture)
-    import sqlite3
-
     connection = sqlite3.connect(provision_fixture.attempt_store.path)
     try:
         connection.execute(

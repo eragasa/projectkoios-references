@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.references.workflows.documents.pdf.provision`
 - Document version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `f3d8fe4af156a88383b3786e74f90e13613de29b22ebdbe92d3cf89716ba29dd`
+- Source SHA-256: `025449b7392bfb5ff1e119d02a41bc357ba37884a2663bf630c2f586efe8c666`
 
 ## Purpose
 
@@ -25,12 +25,13 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
-| `owner-fixture-contract` | experimental/references_workflow/owner_fixture/reference/document/provision/README.md | `865b28e086d2470453fb6de70069628ff9770b4390976b1b452daa101fbd8ee9` | 2756 |
+| `owner-fixture-contract` | experimental/references_workflow/owner_fixture/reference/document/provision/README.md | `882fae074c2407ed3888fd23c73015f32b4e72229117b0dde1401e874f24d265` | 2867 |
 | `canonical-retained-records` | experimental/references_workflow/owner_fixture/reference/document/provision/contracts.py | `317bc774ec890a686e57e158ad23276a90b803dbe31ade7d49557bfbe31080ae` | 32129 |
 | `workflow-effectful-declaration` | experimental/references_workflow/owner_fixture/reference/document/provision/descriptor.py | `bd850e4a3fd1c750927d1533039a890c968282e711bc7d65a314e5bffe46224c` | 9260 |
-| `owner-host-operation` | experimental/references_workflow/owner_fixture/reference/document/provision/host.py | `b4b5cb8a6e8807354806df36135dc045b7e8eb97fab23f0373be65ed5903a71b` | 25452 |
+| `exact-owner-backend` | experimental/references_workflow/owner_fixture/reference/document/provision/backend.py | `c58af568a051462543aae1b66ed611722026fca4875bdb672dfdef191ec71997` | 2481 |
+| `owner-host-operation` | experimental/references_workflow/owner_fixture/reference/document/provision/host.py | `843068ae3b526637fb8fe5a92b2d76c41be1396511fb7d23e6effd9db0ecd389` | 26872 |
 | `query-only-owner-observer` | experimental/references_workflow/owner_fixture/reference/document/provision/observation.py | `469c8acc753ca93d9d362c38038cb6a842bb03a617d1e2d42da44b97faecb054` | 9186 |
-| `durable-attempt-store` | experimental/references_workflow/owner_fixture/reference/document/provision/persistence.py | `64ac9c143831897e2366e82cf5da4498e5f4d1e1939bd24e94ab21c720a2b8ef` | 16726 |
+| `durable-attempt-store` | experimental/references_workflow/owner_fixture/reference/document/provision/persistence.py | `c199618a0533f011fc0691967032166a51883ad80f60e185b3bc9db60b5358ed` | 18272 |
 | `authoritative-consumer-pins` | pyproject.toml | `58902a3fa3771b3b5388eb9ea376c4aa97d2a1aa994db909dacd983601c95196` | 1914 |
 
 ## Tasks
@@ -74,7 +75,7 @@ Exercise the exact document-named ProvideReferencePdf.provide owner operation wi
 
 - Value: `bounded-effectful-owner-evidence`
 - Estimated size: `medium`
-- Requirements bindings: `owner-fixture-contract` (Exact non-production authority and outcome boundary), `canonical-retained-records` (Bounded canonical path-free retained records), `workflow-effectful-declaration` (Exact effectful descriptor, manifest, selection, and binding), `owner-host-operation` (Persist-before-entry invocation and deterministic replay), `query-only-owner-observer` (Exact backend observation and closed reconciliation classification), `durable-attempt-store` (Restart-safe intent, observation, and outcome retention), `authoritative-consumer-pins` (Authoritative Workflow runtime, SDK, and Project Koios revisions)
+- Requirements bindings: `owner-fixture-contract` (Exact non-production authority and outcome boundary), `canonical-retained-records` (Bounded canonical path-free retained records), `workflow-effectful-declaration` (Exact effectful descriptor, manifest, selection, and binding), `exact-owner-backend` (One constructor-bound invocation and observation backend), `owner-host-operation` (Atomic start and entry claims with deterministic replay), `query-only-owner-observer` (Exact backend observation and closed reconciliation classification), `durable-attempt-store` (Restart-safe intent, observation, and outcome retention), `authoritative-consumer-pins` (Authoritative Workflow runtime, SDK, and Project Koios revisions)
 
 #### Inputs
 
@@ -87,8 +88,8 @@ Exercise the exact document-named ProvideReferencePdf.provide owner operation wi
 #### Changes
 
 - Declare one TaskMethodRouteKind.EFFECTFUL descriptor, manifest, selection, and execution binding for projectkoios.references.document.reference.intake.provide-pdf@1.
-- Revalidate staged document bytes before entry, persist exact canonical intent before invocation, and invoke only ProvideReferencePdf.provide through constructor-injected owner capabilities.
-- Observe only the exact SqliteDocumentReferenceStore and Sha256PdfObjectStore backend and reject descriptor, capability, observer, or backend substitution.
+- Atomically claim start and effect entry, revalidate staged document bytes before entry, persist exact canonical intent before invocation, and invoke only ProvideReferencePdf.provide through constructor-injected owner capabilities.
+- Construct invocation and observation together from the same exact AuthorizedRoot and SqliteDocumentReferenceStore capabilities and reject backend substitution before start claim or effect entry.
 - Retain closed outcomes for bound, already-bound, received-unbound, known-not-applied, ambiguous, and pre-entry rejection states across process restart.
 - Block automatic redispatch after any retained conclusive or ambiguous outcome and permit later uncertainty resolution only through query-only reconciliation.
 - Use synthetic local percent-PDF fixtures and exclude raw PDF bytes, paths, credentials, provider bodies, URLs, and live capabilities from Workflow tokens.
@@ -97,6 +98,7 @@ Exercise the exact document-named ProvideReferencePdf.provide owner operation wi
 
 - The exact Workflow descriptor, manifest, selection, binding, payload limits, and canonical JSON identities validate against the pinned SDK.
 - Intent is durable before entry; an exact repeated start returns retained outcome bytes without opening staged input or invoking the owner operation again.
+- An already-entered attempt without an outcome routes through query-only reconciliation, and concurrent starts produce one staged-input open and one effect entry.
 - Changed staged bytes, capability substitution, authority denial, stable-target request collision, and cancellation reject before effect entry.
 - BOUND and ALREADY_BOUND map to SUCCEEDED; RECEIVED_UNBOUND and conclusive partial application map to FAILED_AFTER_APPLY.
 - Conclusive absence maps to KNOWN_NOT_APPLIED; unavailable, contradictory, or insufficient evidence maps to AMBIGUOUS and blocks start redispatch.

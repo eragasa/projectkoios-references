@@ -34,8 +34,10 @@ The host revalidates staged bytes before effect entry, persists the exact
 canonical intent before invocation, and then records entry durably. A repeated
 start returns the retained outcome and cannot redispatch the owner operation.
 The stable start key binds the operation, exact descriptor, staged observation,
-document digest and size, collection, citekey, and capability identities.
-Changed request bytes for the same stable target fail closed as a collision.
+collection, citekey, and capability identities. The separately retained request
+identity binds the document digest, byte size, source observation, and complete
+owner request. Changed request bytes for the same stable target therefore fail
+closed as a collision.
 
 ## Closed outcomes
 

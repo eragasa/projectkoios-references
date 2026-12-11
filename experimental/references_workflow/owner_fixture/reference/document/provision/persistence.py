@@ -37,6 +37,7 @@ class PersistedProvisionAttempt:
     start_key: str
     request: RetainedReferenceDocumentProvisionRequest
     intent: EffectfulTaskMethodIntent
+    start_claimed: bool
     entry_recorded: bool
     observations: tuple[ReferenceDocumentProvisionAttemptEvidence, ...]
     outcomes: tuple[EffectfulTaskMethodOutcome, ...]
@@ -71,8 +72,11 @@ class ReferenceDocumentProvisionAttemptStore:
                     request_json BLOB NOT NULL,
                     intent_content_identity TEXT NOT NULL UNIQUE,
                     intent_json BLOB NOT NULL,
+                    start_claimed INTEGER NOT NULL DEFAULT 0
+                        CHECK(start_claimed IN (0, 1)),
                     entry_recorded INTEGER NOT NULL DEFAULT 0
-                        CHECK(entry_recorded IN (0, 1))
+                        CHECK(entry_recorded IN (0, 1)),
+                    CHECK(entry_recorded <= start_claimed)
                 );
                 CREATE TABLE IF NOT EXISTS provision_observations (
                     sequence INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -154,21 +158,53 @@ class ReferenceDocumentProvisionAttemptStore:
         finally:
             connection.close()
 
-    def mark_entry(self, *, start_key: str) -> None:
-        """Durably record effect-boundary entry before owner invocation."""
+    def claim_start(self, *, start_key: str) -> bool:
+        """Atomically claim one attempt before opening staged input."""
+        connection = self._open()
+        try:
+            with connection:
+                connection.execute("BEGIN IMMEDIATE")
+                changed = connection.execute(
+                    "UPDATE provision_attempts SET start_claimed = 1 "
+                    "WHERE start_key = ? AND start_claimed = 0",
+                    (start_key,),
+                ).rowcount
+                if changed == 1:
+                    return True
+                if not self._attempt_exists(
+                    connection=connection, start_key=start_key
+                ):
+                    raise ProvisionAttemptStateError("unknown start key")
+                return False
+        finally:
+            connection.close()
+
+    def claim_entry(self, *, start_key: str) -> bool:
+        """Atomically claim effect entry after staged-input validation."""
         connection = self._open()
         try:
             with connection:
                 connection.execute("BEGIN IMMEDIATE")
                 changed = connection.execute(
                     "UPDATE provision_attempts SET entry_recorded = 1 "
-                    "WHERE start_key = ? AND entry_recorded = 0",
+                    "WHERE start_key = ? AND start_claimed = 1 "
+                    "AND entry_recorded = 0",
                     (start_key,),
                 ).rowcount
-                if changed == 0 and not self._entry_recorded(
-                    connection=connection, start_key=start_key
-                ):
+                if changed == 1:
+                    return True
+                row = connection.execute(
+                    "SELECT start_claimed, entry_recorded "
+                    "FROM provision_attempts WHERE start_key = ?",
+                    (start_key,),
+                ).fetchone()
+                if row is None:
                     raise ProvisionAttemptStateError("unknown start key")
+                if not bool(row[0]):
+                    raise ProvisionAttemptStateError(
+                        "effect entry requires a retained start claim"
+                    )
+                return False
         finally:
             connection.close()
 
@@ -291,8 +327,8 @@ class ReferenceDocumentProvisionAttemptStore:
         connection = self._open(read_only=True)
         try:
             row = connection.execute(
-                "SELECT request_json, intent_json, entry_recorded "
-                "FROM provision_attempts WHERE start_key = ?",
+                "SELECT request_json, intent_json, start_claimed, "
+                "entry_recorded FROM provision_attempts WHERE start_key = ?",
                 (start_key,),
             ).fetchone()
             if row is None:
@@ -330,7 +366,8 @@ class ReferenceDocumentProvisionAttemptStore:
                 start_key=start_key,
                 request=request,
                 intent=intent,
-                entry_recorded=bool(row[2]),
+                start_claimed=bool(row[2]),
+                entry_recorded=bool(row[3]),
                 observations=observations,
                 outcomes=outcomes,
             )
@@ -387,14 +424,16 @@ class ReferenceDocumentProvisionAttemptStore:
         return connection
 
     @staticmethod
-    def _entry_recorded(
+    def _attempt_exists(
         *, connection: sqlite3.Connection, start_key: str
     ) -> bool:
-        row = connection.execute(
-            "SELECT entry_recorded FROM provision_attempts WHERE start_key = ?",
-            (start_key,),
-        ).fetchone()
-        return row is not None and bool(row[0])
+        return (
+            connection.execute(
+                "SELECT 1 FROM provision_attempts WHERE start_key = ?",
+                (start_key,),
+            ).fetchone()
+            is not None
+        )
 
     @staticmethod
     def _load_evidence(

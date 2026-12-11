@@ -4,8 +4,19 @@
 # ruff: noqa: E501
 
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
+from projectkoios.references.adapters.bibliography import (
+    pybtex_metadata_reader,
+)
+from projectkoios.references.adapters.sql.sqlite.document_reference_store import (
+    SqliteDocumentReferenceStore,
+)
+from projectkoios.references.filesystem.root.capability import AuthorizedRoot
+from projectkoios.references.filesystem.root.preflight.storage import (
+    RootStorageClass,
+)
 from projectkoios.workflow.compilation.execution_plan_bindings import (
     WorkflowEffectfulTaskMethodImplementationBinding,
 )
@@ -13,6 +24,9 @@ from projectkoios.workflow.sdk.task.effectful import (
     EffectfulTaskMethodImplementationManifest,
 )
 
+from experimental.references_workflow.owner_fixture.reference.document.provision.backend import (
+    SqliteSha256ReferenceDocumentProvisionBackend,
+)
 from experimental.references_workflow.owner_fixture.reference.document.provision.descriptor import (
     descriptor,
 )
@@ -56,11 +70,15 @@ def test__workflow_binding__rejects_descriptor_substitution(
         ReferenceDocumentProvisionHost(
             binding=binding,
             store=provision_fixture.attempt_store,
+            backend=provision_fixture.backend,
+            object_store_capability_id="fixture.document-object-store.v1",
+            repository_capability_id="fixture.document-reference-store.v1",
         )
 
 
-def test__workflow_binding__rejects_runtime_capability_substitution(
+def test__workflow_binding__rejects_runtime_backend_substitution(
     provision_fixture: ProvisionFixture,
+    tmp_path: Path,
 ) -> None:
     prepared = provision_fixture.host.prepare(
         request=provision_fixture.request(),
@@ -68,12 +86,34 @@ def test__workflow_binding__rejects_runtime_capability_substitution(
         attempt_identifier="substitution-attempt",
         attempt_ordinal=0,
     )
-    substituted = replace(
-        provision_fixture.runtime,
-        repository_capability_id="fixture.different-repository.v1",
+    database_root = AuthorizedRoot.create(
+        tmp_path / "substituted-database",
+        label="substituted-database",
+        root_alias="substituted-database",
+        storage_class=RootStorageClass.LOCAL,
     )
+    object_root = AuthorizedRoot.create(
+        tmp_path / "substituted-objects",
+        label="substituted-objects",
+        root_alias="substituted-objects",
+        storage_class=RootStorageClass.LOCAL,
+    )
+    repository = SqliteDocumentReferenceStore(
+        database_root=database_root,
+        database_name="substituted.sqlite3",
+        metadata_reader=(
+            pybtex_metadata_reader.PybtexBibliographyMetadataReader()
+        ),
+    )
+    repository.initialize()
+    backend = SqliteSha256ReferenceDocumentProvisionBackend(
+        object_root=object_root,
+        repository=repository,
+        max_pdf_bytes=1024 * 1024,
+    )
+    substituted = replace(provision_fixture.runtime, backend=backend)
 
-    with pytest.raises(ValueError, match="capability binding"):
+    with pytest.raises(ValueError, match="runtime backend"):
         provision_fixture.host.start(
             start_key=prepared.start_key,
             runtime=substituted,
@@ -82,19 +122,19 @@ def test__workflow_binding__rejects_runtime_capability_substitution(
     retained = provision_fixture.attempt_store.load(
         start_key=prepared.start_key
     )
+    assert retained.start_claimed is False
     assert retained.entry_recorded is False
     assert retained.outcomes == ()
+    assert provision_fixture.staged_reader.open_count == 0
+    assert tuple((tmp_path / "substituted-objects").glob("*.pdf")) == ()
 
 
 def test__workflow_binding__requires_exact_runtime_type(
     provision_fixture: ProvisionFixture,
 ) -> None:
-    with pytest.raises(TypeError, match="observer"):
+    with pytest.raises(TypeError, match="backend"):
         ReferenceDocumentProvisionRuntime(
-            object_store_capability_id="fixture.document-object-store.v1",
-            repository_capability_id="fixture.document-reference-store.v1",
-            provide=provision_fixture.provide,
-            observer=object(),  # type: ignore[arg-type]
+            backend=object(),  # type: ignore[arg-type]
             staged_documents=provision_fixture.staged_reader,
             authority=provision_fixture.authority,
         )

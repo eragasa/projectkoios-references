@@ -14,17 +14,11 @@ import pytest
 from projectkoios.references.adapters.bibliography import (
     pybtex_metadata_reader,
 )
-from projectkoios.references.adapters.filesystem.sha256_pdf_object_store import (
-    Sha256PdfObjectStore,
-)
 from projectkoios.references.adapters.sql.sqlite.document_reference_store import (
     SqliteDocumentReferenceStore,
 )
 from projectkoios.references.document.reference.bibliography.record import (
     ReferenceRecord,
-)
-from projectkoios.references.document.reference.bindings.explicit.action import (
-    BindPdfToReference,
 )
 from projectkoios.references.document.reference.collections.collection import (
     ReferenceCollection,
@@ -35,12 +29,6 @@ from projectkoios.references.document.reference.collections.membership import (
 from projectkoios.references.document.reference.collections.pdf.requirement import (
     PdfRequirement,
 )
-from projectkoios.references.document.reference.documents.receipt.action import (
-    ReceivePdf,
-)
-from projectkoios.references.document.reference.intake.action import (
-    ProvideReferencePdf,
-)
 from projectkoios.references.filesystem.root.capability import AuthorizedRoot
 from projectkoios.references.filesystem.root.preflight.storage import (
     RootStorageClass,
@@ -49,6 +37,9 @@ from projectkoios.workflow.compilation.execution_plan_bindings import (
     WorkflowEffectfulTaskMethodImplementationBinding,
 )
 
+from experimental.references_workflow.owner_fixture.reference.document.provision.backend import (
+    SqliteSha256ReferenceDocumentProvisionBackend,
+)
 from experimental.references_workflow.owner_fixture.reference.document.provision.contracts import (
     RetainedReferenceDocumentProvisionRequest,
 )
@@ -60,9 +51,6 @@ from experimental.references_workflow.owner_fixture.reference.document.provision
     ReferenceDocumentProvisionHost,
     ReferenceDocumentProvisionRuntime,
     StagedReferenceDocumentReader,
-)
-from experimental.references_workflow.owner_fixture.reference.document.provision.observation import (
-    SqliteSha256ReferenceDocumentProvisionObserver,
 )
 from experimental.references_workflow.owner_fixture.reference.document.provision.persistence import (
     ReferenceDocumentProvisionAttemptStore,
@@ -111,8 +99,7 @@ class ProvisionFixture:
     root: Path
     object_root: AuthorizedRoot
     repository: SqliteDocumentReferenceStore
-    provide: ProvideReferencePdf
-    observer: SqliteSha256ReferenceDocumentProvisionObserver
+    backend: SqliteSha256ReferenceDocumentProvisionBackend
     attempt_store: ReferenceDocumentProvisionAttemptStore
     workflow_binding: WorkflowEffectfulTaskMethodImplementationBinding
     host: ReferenceDocumentProvisionHost
@@ -216,14 +203,10 @@ def provision_fixture(
             pdf_requirement=PdfRequirement.REQUIRED,
         )
     )
-    objects = Sha256PdfObjectStore(root=object_root, max_pdf_bytes=1024 * 1024)
-    provide = ProvideReferencePdf(
-        receive=ReceivePdf(objects=objects, repository=repository),
-        bind=BindPdfToReference(repository=repository),
-    )
-    observer = SqliteSha256ReferenceDocumentProvisionObserver(
+    backend = SqliteSha256ReferenceDocumentProvisionBackend(
         object_root=object_root,
         repository=repository,
+        max_pdf_bytes=1024 * 1024,
     )
     attempt_store = ReferenceDocumentProvisionAttemptStore(
         path=tmp_path / "attempts" / "workflow-attempts.sqlite3"
@@ -236,14 +219,14 @@ def provision_fixture(
     host = ReferenceDocumentProvisionHost(
         binding=workflow_binding,
         store=attempt_store,
+        backend=backend,
+        object_store_capability_id=_OBJECT_CAPABILITY,
+        repository_capability_id=_REPOSITORY_CAPABILITY,
     )
     staged_reader = FixtureStagedDocumentReader(documents={})
     authority = FixtureProvisionAuthority()
     runtime = ReferenceDocumentProvisionRuntime(
-        object_store_capability_id=_OBJECT_CAPABILITY,
-        repository_capability_id=_REPOSITORY_CAPABILITY,
-        provide=provide,
-        observer=observer,
+        backend=backend,
         staged_documents=staged_reader,
         authority=authority,
     )
@@ -251,8 +234,7 @@ def provision_fixture(
         root=tmp_path,
         object_root=object_root,
         repository=repository,
-        provide=provide,
-        observer=observer,
+        backend=backend,
         attempt_store=attempt_store,
         workflow_binding=workflow_binding,
         host=host,

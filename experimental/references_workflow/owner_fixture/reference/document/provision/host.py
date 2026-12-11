@@ -9,9 +9,6 @@ from dataclasses import dataclass
 from hashlib import sha256
 from typing import BinaryIO, cast
 
-from projectkoios.references.document.reference.intake.action import (
-    ProvideReferencePdf,
-)
 from projectkoios.references.document.reference.intake.request import (
     ProvideReferencePdfRequest,
 )
@@ -35,6 +32,7 @@ from projectkoios.workflow.sdk.lifecycle.effectful import (
     EffectfulTaskMethodOutcomeKind,
 )
 
+from .backend import SqliteSha256ReferenceDocumentProvisionBackend
 from .contracts import (
     ReferenceDocumentProvisionIntentReference,
     ReferenceDocumentProvisionPartialEffect,
@@ -50,10 +48,7 @@ from .descriptor import (
     inline_partial_effect,
     inline_receipt,
 )
-from .observation import (
-    ReferenceDocumentProvisionObservation,
-    SqliteSha256ReferenceDocumentProvisionObserver,
-)
+from .observation import ReferenceDocumentProvisionObservation
 from .persistence import (
     PersistedProvisionAttempt,
     ProvisionAttemptStateError,
@@ -88,32 +83,21 @@ class SimulatedProvisionProcessCrash(BaseException):
 class ReferenceDocumentProvisionRuntime:
     """Bind exact local capabilities without placing them in Workflow tokens."""
 
-    object_store_capability_id: str
-    repository_capability_id: str
-    provide: ProvideReferencePdf
-    observer: SqliteSha256ReferenceDocumentProvisionObserver
+    backend: SqliteSha256ReferenceDocumentProvisionBackend
     staged_documents: StagedReferenceDocumentReader
     authority: ReferenceDocumentProvisionAuthority
     after_invoke: Callable[[ProvideReferencePdfResult], None] | None = None
 
     def __post_init__(self) -> None:
-        if type(self.provide) is not ProvideReferencePdf:
-            raise TypeError("provide must be the exact owner action")
         if (
-            type(self.observer)
-            is not SqliteSha256ReferenceDocumentProvisionObserver
+            type(self.backend)
+            is not SqliteSha256ReferenceDocumentProvisionBackend
         ):
-            raise TypeError("observer must use the exact fixture backend")
+            raise TypeError("backend must be the exact fixture composition")
         if not isinstance(self.staged_documents, StagedReferenceDocumentReader):
             raise TypeError("staged_documents must implement the owner reader")
         if not isinstance(self.authority, ReferenceDocumentProvisionAuthority):
             raise TypeError("authority must implement owner admission")
-        for value, label in (
-            (self.object_store_capability_id, "object_store_capability_id"),
-            (self.repository_capability_id, "repository_capability_id"),
-        ):
-            if type(value) is not str or not value:
-                raise ValueError(f"{label} must be nonempty")
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,13 +112,22 @@ class PreparedReferenceDocumentProvisionAttempt:
 class ReferenceDocumentProvisionHost:
     """Coordinate one exact effect without scheduling or automatic retry."""
 
-    __slots__ = ("_binding", "_store")
+    __slots__ = (
+        "_backend",
+        "_binding",
+        "_object_store_capability_id",
+        "_repository_capability_id",
+        "_store",
+    )
 
     def __init__(
         self,
         *,
         binding: WorkflowEffectfulTaskMethodImplementationBinding,
         store: ReferenceDocumentProvisionAttemptStore,
+        backend: SqliteSha256ReferenceDocumentProvisionBackend,
+        object_store_capability_id: str,
+        repository_capability_id: str,
     ) -> None:
         if (
             type(binding)
@@ -145,8 +138,19 @@ class ReferenceDocumentProvisionHost:
             raise TypeError("store must be an exact fixture attempt store")
         if binding.descriptor != descriptor():
             raise ValueError("binding selects a substituted owner descriptor")
+        if type(backend) is not SqliteSha256ReferenceDocumentProvisionBackend:
+            raise TypeError("backend must be the exact fixture composition")
+        for value, label in (
+            (object_store_capability_id, "object_store_capability_id"),
+            (repository_capability_id, "repository_capability_id"),
+        ):
+            if type(value) is not str or not value:
+                raise ValueError(f"{label} must be nonempty")
         self._binding = binding
         self._store = store
+        self._backend = backend
+        self._object_store_capability_id = object_store_capability_id
+        self._repository_capability_id = repository_capability_id
 
     def prepare(
         self,
@@ -197,8 +201,24 @@ class ReferenceDocumentProvisionHost:
         if retained is not None:
             return retained
         self._validate_runtime(request=attempt.request, runtime=runtime)
+        if attempt.entry_recorded:
+            return self.reconcile(start_key=start_key, runtime=runtime)
+        if attempt.start_claimed:
+            raise ProvisionAttemptStateError(
+                "start was already claimed before effect entry"
+            )
+        if not self._store.claim_start(start_key=start_key):
+            claimed = self._store.load(start_key=start_key)
+            retained = self._retained_outcome(attempt=claimed)
+            if retained is not None:
+                return retained
+            if claimed.entry_recorded:
+                return self.reconcile(start_key=start_key, runtime=runtime)
+            raise ProvisionAttemptStateError(
+                "start was concurrently claimed before effect entry"
+            )
         if not runtime.authority.admits(request=attempt.request):
-            observation = runtime.observer.observe(
+            observation = self._backend.observer.observe(
                 intent_content_identity=attempt.intent.content_identity,
                 start_key=start_key,
                 request=attempt.request,
@@ -219,7 +239,7 @@ class ReferenceDocumentProvisionHost:
                 reader=runtime.staged_documents,
             )
         except OSError, ValueError:
-            observation = runtime.observer.observe(
+            observation = self._backend.observer.observe(
                 intent_content_identity=attempt.intent.content_identity,
                 start_key=start_key,
                 request=attempt.request,
@@ -235,7 +255,7 @@ class ReferenceDocumentProvisionHost:
                 reasons=("staged-document-revalidation-failed",),
             )
         with stream:
-            before = runtime.observer.observe(
+            before = self._backend.observer.observe(
                 intent_content_identity=attempt.intent.content_identity,
                 start_key=start_key,
                 request=attempt.request,
@@ -248,9 +268,10 @@ class ReferenceDocumentProvisionHost:
                 start_key=start_key,
                 evidence=before.evidence,
             )
-            self._store.mark_entry(start_key=start_key)
+            if not self._store.claim_entry(start_key=start_key):
+                return self.reconcile(start_key=start_key, runtime=runtime)
             try:
-                result = runtime.provide.provide(
+                result = self._backend.provide.provide(
                     request=ProvideReferencePdfRequest(
                         collection_id=attempt.request.collection_id,
                         citekey=attempt.request.citekey,
@@ -262,7 +283,7 @@ class ReferenceDocumentProvisionHost:
                 if runtime.after_invoke is not None:
                     runtime.after_invoke(result)
             except Exception:
-                after_error = runtime.observer.observe(
+                after_error = self._backend.observer.observe(
                     intent_content_identity=attempt.intent.content_identity,
                     start_key=start_key,
                     request=attempt.request,
@@ -276,7 +297,7 @@ class ReferenceDocumentProvisionHost:
                     observation=after_error,
                     result=None,
                 )
-        after = runtime.observer.observe(
+        after = self._backend.observer.observe(
             intent_content_identity=attempt.intent.content_identity,
             start_key=start_key,
             request=attempt.request,
@@ -304,7 +325,7 @@ class ReferenceDocumentProvisionHost:
             return conclusive
         self._validate_runtime(request=attempt.request, runtime=runtime)
         prior = self._store.latest_ambiguous_outcome(attempt)
-        observation = runtime.observer.observe(
+        observation = self._backend.observer.observe(
             intent_content_identity=attempt.intent.content_identity,
             start_key=start_key,
             request=attempt.request,
@@ -351,8 +372,12 @@ class ReferenceDocumentProvisionHost:
             raise ProvisionAttemptStateError(
                 "cancellation is forbidden after effect entry"
             )
+        if attempt.start_claimed:
+            raise ProvisionAttemptStateError(
+                "cancellation is forbidden after start claim"
+            )
         self._validate_runtime(request=attempt.request, runtime=runtime)
-        observation = runtime.observer.observe(
+        observation = self._backend.observer.observe(
             intent_content_identity=attempt.intent.content_identity,
             start_key=start_key,
             request=attempt.request,
@@ -591,21 +616,23 @@ class ReferenceDocumentProvisionHost:
             attempt
         )
 
-    @staticmethod
     def _validate_runtime(
+        self,
         *,
         request: RetainedReferenceDocumentProvisionRequest,
         runtime: ReferenceDocumentProvisionRuntime,
     ) -> None:
         if type(runtime) is not ReferenceDocumentProvisionRuntime:
             raise TypeError("runtime must be an exact fixture runtime")
+        if runtime.backend is not self._backend:
+            raise ValueError("runtime backend differs from host capabilities")
         if (
-            runtime.object_store_capability_id
+            self._object_store_capability_id
             != request.object_store_capability_id
-            or runtime.repository_capability_id
+            or self._repository_capability_id
             != request.repository_capability_id
         ):
-            raise ValueError("runtime capability binding differs from intent")
+            raise ValueError("host capability binding differs from intent")
 
     @staticmethod
     def _verified_staged_stream(
