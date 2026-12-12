@@ -14,6 +14,7 @@ from projectkoios.workflow.runtime.effectful_task_methods import (
     construct_effectful_task_method_intent,
 )
 from projectkoios.workflow.sdk.lifecycle.effectful import (
+    EffectfulTaskMethodOutcome,
     EffectfulTaskMethodOutcomeKind,
 )
 from references_workflow.documents.pdf.provision.contracts import (
@@ -365,6 +366,90 @@ def test__recovery__ambiguous_outcome_blocks_start_then_resolves_by_query(
     )
 
 
+@pytest.mark.parametrize("prior_variant", ("missing", "stale"))
+def test__recovery__resolved_outcome_must_cite_latest_ambiguity(
+    provision_fixture: ProvisionFixture,
+    prior_variant: str,
+) -> None:
+    prepared = _prepare(provision_fixture)
+
+    def crash_after_owner_result(_result: object) -> None:
+        raise SimulatedProvisionProcessCrash()
+
+    with pytest.raises(SimulatedProvisionProcessCrash):
+        provision_fixture.host.start(
+            start_key=prepared.start_key,
+            runtime=replace(
+                provision_fixture.runtime,
+                after_invoke=crash_after_owner_result,
+            ),
+        )
+    database = provision_fixture.repository.database_path
+    hidden = database.with_suffix(".hidden")
+    database.rename(hidden)
+    try:
+        first_ambiguous = provision_fixture.host.reconcile(
+            start_key=prepared.start_key,
+            runtime=provision_fixture.runtime,
+        )
+        latest_ambiguous = provision_fixture.host.reconcile(
+            start_key=prepared.start_key,
+            runtime=provision_fixture.runtime,
+        )
+    finally:
+        hidden.rename(database)
+    resolved = provision_fixture.host.reconcile(
+        start_key=prepared.start_key,
+        runtime=provision_fixture.runtime,
+    )
+    evidence = ReferenceDocumentProvisionAttemptEvidence.from_json(
+        resolved.evidence[0].payload
+    )
+    assert evidence.prior_ambiguous_outcome_identity == (
+        latest_ambiguous.content_identity
+    )
+    changed_evidence = replace(
+        evidence,
+        prior_ambiguous_outcome_identity=(
+            None
+            if prior_variant == "missing"
+            else first_ambiguous.content_identity
+        ),
+    )
+    changed_outcome = replace(
+        resolved,
+        evidence=(inline_evidence(changed_evidence),),
+    )
+    connection = sqlite3.connect(provision_fixture.attempt_store.path)
+    try:
+        connection.execute(
+            "UPDATE provision_observations SET evidence_id = ?, "
+            "evidence_json = ? WHERE evidence_id = ?",
+            (
+                changed_evidence.evidence_id,
+                changed_evidence.to_json(),
+                evidence.evidence_id,
+            ),
+        )
+        connection.execute(
+            "UPDATE provision_outcomes SET outcome_content_identity = ?, "
+            "outcome_json = ?, evidence_id = ? "
+            "WHERE outcome_content_identity = ?",
+            (
+                changed_outcome.content_identity,
+                changed_outcome.to_json(),
+                changed_evidence.evidence_id,
+                resolved.content_identity,
+            ),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    with pytest.raises(ProvisionAttemptStateError, match="latest ambiguity"):
+        provision_fixture.attempt_store.load(start_key=prepared.start_key)
+
+
 def test__recovery__corrupt_observation_stays_ambiguous_and_never_redispatches(
     provision_fixture: ProvisionFixture,
 ) -> None:
@@ -546,6 +631,56 @@ def test__recovery__exact_receipt_without_identity_fails_closed(
         provision_fixture.attempt_store.load(start_key=prepared.start_key)
 
 
+def test__recovery__post_entry_rejected_authority_fails_closed(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    prepared = _prepare(provision_fixture)
+    outcome = provision_fixture.host.start(
+        start_key=prepared.start_key,
+        runtime=provision_fixture.runtime,
+    )
+    retained = provision_fixture.attempt_store.load(
+        start_key=prepared.start_key
+    )
+    evidence = retained.observations[-1]
+    changed_evidence = replace(
+        evidence,
+        authority_status=AuthorityStatus.REJECTED,
+    )
+    changed_outcome = replace(
+        outcome,
+        evidence=(inline_evidence(changed_evidence),),
+    )
+    connection = sqlite3.connect(provision_fixture.attempt_store.path)
+    try:
+        connection.execute(
+            "UPDATE provision_observations SET evidence_id = ?, "
+            "evidence_json = ? WHERE evidence_id = ?",
+            (
+                changed_evidence.evidence_id,
+                changed_evidence.to_json(),
+                evidence.evidence_id,
+            ),
+        )
+        connection.execute(
+            "UPDATE provision_outcomes SET outcome_content_identity = ?, "
+            "outcome_json = ?, evidence_id = ? "
+            "WHERE outcome_content_identity = ?",
+            (
+                changed_outcome.content_identity,
+                changed_outcome.to_json(),
+                changed_evidence.evidence_id,
+                outcome.content_identity,
+            ),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    with pytest.raises(ProvisionAttemptStateError, match="owner semantics"):
+        provision_fixture.attempt_store.load(start_key=prepared.start_key)
+
+
 def test__recovery__owner_evidence_document_contradiction_fails_closed(
     provision_fixture: ProvisionFixture,
 ) -> None:
@@ -614,6 +749,46 @@ def test__recovery__evidence_phase_entry_contradiction_fails_closed(
     )
 
     with pytest.raises(ProvisionAttemptStateError, match="observation"):
+        provision_fixture.attempt_store.load(start_key=prepared.start_key)
+
+
+def test__recovery__normal_pre_entry_cannot_support_terminal_outcome(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    request = provision_fixture.request()
+    prepared = provision_fixture.host.prepare(
+        request=request,
+        occurrence_identifier="pre-entry-terminal-occurrence",
+        attempt_identifier="pre-entry-terminal-attempt",
+        attempt_ordinal=0,
+    )
+    evidence = provision_fixture.backend.observer.observe(
+        intent_content_identity=prepared.intent.content_identity,
+        start_key=prepared.start_key,
+        request=request,
+        phase="pre-entry",
+        entry_recorded=False,
+        authority_status=AuthorityStatus.AUTHORIZED,
+        staged_document_status="exact",
+    ).evidence
+    outcome = EffectfulTaskMethodOutcome(
+        intent_content_identity=prepared.intent.content_identity,
+        occurrence_identifier=prepared.intent.occurrence_identifier,
+        attempt_identifier=prepared.intent.attempt_identifier,
+        kind=EffectfulTaskMethodOutcomeKind.KNOWN_NOT_APPLIED,
+        outputs=(),
+        error_code=None,
+        error_payload=None,
+        reason_codes=("owner-state-absent",),
+        evidence=(inline_evidence(evidence),),
+    )
+    provision_fixture.attempt_store.append_outcome(
+        start_key=prepared.start_key,
+        outcome=outcome,
+        evidence=evidence,
+    )
+
+    with pytest.raises(ProvisionAttemptStateError, match="owner semantics"):
         provision_fixture.attempt_store.load(start_key=prepared.start_key)
 
 
@@ -840,7 +1015,7 @@ def test__recovery__missing_prior_ambiguity_reference_fails_closed(
     finally:
         connection.close()
 
-    with pytest.raises(ProvisionAttemptStateError, match="prior ambiguous"):
+    with pytest.raises(ProvisionAttemptStateError, match="latest ambiguity"):
         provision_fixture.attempt_store.load(start_key=prepared.start_key)
 
 

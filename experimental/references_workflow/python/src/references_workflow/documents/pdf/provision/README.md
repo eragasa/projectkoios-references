@@ -51,14 +51,32 @@ and success or partial-effect dispositions are derived from the retained
 pre-entry observation and exact post-entry owner state; they are not accepted
 as independent claims.
 
-| Owner or observed state | Workflow outcome |
-| --- | --- |
-| `BOUND` | `SUCCEEDED` |
-| `ALREADY_BOUND` | `SUCCEEDED` |
-| `RECEIVED_UNBOUND` | `FAILED_AFTER_APPLY` |
-| conclusive no-entry or no-effect observation | `KNOWN_NOT_APPLIED` |
-| insufficient, unavailable, or contradictory observation | `AMBIGUOUS` |
-| pre-entry rejection or cancellation | `REJECTED_BEFORE_EFFECT` |
+### Closed transition matrix
+
+`ProvisionSemantics` is the sole executable classifier. The literal matrix is
+the review oracle; ordinary pre-entry and unsupported rows are observation-only
+and cannot be attached to a terminal outcome.
+
+| Phase | Entry | Authority | Staged document | Owner-state class | Pre-entry disposition evidence | Prior ambiguity | Permitted terminal kind | Exact reason, error, or payload | Observation-only |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| cancellation | no | `NOT_OBSERVED` | `not-observed` | any | n/a | none | `REJECTED_BEFORE_EFFECT` | reason `cancelled-before-effect`; no payload | no |
+| pre-entry rejection | no | `REJECTED` | `not-observed` | any | n/a | none | `REJECTED_BEFORE_EFFECT` | reason `authority-rejected`; no payload | no |
+| pre-entry staged conflict | no | `AUTHORIZED` | `conflict` | any | n/a | none | `REJECTED_BEFORE_EFFECT` | reason `staged-document-revalidation-failed`; no payload | no |
+| ordinary pre-entry | no | `AUTHORIZED` | `exact` | any | retained for later disposition | none | none | no terminal payload | yes |
+| post-entry success | yes | `AUTHORIZED` | `exact` | success | conclusive | none | `SUCCEEDED` | exact receipt output; no error | no |
+| post-entry partial | yes | `AUTHORIZED` | `exact` | partial-effect | conclusive when receipt is exact | none | `FAILED_AFTER_APPLY` | exact typed partial-effect error payload | no |
+| post-entry absence | yes | `AUTHORIZED` | `exact` | absent | n/a | none | `KNOWN_NOT_APPLIED` | reason `owner-state-absent`; no payload | no |
+| post-entry ambiguous | yes | `AUTHORIZED` | `exact` | ambiguous | n/a | none | `AMBIGUOUS` | reason `owner-state-ambiguous`; no payload | no |
+| reconciliation before entry, absent | no | `AUTHORIZED` or `REJECTED` | `not-observed` | absent | n/a | latest if one exists | `KNOWN_NOT_APPLIED` | reason `effect-entry-not-recorded`; no payload | no |
+| reconciliation before entry, positive/conflicting/unavailable | no | `AUTHORIZED` or `REJECTED` | `not-observed` | success, partial-effect, or ambiguous | n/a | latest if one exists | `AMBIGUOUS` | reason `owner-state-attribution-ambiguous`; no payload | no |
+| reconciliation after entry, success | yes | `AUTHORIZED` or `REJECTED` | `not-observed` | success | conclusive | latest if one exists | `SUCCEEDED` | exact receipt output; no error | no |
+| reconciliation after entry, partial | yes | `AUTHORIZED` or `REJECTED` | `not-observed` | partial-effect | conclusive when receipt is exact | latest if one exists | `FAILED_AFTER_APPLY` | exact typed partial-effect error payload | no |
+| reconciliation after entry, absence | yes | `AUTHORIZED` or `REJECTED` | `not-observed` | absent | n/a | latest if one exists | `KNOWN_NOT_APPLIED` | reason `owner-state-absent`; no payload | no |
+| reconciliation after entry, ambiguous | yes | `AUTHORIZED` or `REJECTED` | `not-observed` | ambiguous | n/a | latest if one exists | `AMBIGUOUS` | reason `owner-state-ambiguous`; no payload | no |
+| prepared or unsupported tuple | any | unsupported | unsupported | any | n/a | none | none | no terminal payload | yes |
+
+After an `AMBIGUOUS` outcome, every later outcome must use reconciliation
+evidence and cite the latest preceding ambiguous outcome identity.
 
 `FAILED_AFTER_APPLY` and `AMBIGUOUS` block automatic redispatch. Reconciliation
 is query-only: it reads the exact SQLite/SHA-256 backend and cannot invoke,

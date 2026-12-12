@@ -169,10 +169,22 @@ class ProvisionSemantics:
                 kind=EffectfulTaskMethodOutcomeKind.REJECTED_BEFORE_EFFECT,
                 reason_codes=("staged-document-revalidation-failed",),
             )
-        if evidence.phase == "reconciliation" and not evidence.entry_recorded:
-            return OutcomeExpectation(
-                kind=EffectfulTaskMethodOutcomeKind.KNOWN_NOT_APPLIED,
-                reason_codes=("effect-entry-not-recorded",),
+        if evidence.phase in {"prepared", "pre-entry"}:
+            raise ValueError("observation-only phase cannot support an outcome")
+        if evidence.phase == "post-entry" and (
+            evidence.authority_status is not AuthorityStatus.AUTHORIZED
+            or evidence.staged_document_status != "exact"
+        ):
+            raise ValueError(
+                "post-entry evidence has an unsupported authority tuple"
+            )
+        if evidence.phase == "reconciliation" and (
+            evidence.authority_status
+            not in {AuthorityStatus.AUTHORIZED, AuthorityStatus.REJECTED}
+            or evidence.staged_document_status != "not-observed"
+        ):
+            raise ValueError(
+                "reconciliation evidence has an unsupported authority tuple"
             )
         classification = cls.classify(
             object_status=evidence.object_status,
@@ -180,6 +192,16 @@ class ProvisionSemantics:
             receipt_status=evidence.receipt_status,
             binding_status=evidence.binding_status,
         )
+        if evidence.phase == "reconciliation" and not evidence.entry_recorded:
+            if classification == "absent":
+                return OutcomeExpectation(
+                    kind=EffectfulTaskMethodOutcomeKind.KNOWN_NOT_APPLIED,
+                    reason_codes=("effect-entry-not-recorded",),
+                )
+            return OutcomeExpectation(
+                kind=EffectfulTaskMethodOutcomeKind.AMBIGUOUS,
+                reason_codes=("owner-state-attribution-ambiguous",),
+            )
         if classification == "success":
             dispositions = cls._success_dispositions(pre_entry=pre_entry)
             if dispositions is None:

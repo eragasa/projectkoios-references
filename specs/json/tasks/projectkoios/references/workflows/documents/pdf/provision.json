@@ -11,8 +11,8 @@
       "source_id": "reference-pdf-provision-contract",
       "role": "requirements_source",
       "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/README.md",
-      "sha256": "bd00ba3ae8b5568125febc87acf2ce24416da9c4d97b5cee97d88aca7efecda3",
-      "byte_count": 3460
+      "sha256": "ad359b44ca5792dc8320d1c7e4b0b008cf74daa31b1f31e1be958194261c382e",
+      "byte_count": 6356
     },
     {
       "source_id": "canonical-retained-records",
@@ -53,15 +53,15 @@
       "source_id": "durable-attempt-store",
       "role": "requirements_source",
       "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/persistence.py",
-      "sha256": "426da396b06af799fc4a4de1e95c4727bb29d9188e66d328e52fda18dd786c8a",
-      "byte_count": 26218
+      "sha256": "d8c016063014535ccc988dcaa6e73a2b934a93ae3a067309c73a64d5c10d949c",
+      "byte_count": 26394
     },
     {
       "source_id": "closed-owner-state-semantics",
       "role": "requirements_source",
       "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/semantics.py",
-      "sha256": "4ffb6690fcbaa39154b7874afd99f2dd2ec3b8e5a4b863b3eba6f7ab322cfbd7",
-      "byte_count": 14459
+      "sha256": "f05910c7c8a5ca0fc35e05bdda2a8b4ef88adb6a08771d012ed7fd8868375c35",
+      "byte_count": 15507
     },
     {
       "source_id": "authoritative-consumer-pins",
@@ -125,7 +125,7 @@
         "A synthetic local PDF staged behind an opaque observation identity, a retained SHA-256 and byte size, exact collection and citekey values, exact capability identities, and the authoritative Workflow consumer pins."
       ],
       "outputs": [
-        "Canonical path-free Workflow input, evidence, success, partial-effect, and rejection records with durable SQLite attempt history and focused software evidence."
+        "Canonical path-free Workflow records, a literal closed transition matrix, durable SQLite attempt history, and focused software evidence."
       ],
       "changes": [
         "Declare one TaskMethodRouteKind.EFFECTFUL descriptor, manifest, selection, and execution binding for projectkoios.references.document.reference.intake.provide-pdf@1.",
@@ -141,8 +141,10 @@
         "An already-entered attempt without an outcome routes through query-only reconciliation, and concurrent starts produce one staged-input open and one effect entry.",
         "Invalid owner requests, changed staged bytes, capability substitution, authority denial, stable-target request collision, and cancellation reject before effect entry.",
         "BOUND and ALREADY_BOUND map to SUCCEEDED; RECEIVED_UNBOUND and conclusive partial application map to FAILED_AFTER_APPLY.",
-        "Conclusive exact absence maps to KNOWN_NOT_APPLIED; unavailable, contradictory, or insufficient evidence maps to AMBIGUOUS and blocks start redispatch.",
+        "Post-entry exact absence maps to KNOWN_NOT_APPLIED; before-entry reconciliation maps only exact absence to KNOWN_NOT_APPLIED and treats positive, conflicting, or unavailable state as attribution-ambiguous.",
+        "Ordinary authorized and staged-exact pre-entry evidence is observation-only; terminal evidence uses only the matrix-authorized phase, entry, authority, and staged-document tuples.",
         "Response loss yields success only when exact pre-entry evidence supports the receipt and binding dispositions; otherwise it remains AMBIGUOUS.",
+        "Every outcome retained after ambiguity is reconciliation evidence that cites the latest preceding ambiguous outcome identity.",
         "Cancellation records authority as not observed unless it is actually revalidated, and query-only recovery cannot invoke, bind, repair, delete, roll back, accept, promote, publish, release, or deploy.",
         "Focused tests, full References and Workflow-pilot tests, Ruff, formatting, strict MyPy, generated-document checks, lock checks, workspace gates, isolated wheel co-installation, and Git diff checks pass."
       ],
@@ -183,6 +185,10 @@
           "source_label": "Restart-safe intent, observation, and outcome retention"
         },
         {
+          "source_id": "closed-owner-state-semantics",
+          "source_label": "Literal transition matrix and sole executable owner-state classifier"
+        },
+        {
           "source_id": "authoritative-consumer-pins",
           "source_label": "Authoritative Workflow runtime, SDK, and Project Koios revisions"
         }
@@ -206,7 +212,8 @@
       "acceptance": [
         "A repeated start returns retained outcome bytes without reopening staged input or invoking ProvideReferencePdf again.",
         "FAILED_AFTER_APPLY and AMBIGUOUS block automatic redispatch, while reconciliation performs observation only.",
-        "A later conclusive observation may supersede ambiguity and retains the prior ambiguous outcome identity in evidence.",
+        "A later conclusive observation may supersede ambiguity only through reconciliation evidence citing the latest preceding ambiguous outcome identity.",
+        "Literal matrix tests reject observation-only pre-entry outcomes, unsupported phase-authority-staged-entry tuples, and missing or stale ambiguity references.",
         "Synthetic tests do not claim production readiness, provider correctness, catalog acceptance, publication, release, or deployment."
       ],
       "non_goals": [
@@ -253,7 +260,7 @@
     },
     {
       "prerequisite_task_id": "implement-effectful-owner-fixture",
-      "prerequisite_output": "Canonical path-free Workflow input, evidence, success, partial-effect, and rejection records with durable SQLite attempt history and focused software evidence.",
+      "prerequisite_output": "Canonical path-free Workflow records, a literal closed transition matrix, durable SQLite attempt history, and focused software evidence.",
       "dependent_task_id": "verify-replay-and-query-reconciliation",
       "dependent_input": "The implemented effectful reference-PDF integration and synthetic local percent-PDF test documents.",
       "rationale": "Recovery tests must exercise the exact implemented durable host and observer behavior."

@@ -624,18 +624,24 @@ class ReferenceDocumentProvisionAttemptStore:
     def _validate_prior_ambiguity(
         *, outcomes: tuple[EffectfulTaskMethodOutcome, ...]
     ) -> None:
-        prior_ambiguous: set[str] = set()
+        latest_ambiguous: str | None = None
         for outcome in outcomes:
             evidence = ReferenceDocumentProvisionAttemptEvidence.from_json(
                 outcome.evidence[0].payload
             )
-            prior = evidence.prior_ambiguous_outcome_identity
-            if prior is not None and prior not in prior_ambiguous:
+            if (
+                evidence.prior_ambiguous_outcome_identity != latest_ambiguous
+                or (
+                    latest_ambiguous is not None
+                    and evidence.phase != "reconciliation"
+                )
+            ):
                 raise ProvisionAttemptStateError(
-                    "retained evidence cites no prior ambiguous outcome"
+                    "retained evidence does not cite the latest ambiguity "
+                    "through reconciliation"
                 )
             if outcome.kind is EffectfulTaskMethodOutcomeKind.AMBIGUOUS:
-                prior_ambiguous.add(outcome.content_identity)
+                latest_ambiguous = outcome.content_identity
 
     @staticmethod
     def _database_text(value: object, label: str) -> str:
