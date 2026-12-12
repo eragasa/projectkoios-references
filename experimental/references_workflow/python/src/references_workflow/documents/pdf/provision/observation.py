@@ -15,6 +15,7 @@ from .contracts import (
     ReferenceDocumentProvisionAttemptEvidence,
     RetainedReferenceDocumentProvisionRequest,
 )
+from .semantics import ProvisionSemantics
 
 SqliteDocumentReferenceStore = (
     document_reference_store.SqliteDocumentReferenceStore
@@ -155,7 +156,7 @@ class SqliteSha256ReferenceDocumentProvisionObserver:
         *,
         request: RetainedReferenceDocumentProvisionRequest,
         reasons: set[str],
-    ) -> tuple[str, str, str]:
+    ) -> tuple[str, str, str | None]:
         receipt_id = SqliteDocumentReferenceStore.receipt_id(
             document_sha256=request.document_sha256,
             source_link=request.source_link,
@@ -182,7 +183,7 @@ class SqliteSha256ReferenceDocumentProvisionObserver:
                 connection.close()
         except sqlite3.DatabaseError:
             reasons.add("receipt-store-unavailable")
-            return "unavailable", "unavailable", receipt_id
+            return "unavailable", "unavailable", None
         if document is None:
             document_status = "absent"
         elif document == (request.document_byte_size, "application/pdf"):
@@ -197,7 +198,10 @@ class SqliteSha256ReferenceDocumentProvisionObserver:
         else:
             reasons.add("receipt-row-conflict")
             receipt_status = "conflict"
-        return document_status, receipt_status, receipt_id
+        retained_receipt_id = (
+            receipt_id if receipt_status in {"exact", "conflict"} else None
+        )
+        return document_status, receipt_status, retained_receipt_id
 
     def _observe_binding(
         self,
@@ -235,25 +239,12 @@ class SqliteSha256ReferenceDocumentProvisionObserver:
         receipt_status: str,
         binding_status: str,
     ) -> str:
-        statuses = (
-            object_status,
-            document_row_status,
-            receipt_status,
-            binding_status,
+        return ProvisionSemantics.classify(
+            object_status=object_status,
+            document_row_status=document_row_status,
+            receipt_status=receipt_status,
+            binding_status=binding_status,
         )
-        if statuses == ("exact", "exact", "exact", "exact"):
-            return "success"
-        if statuses == ("absent", "absent", "absent", "absent"):
-            return "absent"
-        if "unavailable" in statuses:
-            return "ambiguous"
-        if object_status == "conflict" or document_row_status == "conflict":
-            return "ambiguous"
-        if receipt_status == "conflict":
-            return "ambiguous"
-        if object_status == "exact" and binding_status != "exact":
-            return "partial-effect"
-        return "ambiguous"
 
 
 __all__ = (

@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.references.workflows.documents.pdf.provision`
 - Document version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `585f025c547c63568f9d26ab3bafc1c1d31ac2daeca1b780222002ba33259cc2`
+- Source SHA-256: `8456cabc902a01f572f32abbf44f6080e4ae6049fdda9feb99e44227d644294f`
 
 ## Purpose
 
@@ -25,13 +25,14 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
-| `owner-fixture-contract` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/README.md | `cefd4702cfe12a9ded4230c1243c66fc8e495db631a164d1c794dd824dcbeba4` | 3053 |
+| `reference-pdf-provision-contract` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/README.md | `bd00ba3ae8b5568125febc87acf2ce24416da9c4d97b5cee97d88aca7efecda3` | 3460 |
 | `canonical-retained-records` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/contracts.py | `fc122589ab43bb91ea5e230be36925d044af5b7b424bacb95e7b48ba07249a98` | 32702 |
 | `workflow-effectful-declaration` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/descriptor.py | `bd850e4a3fd1c750927d1533039a890c968282e711bc7d65a314e5bffe46224c` | 9260 |
 | `exact-owner-backend` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/backend.py | `c58af568a051462543aae1b66ed611722026fca4875bdb672dfdef191ec71997` | 2481 |
-| `owner-host-operation` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/host.py | `dc416a81fab6c7b43dbc06aa2c24c98c176926fabb6b2f4f3dc177ae75418d67` | 27809 |
-| `query-only-owner-observer` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/observation.py | `ab1a269d4968abfc00aa2069ca3480ced61f3664e7f25427b1fca7784bd23da8` | 9219 |
-| `durable-attempt-store` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/persistence.py | `ae9fbba7a5c558e0b529cb50f395e462d7b2f78269ecf76c3ca66297873fd505` | 29312 |
+| `owner-host-operation` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/host.py | `8fab68ce88f20d63b9cef37f958eaf16c86c4410c038b31c8cc707345b2869a6` | 28202 |
+| `query-only-owner-observer` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/observation.py | `6994b42095f65863ff85fd2283e35404bbbfa01c1b2e1636598dc72163611f8c` | 8914 |
+| `durable-attempt-store` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/persistence.py | `426da396b06af799fc4a4de1e95c4727bb29d9188e66d328e52fda18dd786c8a` | 26218 |
+| `closed-owner-state-semantics` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/semantics.py | `4ffb6690fcbaa39154b7874afd99f2dd2ec3b8e5a4b863b3eba6f7ab322cfbd7` | 14459 |
 | `authoritative-consumer-pins` | pyproject.toml | `74cc8ee9ba2fd4f591f5b6bb7554bc4860f46175ed4c7da9d5d8ac2d1d232d61` | 2005 |
 
 ## Tasks
@@ -42,7 +43,7 @@ Bind the exact References PDF provision operation to bounded canonical Workflow 
 
 - Value: `exact-reference-pdf-effect-contract`
 - Estimated size: `small`
-- Requirements bindings: `owner-fixture-contract` (Bounded non-production operation and authority scope), `canonical-retained-records` (Canonical retained record algebra and limits), `workflow-effectful-declaration` (Exact effectful descriptor, manifest, selection, and binding), `authoritative-consumer-pins` (Authoritative Workflow runtime and SDK dependencies)
+- Requirements bindings: `reference-pdf-provision-contract` (Bounded non-production operation and authority scope), `canonical-retained-records` (Canonical retained record algebra and limits), `workflow-effectful-declaration` (Exact effectful descriptor, manifest, selection, and binding), `authoritative-consumer-pins` (Authoritative Workflow runtime and SDK dependencies)
 
 #### Inputs
 
@@ -75,7 +76,7 @@ Exercise the exact document-named ProvideReferencePdf.provide owner operation wi
 
 - Value: `bounded-effectful-owner-evidence`
 - Estimated size: `medium`
-- Requirements bindings: `owner-fixture-contract` (Exact non-production authority and outcome boundary), `canonical-retained-records` (Bounded canonical path-free retained records), `workflow-effectful-declaration` (Exact effectful descriptor, manifest, selection, and binding), `exact-owner-backend` (One constructor-bound invocation and observation backend), `owner-host-operation` (Atomic start and entry claims with deterministic replay), `query-only-owner-observer` (Exact backend observation and closed reconciliation classification), `durable-attempt-store` (Restart-safe intent, observation, and outcome retention), `authoritative-consumer-pins` (Authoritative Workflow runtime, SDK, and Project Koios revisions)
+- Requirements bindings: `reference-pdf-provision-contract` (Exact non-production authority and outcome boundary), `canonical-retained-records` (Bounded canonical path-free retained records), `workflow-effectful-declaration` (Exact effectful descriptor, manifest, selection, and binding), `exact-owner-backend` (One constructor-bound invocation and observation backend), `owner-host-operation` (Atomic start and entry claims with deterministic replay), `query-only-owner-observer` (Exact backend observation and closed reconciliation classification), `durable-attempt-store` (Restart-safe intent, observation, and outcome retention), `authoritative-consumer-pins` (Authoritative Workflow runtime, SDK, and Project Koios revisions)
 
 #### Inputs
 
@@ -90,7 +91,7 @@ Exercise the exact document-named ProvideReferencePdf.provide owner operation wi
 - Declare one TaskMethodRouteKind.EFFECTFUL descriptor, manifest, selection, and execution binding for projectkoios.references.document.reference.intake.provide-pdf@1.
 - Validate and bound the exact owner request before start claim, atomically claim start and effect entry, revalidate staged document bytes before entry, persist exact canonical intent before invocation, and invoke only ProvideReferencePdf.provide through constructor-injected owner capabilities.
 - Construct invocation and observation together from the same exact AuthorizedRoot and SqliteDocumentReferenceStore capabilities and reject backend substitution before start claim or effect entry.
-- Cross-validate request, start-key, exact binding, intent, owner document evidence, typed success and partial-effect payloads, prior ambiguity, and outcome correlations on durable load.
+- Use one closed owner-state semantic validator for live construction and durable replay, including receipt and binding identity rules, exact outcome mapping, dispositions, payloads, and prior ambiguity.
 - Block automatic redispatch after any retained conclusive or ambiguous outcome and permit later uncertainty resolution only through query-only reconciliation.
 - Use synthetic local percent-PDF fixtures and exclude raw PDF bytes, paths, credentials, provider bodies, URLs, and live capabilities from Workflow tokens.
 

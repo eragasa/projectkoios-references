@@ -23,7 +23,7 @@ from references_workflow.documents.pdf.provision.persistence import (
     ProvisionStartKeyCollision,
 )
 
-from .conftest import _PDF_TWO, ProvisionFixture
+from .conftest import _PDF_ONE, _PDF_TWO, ProvisionFixture
 
 
 def _prepare(
@@ -166,6 +166,35 @@ def test__host__new_source_observation_returns_already_bound_success(
     assert second_receipt.provision_status == "already-bound"
     assert second_receipt.binding_disposition == "already-bound"
     assert second_receipt.receipt_disposition == "source-observation-added"
+
+
+def test__host__existing_source_and_binding_are_already_present(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    first = _prepare(provision_fixture)
+    provision_fixture.host.start(
+        start_key=first.start_key,
+        runtime=provision_fixture.runtime,
+    )
+    repeated_request = provision_fixture.request(
+        content=_PDF_ONE,
+        source_link="https://example.test/document.pdf",
+        staged_id="staged-document:repeat",
+    )
+    repeated = _prepare(provision_fixture, repeated_request, ordinal=1)
+
+    outcome = provision_fixture.host.start(
+        start_key=repeated.start_key,
+        runtime=provision_fixture.runtime,
+    )
+    receipt = ReferenceDocumentProvisionReceipt.from_json(
+        outcome.outputs[0].payload
+    )
+
+    assert outcome.kind is EffectfulTaskMethodOutcomeKind.SUCCEEDED
+    assert receipt.receipt_disposition == "already-present"
+    assert receipt.binding_disposition == "already-bound"
+    assert receipt.provision_status == "already-bound"
 
 
 def test__host__received_unbound_is_failed_after_apply(

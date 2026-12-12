@@ -8,11 +8,11 @@
   "purpose": "Provide bounded non-production software evidence that Workflow can invoke, retain, replay, and query-reconcile the References-owned ProvideReferencePdf.provide operation without transferring document, storage, catalog, acceptance, publication, or production authority.",
   "source_materials": [
     {
-      "source_id": "owner-fixture-contract",
+      "source_id": "reference-pdf-provision-contract",
       "role": "requirements_source",
       "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/README.md",
-      "sha256": "cefd4702cfe12a9ded4230c1243c66fc8e495db631a164d1c794dd824dcbeba4",
-      "byte_count": 3053
+      "sha256": "bd00ba3ae8b5568125febc87acf2ce24416da9c4d97b5cee97d88aca7efecda3",
+      "byte_count": 3460
     },
     {
       "source_id": "canonical-retained-records",
@@ -39,22 +39,29 @@
       "source_id": "owner-host-operation",
       "role": "requirements_source",
       "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/host.py",
-      "sha256": "dc416a81fab6c7b43dbc06aa2c24c98c176926fabb6b2f4f3dc177ae75418d67",
-      "byte_count": 27809
+      "sha256": "8fab68ce88f20d63b9cef37f958eaf16c86c4410c038b31c8cc707345b2869a6",
+      "byte_count": 28202
     },
     {
       "source_id": "query-only-owner-observer",
       "role": "requirements_source",
       "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/observation.py",
-      "sha256": "ab1a269d4968abfc00aa2069ca3480ced61f3664e7f25427b1fca7784bd23da8",
-      "byte_count": 9219
+      "sha256": "6994b42095f65863ff85fd2283e35404bbbfa01c1b2e1636598dc72163611f8c",
+      "byte_count": 8914
     },
     {
       "source_id": "durable-attempt-store",
       "role": "requirements_source",
       "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/persistence.py",
-      "sha256": "ae9fbba7a5c558e0b529cb50f395e462d7b2f78269ecf76c3ca66297873fd505",
-      "byte_count": 29312
+      "sha256": "426da396b06af799fc4a4de1e95c4727bb29d9188e66d328e52fda18dd786c8a",
+      "byte_count": 26218
+    },
+    {
+      "source_id": "closed-owner-state-semantics",
+      "role": "requirements_source",
+      "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/semantics.py",
+      "sha256": "4ffb6690fcbaa39154b7874afd99f2dd2ec3b8e5a4b863b3eba6f7ab322cfbd7",
+      "byte_count": 14459
     },
     {
       "source_id": "authoritative-consumer-pins",
@@ -93,7 +100,7 @@
       "estimated_size": "small",
       "source_bindings": [
         {
-          "source_id": "owner-fixture-contract",
+          "source_id": "reference-pdf-provision-contract",
           "source_label": "Bounded non-production operation and authority scope"
         },
         {
@@ -124,7 +131,7 @@
         "Declare one TaskMethodRouteKind.EFFECTFUL descriptor, manifest, selection, and execution binding for projectkoios.references.document.reference.intake.provide-pdf@1.",
         "Validate and bound the exact owner request before start claim, atomically claim start and effect entry, revalidate staged document bytes before entry, persist exact canonical intent before invocation, and invoke only ProvideReferencePdf.provide through constructor-injected owner capabilities.",
         "Construct invocation and observation together from the same exact AuthorizedRoot and SqliteDocumentReferenceStore capabilities and reject backend substitution before start claim or effect entry.",
-        "Cross-validate request, start-key, exact binding, intent, owner document evidence, typed success and partial-effect payloads, prior ambiguity, and outcome correlations on durable load.",
+        "Use one closed owner-state semantic validator for live construction and durable replay, including receipt and binding identity rules, exact outcome mapping, dispositions, payloads, and prior ambiguity.",
         "Block automatic redispatch after any retained conclusive or ambiguous outcome and permit later uncertainty resolution only through query-only reconciliation.",
         "Use synthetic local percent-PDF fixtures and exclude raw PDF bytes, paths, credentials, provider bodies, URLs, and live capabilities from Workflow tokens."
       ],
@@ -148,7 +155,7 @@
       "estimated_size": "medium",
       "source_bindings": [
         {
-          "source_id": "owner-fixture-contract",
+          "source_id": "reference-pdf-provision-contract",
           "source_label": "Exact non-production authority and outcome boundary"
         },
         {

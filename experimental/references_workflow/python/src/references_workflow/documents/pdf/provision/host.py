@@ -15,9 +15,6 @@ from projectkoios.references.document.reference.intake.request import (
 from projectkoios.references.document.reference.intake.result import (
     ProvideReferencePdfResult,
 )
-from projectkoios.references.document.reference.intake.status import (
-    ReferencePdfProvisionStatus,
-)
 from projectkoios.workflow.compilation.execution_plan_bindings import (
     WorkflowEffectfulTaskMethodImplementationBinding,
 )
@@ -35,6 +32,7 @@ from projectkoios.workflow.sdk.lifecycle.effectful import (
 from .backend import SqliteSha256ReferenceDocumentProvisionBackend
 from .contracts import (
     AuthorityStatus,
+    ReferenceDocumentProvisionAttemptEvidence,
     ReferenceDocumentProvisionIntentReference,
     ReferenceDocumentProvisionPartialEffect,
     ReferenceDocumentProvisionReceipt,
@@ -56,6 +54,7 @@ from .persistence import (
     ProvisionStartKeyCollision,
     ReferenceDocumentProvisionAttemptStore,
 )
+from .semantics import OutcomeExpectation, ProvisionSemantics
 
 
 class StagedReferenceDocumentReader(ABC):
@@ -401,28 +400,17 @@ class ReferenceDocumentProvisionHost:
         observation: ReferenceDocumentProvisionObservation,
         result: ProvideReferencePdfResult | None,
     ) -> EffectfulTaskMethodOutcome:
-        if result is not None and (
-            result.status is ReferencePdfProvisionStatus.RECEIVED_UNBOUND
-        ):
-            return self._retain_failed_after_apply(
-                attempt=attempt,
-                observation=observation,
-                error_kind="reference-document-received-unbound",
-                result=result,
-            )
-        if observation.classification == "success":
+        expected = ProvisionSemantics.expectation(
+            evidence=observation.evidence,
+            pre_entry=self._latest_pre_entry(attempt=attempt),
+        )
+        if expected.kind is EffectfulTaskMethodOutcomeKind.SUCCEEDED:
             receipt = self._success_receipt(
                 attempt=attempt,
                 observation=observation,
                 result=result,
+                expected=expected,
             )
-            if receipt is None:
-                return self._retain_reason_outcome(
-                    attempt=attempt,
-                    observation=observation,
-                    kind=EffectfulTaskMethodOutcomeKind.AMBIGUOUS,
-                    reasons=("success-disposition-inconclusive",),
-                )
             outcome = EffectfulTaskMethodOutcome(
                 intent_content_identity=attempt.intent.content_identity,
                 occurrence_identifier=attempt.intent.occurrence_identifier,
@@ -433,6 +421,11 @@ class ReferenceDocumentProvisionHost:
                 error_payload=None,
                 reason_codes=(),
                 evidence=(inline_evidence(observation.evidence),),
+            )
+            self._validate_owner_outcome(
+                attempt=attempt,
+                observation=observation,
+                outcome=outcome,
             )
             admit_effectful_task_method_success(
                 binding=self._binding,
@@ -445,25 +438,18 @@ class ReferenceDocumentProvisionHost:
                 evidence=observation.evidence,
             )
             return outcome
-        if observation.classification == "partial-effect":
+        if expected.kind is EffectfulTaskMethodOutcomeKind.FAILED_AFTER_APPLY:
             return self._retain_failed_after_apply(
                 attempt=attempt,
                 observation=observation,
-                error_kind="reference-document-partial-effect",
+                expected=expected,
                 result=result,
-            )
-        if observation.classification == "absent":
-            return self._retain_reason_outcome(
-                attempt=attempt,
-                observation=observation,
-                kind=EffectfulTaskMethodOutcomeKind.KNOWN_NOT_APPLIED,
-                reasons=("owner-state-absent",),
             )
         return self._retain_reason_outcome(
             attempt=attempt,
             observation=observation,
-            kind=EffectfulTaskMethodOutcomeKind.AMBIGUOUS,
-            reasons=("owner-state-ambiguous",),
+            kind=expected.kind,
+            reasons=expected.reason_codes,
         )
 
     def _retain_failed_after_apply(
@@ -471,39 +457,35 @@ class ReferenceDocumentProvisionHost:
         *,
         attempt: PersistedProvisionAttempt,
         observation: ReferenceDocumentProvisionObservation,
-        error_kind: str,
+        expected: OutcomeExpectation,
         result: ProvideReferencePdfResult | None,
     ) -> EffectfulTaskMethodOutcome:
-        components = tuple(
-            sorted(
-                name
-                for name, status in (
-                    ("object", observation.evidence.object_status),
-                    ("receipt", observation.evidence.receipt_status),
-                    ("binding", observation.evidence.binding_status),
-                )
-                if status == "exact"
+        if expected.error_code is None:
+            raise ProvisionAttemptStateError(
+                "partial owner state lacks an exact error code"
             )
-        )
-        if not components:
-            return self._retain_reason_outcome(
-                attempt=attempt,
-                observation=observation,
-                kind=EffectfulTaskMethodOutcomeKind.AMBIGUOUS,
-                reasons=("owner-state-ambiguous",),
+        if result is not None and (
+            result.receipt.receipt_id != observation.evidence.receipt_id
+            or result.receipt.disposition.value != expected.receipt_disposition
+            or (
+                expected.error_code == "reference-document-received-unbound"
+                and result.status.value != "received-unbound"
+            )
+            or expected.error_code == "reference-document-partial-effect"
+        ):
+            raise ProvisionAttemptStateError(
+                "owner partial result contradicts observed disposition"
             )
         partial = ReferenceDocumentProvisionPartialEffect(
             intent_content_identity=attempt.intent.content_identity,
             request_id=attempt.request.request_id,
             request_sha256=attempt.request.request_sha256,
-            error_kind=error_kind,
+            error_kind=expected.error_code,
             document_sha256=attempt.request.document_sha256,
             document_byte_size=attempt.request.document_byte_size,
             receipt_id=observation.evidence.receipt_id,
-            receipt_disposition=(
-                None if result is None else result.receipt.disposition.value
-            ),
-            applied_components=components,
+            receipt_disposition=expected.receipt_disposition,
+            applied_components=expected.applied_components,
         )
         outcome = EffectfulTaskMethodOutcome(
             intent_content_identity=attempt.intent.content_identity,
@@ -511,10 +493,15 @@ class ReferenceDocumentProvisionHost:
             attempt_identifier=attempt.intent.attempt_identifier,
             kind=EffectfulTaskMethodOutcomeKind.FAILED_AFTER_APPLY,
             outputs=(),
-            error_code=error_kind,
+            error_code=expected.error_code,
             error_payload=inline_partial_effect(partial),
             reason_codes=(),
             evidence=(inline_evidence(observation.evidence),),
+        )
+        self._validate_owner_outcome(
+            attempt=attempt,
+            observation=observation,
+            outcome=outcome,
         )
         validate_effectful_task_method_outcome(
             binding=self._binding,
@@ -547,6 +534,11 @@ class ReferenceDocumentProvisionHost:
             reason_codes=tuple(sorted(reasons)),
             evidence=(inline_evidence(observation.evidence),),
         )
+        self._validate_owner_outcome(
+            attempt=attempt,
+            observation=observation,
+            outcome=outcome,
+        )
         validate_effectful_task_method_outcome(
             binding=self._binding,
             intent=attempt.intent,
@@ -565,46 +557,30 @@ class ReferenceDocumentProvisionHost:
         attempt: PersistedProvisionAttempt,
         observation: ReferenceDocumentProvisionObservation,
         result: ProvideReferencePdfResult | None,
-    ) -> ReferenceDocumentProvisionReceipt | None:
+        expected: OutcomeExpectation,
+    ) -> ReferenceDocumentProvisionReceipt:
+        if observation.evidence.binding_id is None:
+            raise ProvisionAttemptStateError(
+                "success observation lacks binding identity"
+            )
         if result is not None:
             if result.binding is None:
                 raise ProvisionAttemptStateError(
                     "success result lacks an exact binding"
                 )
-            receipt_disposition = result.receipt.disposition.value
-            binding_id = result.binding.binding.binding_id
-            binding_disposition = result.binding.disposition.value
-            provision_status = result.status.value
-        else:
-            pre = self._store.latest_pre_entry_observation(attempt)
-            if pre is None:
-                return None
-            statuses = (
-                pre.object_status,
-                pre.document_row_status,
-                pre.receipt_status,
-                pre.binding_status,
-            )
-            if any(status not in {"absent", "exact"} for status in statuses):
-                return None
             if (
-                pre.object_status == "absent"
-                or pre.document_row_status == "absent"
+                result.receipt.receipt_id != observation.evidence.receipt_id
+                or result.receipt.disposition.value
+                != expected.receipt_disposition
+                or result.binding.binding.binding_id
+                != observation.evidence.binding_id
+                or result.binding.disposition.value
+                != expected.binding_disposition
+                or result.status.value != expected.provision_status
             ):
-                receipt_disposition = "received"
-            elif pre.receipt_status == "absent":
-                receipt_disposition = "source-observation-added"
-            else:
-                receipt_disposition = "already-present"
-            binding_disposition = (
-                "already-bound" if pre.binding_status == "exact" else "bound"
-            )
-            provision_status = binding_disposition
-            if observation.evidence.binding_id is None:
                 raise ProvisionAttemptStateError(
-                    "success observation lacks binding identity"
+                    "success result contradicts observed owner state"
                 )
-            binding_id = observation.evidence.binding_id
         if observation.evidence.receipt_id is None:
             raise ProvisionAttemptStateError(
                 "success observation lacks receipt identity"
@@ -616,13 +592,48 @@ class ReferenceDocumentProvisionHost:
             collection_id=attempt.request.collection_id,
             citekey=attempt.request.citekey,
             receipt_id=observation.evidence.receipt_id,
-            receipt_disposition=receipt_disposition,
+            receipt_disposition=cast(str, expected.receipt_disposition),
             document_sha256=attempt.request.document_sha256,
             document_byte_size=attempt.request.document_byte_size,
-            binding_id=binding_id,
-            binding_disposition=binding_disposition,
-            provision_status=provision_status,
+            binding_id=observation.evidence.binding_id,
+            binding_disposition=cast(str, expected.binding_disposition),
+            provision_status=cast(str, expected.provision_status),
         )
+
+    def _validate_owner_outcome(
+        self,
+        *,
+        attempt: PersistedProvisionAttempt,
+        observation: ReferenceDocumentProvisionObservation,
+        outcome: EffectfulTaskMethodOutcome,
+    ) -> None:
+        try:
+            ProvisionSemantics.validate_evidence(
+                request=attempt.request,
+                evidence=observation.evidence,
+                attempt_entry_recorded=(
+                    attempt.entry_recorded
+                    or observation.evidence.entry_recorded
+                ),
+            )
+            ProvisionSemantics.validate_outcome(
+                request=attempt.request,
+                evidence=observation.evidence,
+                pre_entry=self._latest_pre_entry(attempt=attempt),
+                outcome=outcome,
+            )
+        except ValueError as error:
+            raise ProvisionAttemptStateError(
+                "live outcome contradicts closed owner semantics"
+            ) from error
+
+    def _latest_pre_entry(
+        self,
+        *,
+        attempt: PersistedProvisionAttempt,
+    ) -> ReferenceDocumentProvisionAttemptEvidence | None:
+        current = self._store.load(start_key=attempt.start_key)
+        return self._store.latest_pre_entry_observation(current)
 
     @staticmethod
     def _retained_outcome(

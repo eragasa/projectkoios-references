@@ -525,6 +525,27 @@ def test__recovery__canonical_binding_contradiction_fails_closed(
         provision_fixture.attempt_store.load(start_key=prepared.start_key)
 
 
+def test__recovery__exact_receipt_without_identity_fails_closed(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    prepared = _prepare(provision_fixture)
+    provision_fixture.host.start(
+        start_key=prepared.start_key,
+        runtime=provision_fixture.runtime,
+    )
+    retained = provision_fixture.attempt_store.load(
+        start_key=prepared.start_key
+    )
+    changed = replace(retained.observations[-1], receipt_id=None)
+    provision_fixture.attempt_store.append_observation(
+        start_key=prepared.start_key,
+        evidence=changed,
+    )
+
+    with pytest.raises(ProvisionAttemptStateError, match="owner semantics"):
+        provision_fixture.attempt_store.load(start_key=prepared.start_key)
+
+
 def test__recovery__owner_evidence_document_contradiction_fails_closed(
     provision_fixture: ProvisionFixture,
 ) -> None:
@@ -624,6 +645,56 @@ def test__recovery__canonical_evidence_contradiction_fails_closed(
         provision_fixture.attempt_store.load(start_key=prepared.start_key)
 
 
+@pytest.mark.parametrize(
+    ("receipt_disposition", "binding_disposition", "provision_status"),
+    (
+        ("already-present", "bound", "bound"),
+        ("received", "already-bound", "already-bound"),
+    ),
+)
+def test__recovery__success_disposition_contradiction_fails_closed(
+    provision_fixture: ProvisionFixture,
+    receipt_disposition: str,
+    binding_disposition: str,
+    provision_status: str,
+) -> None:
+    prepared = _prepare(provision_fixture)
+    outcome = provision_fixture.host.start(
+        start_key=prepared.start_key,
+        runtime=provision_fixture.runtime,
+    )
+    receipt = ReferenceDocumentProvisionReceipt.from_json(
+        outcome.outputs[0].payload
+    )
+    changed_receipt = replace(
+        receipt,
+        receipt_disposition=receipt_disposition,
+        binding_disposition=binding_disposition,
+        provision_status=provision_status,
+    )
+    changed_outcome = replace(
+        outcome,
+        outputs=(inline_receipt(changed_receipt),),
+    )
+    connection = sqlite3.connect(provision_fixture.attempt_store.path)
+    try:
+        connection.execute(
+            "UPDATE provision_outcomes SET outcome_content_identity = ?, "
+            "outcome_json = ? WHERE outcome_content_identity = ?",
+            (
+                changed_outcome.content_identity,
+                changed_outcome.to_json(),
+                outcome.content_identity,
+            ),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    with pytest.raises(ProvisionAttemptStateError, match="owner semantics"):
+        provision_fixture.attempt_store.load(start_key=prepared.start_key)
+
+
 def test__recovery__success_receipt_owner_contradiction_fails_closed(
     provision_fixture: ProvisionFixture,
 ) -> None:
@@ -655,7 +726,54 @@ def test__recovery__success_receipt_owner_contradiction_fails_closed(
     finally:
         connection.close()
 
-    with pytest.raises(ProvisionAttemptStateError, match="success receipt"):
+    with pytest.raises(ProvisionAttemptStateError, match="owner semantics"):
+        provision_fixture.attempt_store.load(start_key=prepared.start_key)
+
+
+def test__recovery__all_absent_cannot_be_relabelled_ambiguous(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    request = provision_fixture.request()
+    prepared = provision_fixture.host.prepare(
+        request=request,
+        occurrence_identifier="absent-relabelling-occurrence",
+        attempt_identifier="absent-relabelling-attempt",
+        attempt_ordinal=0,
+    )
+    assert provision_fixture.attempt_store.claim_start(
+        start_key=prepared.start_key
+    )
+    assert provision_fixture.attempt_store.claim_entry(
+        start_key=prepared.start_key
+    )
+    outcome = provision_fixture.host.reconcile(
+        start_key=prepared.start_key,
+        runtime=provision_fixture.runtime,
+    )
+    assert outcome.kind is EffectfulTaskMethodOutcomeKind.KNOWN_NOT_APPLIED
+    changed_outcome = replace(
+        outcome,
+        kind=EffectfulTaskMethodOutcomeKind.AMBIGUOUS,
+        reason_codes=("owner-state-ambiguous",),
+    )
+    connection = sqlite3.connect(provision_fixture.attempt_store.path)
+    try:
+        connection.execute(
+            "UPDATE provision_outcomes SET outcome_content_identity = ?, "
+            "outcome_kind = ?, outcome_json = ? "
+            "WHERE outcome_content_identity = ?",
+            (
+                changed_outcome.content_identity,
+                changed_outcome.kind.to_wire(),
+                changed_outcome.to_json(),
+                outcome.content_identity,
+            ),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    with pytest.raises(ProvisionAttemptStateError, match="owner semantics"):
         provision_fixture.attempt_store.load(start_key=prepared.start_key)
 
 
@@ -774,7 +892,7 @@ def test__recovery__partial_payload_owner_contradiction_fails_closed(
     finally:
         connection.close()
 
-    with pytest.raises(ProvisionAttemptStateError, match="partial effect"):
+    with pytest.raises(ProvisionAttemptStateError, match="owner semantics"):
         provision_fixture.attempt_store.load(start_key=prepared.start_key)
 
 

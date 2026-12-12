@@ -44,6 +44,13 @@ closed as a collision.
 
 ## Closed outcomes
 
+Live construction and durable replay use the same closed owner-state semantic
+validator. Receipt and binding statuses carry identities only when the exact
+observer contract permits them. Outcome kind, reason or error code, payload,
+and success or partial-effect dispositions are derived from the retained
+pre-entry observation and exact post-entry owner state; they are not accepted
+as independent claims.
+
 | Owner or observed state | Workflow outcome |
 | --- | --- |
 | `BOUND` | `SUCCEEDED` |
