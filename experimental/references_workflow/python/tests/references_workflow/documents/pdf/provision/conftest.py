@@ -213,7 +213,7 @@ def provision_fixture(
     workflow_binding = binding(distribution_sha256=source_digest)
     attempt_store = ReferenceDocumentProvisionAttemptStore(
         path=tmp_path / "attempts" / "workflow-attempts.sqlite3",
-        binding_content_identity=workflow_binding.content_identity,
+        binding=workflow_binding,
     )
     attempt_store.initialize()
     host = ReferenceDocumentProvisionHost(

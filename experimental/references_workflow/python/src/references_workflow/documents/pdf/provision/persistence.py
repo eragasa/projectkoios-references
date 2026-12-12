@@ -7,6 +7,12 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+from projectkoios.workflow.compilation.execution_plan_bindings import (
+    WorkflowEffectfulTaskMethodImplementationBinding,
+)
+from projectkoios.workflow.runtime.effectful_task_methods import (
+    validate_effectful_task_method_outcome,
+)
 from projectkoios.workflow.sdk.lifecycle.effectful import (
     EffectfulTaskMethodIntent,
     EffectfulTaskMethodOutcome,
@@ -16,6 +22,8 @@ from projectkoios.workflow.sdk.lifecycle.effectful import (
 from .contracts import (
     ReferenceDocumentProvisionAttemptEvidence,
     ReferenceDocumentProvisionIntentReference,
+    ReferenceDocumentProvisionPartialEffect,
+    ReferenceDocumentProvisionReceipt,
     RetainedReferenceDocumentProvisionRequest,
     derive_start_key,
 )
@@ -55,18 +63,25 @@ class PersistedProvisionAttempt:
 class ReferenceDocumentProvisionAttemptStore:
     """Persist exact intents before entry and append immutable observations."""
 
-    __slots__ = ("_binding_content_identity", "_path")
+    __slots__ = ("_binding", "_path")
 
-    def __init__(self, *, path: Path, binding_content_identity: str) -> None:
+    def __init__(
+        self,
+        *,
+        path: Path,
+        binding: WorkflowEffectfulTaskMethodImplementationBinding,
+    ) -> None:
         if not isinstance(path, Path):
             raise TypeError("path must be a Path")
         if (
-            type(binding_content_identity) is not str
-            or not binding_content_identity
+            type(binding)
+            is not WorkflowEffectfulTaskMethodImplementationBinding
         ):
-            raise ValueError("binding_content_identity must be nonempty")
+            raise TypeError("binding must be an exact Workflow binding")
+        if binding.descriptor != descriptor():
+            raise ValueError("binding selects a substituted descriptor")
         self._path = path
-        self._binding_content_identity = binding_content_identity
+        self._binding = binding
 
     @property
     def path(self) -> Path:
@@ -130,7 +145,7 @@ class ReferenceDocumentProvisionAttemptStore:
             raise TypeError("request must be an exact retained request")
         if type(intent) is not EffectfulTaskMethodIntent:
             raise TypeError("intent must be an exact Workflow intent")
-        if intent.binding_content_identity != self._binding_content_identity:
+        if intent.binding_content_identity != self._binding.content_identity:
             raise ProvisionAttemptStateError(
                 "intent selects a different Workflow binding"
             )
@@ -365,7 +380,7 @@ class ReferenceDocumentProvisionAttemptStore:
                 or request.request_sha256 != row[0]
                 or intent.content_identity != row[2]
                 or intent.binding_content_identity
-                != self._binding_content_identity
+                != self._binding.content_identity
             ):
                 raise ProvisionAttemptStateError(
                     "retained attempt identity columns contradict content"
@@ -409,6 +424,7 @@ class ReferenceDocumentProvisionAttemptStore:
             outcomes = tuple(
                 self._validated_outcome_row(
                     row=item,
+                    request=request,
                     intent=intent,
                     evidence_by_id=evidence_by_id,
                 )
@@ -419,6 +435,7 @@ class ReferenceDocumentProvisionAttemptStore:
                     (start_key,),
                 ).fetchall()
             )
+            self._validate_prior_ambiguity(outcomes=outcomes)
             attempt = PersistedProvisionAttempt(
                 start_key=start_key,
                 request=request,
@@ -517,17 +534,44 @@ class ReferenceDocumentProvisionAttemptStore:
             or value.request_id != request.request_id
             or value.request_sha256 != request.request_sha256
             or value.start_key != start_key
+            or value.document_sha256 != request.document_sha256
+            or value.document_byte_size != request.document_byte_size
             or (value.entry_recorded and not entry_recorded)
         ):
             raise ProvisionAttemptStateError(
                 "retained observation contradicts its attempt"
             )
+        expected_entry = {
+            "prepared": False,
+            "pre-entry": False,
+            "post-entry": True,
+            "cancellation": False,
+        }.get(value.phase)
+        if (
+            (
+                expected_entry is not None
+                and value.entry_recorded != expected_entry
+            )
+            or (
+                value.phase == "reconciliation"
+                and value.entry_recorded != entry_recorded
+            )
+            or (value.binding_status == "exact" and value.binding_id is None)
+            or (
+                value.binding_status in {"absent", "unavailable"}
+                and value.binding_id is not None
+            )
+        ):
+            raise ProvisionAttemptStateError(
+                "retained observation has contradictory phase or status"
+            )
         return value
 
-    @staticmethod
     def _validated_outcome_row(
+        self,
         *,
         row: tuple[object, ...],
+        request: RetainedReferenceDocumentProvisionRequest,
         intent: EffectfulTaskMethodIntent,
         evidence_by_id: Mapping[str, ReferenceDocumentProvisionAttemptEvidence],
     ) -> EffectfulTaskMethodOutcome:
@@ -563,7 +607,107 @@ class ReferenceDocumentProvisionAttemptStore:
             raise ProvisionAttemptStateError(
                 "retained outcome contradicts its intent or evidence"
             )
+        try:
+            validate_effectful_task_method_outcome(
+                binding=self._binding,
+                intent=intent,
+                outcome=value,
+            )
+        except (TypeError, ValueError) as error:
+            raise ProvisionAttemptStateError(
+                "retained outcome violates the exact Workflow binding"
+            ) from error
+        self._validate_owner_outcome(
+            outcome=value,
+            request=request,
+            evidence=evidence,
+        )
         return value
+
+    @staticmethod
+    def _validate_owner_outcome(
+        *,
+        outcome: EffectfulTaskMethodOutcome,
+        request: RetainedReferenceDocumentProvisionRequest,
+        evidence: ReferenceDocumentProvisionAttemptEvidence,
+    ) -> None:
+        if outcome.kind is EffectfulTaskMethodOutcomeKind.SUCCEEDED:
+            receipt = ReferenceDocumentProvisionReceipt.from_json(
+                outcome.outputs[0].payload
+            )
+            if (
+                receipt.intent_content_identity
+                != outcome.intent_content_identity
+                or receipt.request_id != request.request_id
+                or receipt.request_sha256 != request.request_sha256
+                or receipt.collection_id != request.collection_id
+                or receipt.citekey != request.citekey
+                or receipt.document_sha256 != request.document_sha256
+                or receipt.document_byte_size != request.document_byte_size
+                or receipt.receipt_id != evidence.receipt_id
+                or receipt.binding_id != evidence.binding_id
+                or (
+                    evidence.object_status,
+                    evidence.document_row_status,
+                    evidence.receipt_status,
+                    evidence.binding_status,
+                )
+                != ("exact", "exact", "exact", "exact")
+            ):
+                raise ProvisionAttemptStateError(
+                    "retained success receipt contradicts owner evidence"
+                )
+            return
+        if outcome.kind is EffectfulTaskMethodOutcomeKind.FAILED_AFTER_APPLY:
+            if outcome.error_payload is None or outcome.error_code is None:
+                raise ProvisionAttemptStateError(
+                    "retained partial outcome lacks its typed error"
+                )
+            partial = ReferenceDocumentProvisionPartialEffect.from_json(
+                outcome.error_payload.payload
+            )
+            components = tuple(
+                sorted(
+                    name
+                    for name, status in (
+                        ("object", evidence.object_status),
+                        ("receipt", evidence.receipt_status),
+                        ("binding", evidence.binding_status),
+                    )
+                    if status == "exact"
+                )
+            )
+            if (
+                partial.intent_content_identity
+                != outcome.intent_content_identity
+                or partial.request_id != request.request_id
+                or partial.request_sha256 != request.request_sha256
+                or partial.error_kind != outcome.error_code
+                or partial.document_sha256 != request.document_sha256
+                or partial.document_byte_size != request.document_byte_size
+                or partial.receipt_id != evidence.receipt_id
+                or partial.applied_components != components
+            ):
+                raise ProvisionAttemptStateError(
+                    "retained partial effect contradicts owner evidence"
+                )
+
+    @staticmethod
+    def _validate_prior_ambiguity(
+        *, outcomes: tuple[EffectfulTaskMethodOutcome, ...]
+    ) -> None:
+        prior_ambiguous: set[str] = set()
+        for outcome in outcomes:
+            evidence = ReferenceDocumentProvisionAttemptEvidence.from_json(
+                outcome.evidence[0].payload
+            )
+            prior = evidence.prior_ambiguous_outcome_identity
+            if prior is not None and prior not in prior_ambiguous:
+                raise ProvisionAttemptStateError(
+                    "retained evidence cites no prior ambiguous outcome"
+                )
+            if outcome.kind is EffectfulTaskMethodOutcomeKind.AMBIGUOUS:
+                prior_ambiguous.add(outcome.content_identity)
 
     @staticmethod
     def _database_text(value: object, label: str) -> str:

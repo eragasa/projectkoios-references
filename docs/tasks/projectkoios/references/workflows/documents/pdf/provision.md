@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.references.workflows.documents.pdf.provision`
 - Document version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `2717465205b2cd075b065ff61c9d40037622a51b3be2da534b2ae6a7f2338ed5`
+- Source SHA-256: `585f025c547c63568f9d26ab3bafc1c1d31ac2daeca1b780222002ba33259cc2`
 
 ## Purpose
 
@@ -31,7 +31,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | `exact-owner-backend` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/backend.py | `c58af568a051462543aae1b66ed611722026fca4875bdb672dfdef191ec71997` | 2481 |
 | `owner-host-operation` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/host.py | `dc416a81fab6c7b43dbc06aa2c24c98c176926fabb6b2f4f3dc177ae75418d67` | 27809 |
 | `query-only-owner-observer` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/observation.py | `ab1a269d4968abfc00aa2069ca3480ced61f3664e7f25427b1fca7784bd23da8` | 9219 |
-| `durable-attempt-store` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/persistence.py | `8dd31291d6b3bdec0e554472673ff0f5f52b7f20c982736d669156820da9a831` | 23408 |
+| `durable-attempt-store` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/persistence.py | `ae9fbba7a5c558e0b529cb50f395e462d7b2f78269ecf76c3ca66297873fd505` | 29312 |
 | `authoritative-consumer-pins` | pyproject.toml | `74cc8ee9ba2fd4f591f5b6bb7554bc4860f46175ed4c7da9d5d8ac2d1d232d61` | 2005 |
 
 ## Tasks
@@ -90,7 +90,7 @@ Exercise the exact document-named ProvideReferencePdf.provide owner operation wi
 - Declare one TaskMethodRouteKind.EFFECTFUL descriptor, manifest, selection, and execution binding for projectkoios.references.document.reference.intake.provide-pdf@1.
 - Validate and bound the exact owner request before start claim, atomically claim start and effect entry, revalidate staged document bytes before entry, persist exact canonical intent before invocation, and invoke only ProvideReferencePdf.provide through constructor-injected owner capabilities.
 - Construct invocation and observation together from the same exact AuthorizedRoot and SqliteDocumentReferenceStore capabilities and reject backend substitution before start claim or effect entry.
-- Cross-validate request, start-key, intent, evidence, and outcome correlations on durable load and retain closed outcomes across process restart.
+- Cross-validate request, start-key, exact binding, intent, owner document evidence, typed success and partial-effect payloads, prior ambiguity, and outcome correlations on durable load.
 - Block automatic redispatch after any retained conclusive or ambiguous outcome and permit later uncertainty resolution only through query-only reconciliation.
 - Use synthetic local percent-PDF fixtures and exclude raw PDF bytes, paths, credentials, provider bodies, URLs, and live capabilities from Workflow tokens.
 

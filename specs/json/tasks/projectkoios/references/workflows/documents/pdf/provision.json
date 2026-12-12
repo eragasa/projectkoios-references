@@ -53,8 +53,8 @@
       "source_id": "durable-attempt-store",
       "role": "requirements_source",
       "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/persistence.py",
-      "sha256": "8dd31291d6b3bdec0e554472673ff0f5f52b7f20c982736d669156820da9a831",
-      "byte_count": 23408
+      "sha256": "ae9fbba7a5c558e0b529cb50f395e462d7b2f78269ecf76c3ca66297873fd505",
+      "byte_count": 29312
     },
     {
       "source_id": "authoritative-consumer-pins",
@@ -124,7 +124,7 @@
         "Declare one TaskMethodRouteKind.EFFECTFUL descriptor, manifest, selection, and execution binding for projectkoios.references.document.reference.intake.provide-pdf@1.",
         "Validate and bound the exact owner request before start claim, atomically claim start and effect entry, revalidate staged document bytes before entry, persist exact canonical intent before invocation, and invoke only ProvideReferencePdf.provide through constructor-injected owner capabilities.",
         "Construct invocation and observation together from the same exact AuthorizedRoot and SqliteDocumentReferenceStore capabilities and reject backend substitution before start claim or effect entry.",
-        "Cross-validate request, start-key, intent, evidence, and outcome correlations on durable load and retain closed outcomes across process restart.",
+        "Cross-validate request, start-key, exact binding, intent, owner document evidence, typed success and partial-effect payloads, prior ambiguity, and outcome correlations on durable load.",
         "Block automatic redispatch after any retained conclusive or ambiguous outcome and permit later uncertainty resolution only through query-only reconciliation.",
         "Use synthetic local percent-PDF fixtures and exclude raw PDF bytes, paths, credentials, provider bodies, URLs, and live capabilities from Workflow tokens."
       ],

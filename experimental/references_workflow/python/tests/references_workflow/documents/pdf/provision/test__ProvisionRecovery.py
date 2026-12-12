@@ -17,12 +17,17 @@ from projectkoios.workflow.sdk.lifecycle.effectful import (
     EffectfulTaskMethodOutcomeKind,
 )
 from references_workflow.documents.pdf.provision.contracts import (
+    AuthorityStatus,
     ReferenceDocumentProvisionAttemptEvidence,
     ReferenceDocumentProvisionIntentReference,
+    ReferenceDocumentProvisionPartialEffect,
     ReferenceDocumentProvisionReceipt,
 )
 from references_workflow.documents.pdf.provision.descriptor import (
+    inline_evidence,
     inline_input,
+    inline_partial_effect,
+    inline_receipt,
 )
 from references_workflow.documents.pdf.provision.host import (
     PreparedReferenceDocumentProvisionAttempt,
@@ -77,9 +82,7 @@ def _restarted_host(
 ) -> ReferenceDocumentProvisionHost:
     store = ReferenceDocumentProvisionAttemptStore(
         path=provision_fixture.attempt_store.path,
-        binding_content_identity=(
-            provision_fixture.workflow_binding.content_identity
-        ),
+        binding=provision_fixture.workflow_binding,
     )
     store.initialize()
     return ReferenceDocumentProvisionHost(
@@ -522,6 +525,77 @@ def test__recovery__canonical_binding_contradiction_fails_closed(
         provision_fixture.attempt_store.load(start_key=prepared.start_key)
 
 
+def test__recovery__owner_evidence_document_contradiction_fails_closed(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    request = provision_fixture.request()
+    prepared = provision_fixture.host.prepare(
+        request=request,
+        occurrence_identifier="evidence-document-occurrence",
+        attempt_identifier="evidence-document-attempt",
+        attempt_ordinal=0,
+    )
+    evidence = provision_fixture.backend.observer.observe(
+        intent_content_identity=prepared.intent.content_identity,
+        start_key=prepared.start_key,
+        request=request,
+        phase="pre-entry",
+        entry_recorded=False,
+        authority_status=AuthorityStatus.AUTHORIZED,
+        staged_document_status="exact",
+    ).evidence
+    provision_fixture.attempt_store.append_observation(
+        start_key=prepared.start_key,
+        evidence=evidence,
+    )
+    changed = replace(
+        evidence,
+        document_sha256="0" * 64,
+        document_byte_size=request.document_byte_size + 1,
+    )
+    connection = sqlite3.connect(provision_fixture.attempt_store.path)
+    try:
+        connection.execute(
+            "UPDATE provision_observations SET evidence_id = ?, "
+            "evidence_json = ? WHERE evidence_id = ?",
+            (changed.evidence_id, changed.to_json(), evidence.evidence_id),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    with pytest.raises(ProvisionAttemptStateError, match="observation"):
+        provision_fixture.attempt_store.load(start_key=prepared.start_key)
+
+
+def test__recovery__evidence_phase_entry_contradiction_fails_closed(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    request = provision_fixture.request()
+    prepared = provision_fixture.host.prepare(
+        request=request,
+        occurrence_identifier="evidence-phase-occurrence",
+        attempt_identifier="evidence-phase-attempt",
+        attempt_ordinal=0,
+    )
+    evidence = provision_fixture.backend.observer.observe(
+        intent_content_identity=prepared.intent.content_identity,
+        start_key=prepared.start_key,
+        request=request,
+        phase="post-entry",
+        entry_recorded=True,
+        authority_status=AuthorityStatus.AUTHORIZED,
+        staged_document_status="exact",
+    ).evidence
+    provision_fixture.attempt_store.append_observation(
+        start_key=prepared.start_key,
+        evidence=evidence,
+    )
+
+    with pytest.raises(ProvisionAttemptStateError, match="observation"):
+        provision_fixture.attempt_store.load(start_key=prepared.start_key)
+
+
 def test__recovery__canonical_evidence_contradiction_fails_closed(
     provision_fixture: ProvisionFixture,
 ) -> None:
@@ -547,6 +621,160 @@ def test__recovery__canonical_evidence_contradiction_fails_closed(
         connection.close()
 
     with pytest.raises(ProvisionAttemptStateError, match="observation"):
+        provision_fixture.attempt_store.load(start_key=prepared.start_key)
+
+
+def test__recovery__success_receipt_owner_contradiction_fails_closed(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    prepared = _prepare(provision_fixture)
+    outcome = provision_fixture.host.start(
+        start_key=prepared.start_key,
+        runtime=provision_fixture.runtime,
+    )
+    receipt = ReferenceDocumentProvisionReceipt.from_json(
+        outcome.outputs[0].payload
+    )
+    changed_receipt = replace(receipt, collection_id="wrongCollection")
+    changed_outcome = replace(
+        outcome,
+        outputs=(inline_receipt(changed_receipt),),
+    )
+    connection = sqlite3.connect(provision_fixture.attempt_store.path)
+    try:
+        connection.execute(
+            "UPDATE provision_outcomes SET outcome_content_identity = ?, "
+            "outcome_json = ? WHERE outcome_content_identity = ?",
+            (
+                changed_outcome.content_identity,
+                changed_outcome.to_json(),
+                outcome.content_identity,
+            ),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    with pytest.raises(ProvisionAttemptStateError, match="success receipt"):
+        provision_fixture.attempt_store.load(start_key=prepared.start_key)
+
+
+def test__recovery__missing_prior_ambiguity_reference_fails_closed(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    request = provision_fixture.request()
+    prepared = provision_fixture.host.prepare(
+        request=request,
+        occurrence_identifier="prior-ambiguity-occurrence",
+        attempt_identifier="prior-ambiguity-attempt",
+        attempt_ordinal=0,
+    )
+    assert provision_fixture.attempt_store.claim_start(
+        start_key=prepared.start_key
+    )
+    assert provision_fixture.attempt_store.claim_entry(
+        start_key=prepared.start_key
+    )
+    corrupt = (
+        provision_fixture.root / "objects" / f"{request.document_sha256}.pdf"
+    )
+    corrupt.write_bytes(b"contradictory owner object")
+    outcome = provision_fixture.host.reconcile(
+        start_key=prepared.start_key,
+        runtime=provision_fixture.runtime,
+    )
+    evidence = ReferenceDocumentProvisionAttemptEvidence.from_json(
+        outcome.evidence[0].payload
+    )
+    changed_evidence = replace(
+        evidence,
+        prior_ambiguous_outcome_identity=(
+            "projectkoios.workflow.effectful-task-method-outcome:1:" + "0" * 64
+        ),
+    )
+    changed_outcome = replace(
+        outcome,
+        evidence=(inline_evidence(changed_evidence),),
+    )
+    connection = sqlite3.connect(provision_fixture.attempt_store.path)
+    try:
+        connection.execute(
+            "UPDATE provision_observations SET evidence_id = ?, "
+            "evidence_json = ? WHERE evidence_id = ?",
+            (
+                changed_evidence.evidence_id,
+                changed_evidence.to_json(),
+                evidence.evidence_id,
+            ),
+        )
+        connection.execute(
+            "UPDATE provision_outcomes SET outcome_content_identity = ?, "
+            "outcome_json = ?, evidence_id = ? "
+            "WHERE outcome_content_identity = ?",
+            (
+                changed_outcome.content_identity,
+                changed_outcome.to_json(),
+                changed_evidence.evidence_id,
+                outcome.content_identity,
+            ),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    with pytest.raises(ProvisionAttemptStateError, match="prior ambiguous"):
+        provision_fixture.attempt_store.load(start_key=prepared.start_key)
+
+
+def test__recovery__partial_payload_owner_contradiction_fails_closed(
+    provision_fixture: ProvisionFixture,
+) -> None:
+    request = provision_fixture.request()
+    prepared = provision_fixture.host.prepare(
+        request=request,
+        occurrence_identifier="partial-payload-occurrence",
+        attempt_identifier="partial-payload-attempt",
+        attempt_ordinal=0,
+    )
+    assert provision_fixture.attempt_store.claim_start(
+        start_key=prepared.start_key
+    )
+    assert provision_fixture.attempt_store.claim_entry(
+        start_key=prepared.start_key
+    )
+    object_path = (
+        provision_fixture.root / "objects" / f"{request.document_sha256}.pdf"
+    )
+    object_path.write_bytes(_PDF_ONE)
+    outcome = provision_fixture.host.reconcile(
+        start_key=prepared.start_key,
+        runtime=provision_fixture.runtime,
+    )
+    assert outcome.error_payload is not None
+    partial = ReferenceDocumentProvisionPartialEffect.from_json(
+        outcome.error_payload.payload
+    )
+    changed_partial = replace(partial, document_sha256="0" * 64)
+    changed_outcome = replace(
+        outcome,
+        error_payload=inline_partial_effect(changed_partial),
+    )
+    connection = sqlite3.connect(provision_fixture.attempt_store.path)
+    try:
+        connection.execute(
+            "UPDATE provision_outcomes SET outcome_content_identity = ?, "
+            "outcome_json = ? WHERE outcome_content_identity = ?",
+            (
+                changed_outcome.content_identity,
+                changed_outcome.to_json(),
+                outcome.content_identity,
+            ),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    with pytest.raises(ProvisionAttemptStateError, match="partial effect"):
         provision_fixture.attempt_store.load(start_key=prepared.start_key)
 
 
