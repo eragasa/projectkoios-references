@@ -10,7 +10,11 @@ python="$root/.venv/bin/python"
 "$python" -m ruff format --check .
 "$python" -m mypy \
   src/python/projectkoios/references \
-  experimental/references_workflow \
+  experimental/references_workflow/check.py \
+  experimental/references_workflow/source.py \
+  experimental/references_workflow/tests \
+  experimental/references_workflow/python/src \
+  experimental/references_workflow/python/tests \
   tools/render_documents.py \
   tests/test__SemanticDocumentConsumer.py
 for family in Architecture Policy Tasks; do
@@ -18,7 +22,9 @@ for family in Architecture Policy Tasks; do
 done
 "$python" -m experimental.references_workflow.check
 "$python" -m pytest -q
-"$python" -m pytest -q experimental/references_workflow/tests
+"$python" -m pytest -q \
+  experimental/references_workflow/tests \
+  experimental/references_workflow/python/tests
 
 (
   cd packages/ingestion

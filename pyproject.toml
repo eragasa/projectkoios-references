@@ -50,7 +50,7 @@ workflow-consumer-acceptance = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", "experimental/references_workflow/python/src"]
 
 [tool.ruff]
 extend-exclude = ["packages"]
@@ -61,7 +61,7 @@ target-version = "py314"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.mypy]
-mypy_path = "src/python"
+mypy_path = "src/python:experimental/references_workflow/python/src"
 namespace_packages = true
 explicit_package_bases = true
 strict = true
