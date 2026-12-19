@@ -319,6 +319,14 @@ PARTIAL_MODULE_CLASSES = {
 }
 
 
+INGESTION_ARCHITECTURE = ARCHITECTURE / "python/projectkoios/ingestion"
+NAMED_INGESTION_ARCHITECTURE = (
+    "layout/contracts/DeterministicLayoutProcessor",
+    "pdf/artifacts",
+    "pdf/artifacts/PdfExtractionArtifactBundle",
+)
+
+
 # Build exact expectations rather than accepting arbitrary Markdown additions;
 # this makes missing, stale, and orphaned architecture pages review-visible.
 def _expected_documents() -> set[Path]:
@@ -358,10 +366,14 @@ def _expected_documents() -> set[Path]:
         expected.update(directory / name for name in NODE_DOCUMENTS)
     expected.add(RENDERING_CLASS_DIRECTORY / "index.md")
     expected.update(COURSES_ARCHITECTURE.rglob("*.md"))
-    ingestion = ARCHITECTURE / "python/projectkoios/ingestion"
     expected.update(
-        ingestion / module / name
-        for module in ("tables/crop_rules", "pdf/raster_geometry", "processing")
+        INGESTION_ARCHITECTURE / module / name
+        for module in (
+            "tables/crop_rules",
+            "pdf/raster_geometry",
+            "processing",
+            *NAMED_INGESTION_ARCHITECTURE,
+        )
         for name in ("index.md", "schematics.md", "implementation.md")
     )
     expected.update(
@@ -605,6 +617,10 @@ def test__architecture_docs__cover_exact_touched_vertical_slices() -> None:
         )
         for name in ("schematic.md", "implementation.md")
     }
+    mermaid_documents.update(
+        INGESTION_ARCHITECTURE / module / "schematics.md"
+        for module in NAMED_INGESTION_ARCHITECTURE
+    )
     for path in mermaid_documents:
         assert _MERMAID.search(path.read_text(encoding="utf-8")), path
 

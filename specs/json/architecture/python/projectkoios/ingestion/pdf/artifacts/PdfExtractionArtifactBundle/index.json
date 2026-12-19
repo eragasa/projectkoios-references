@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.python.pdf.artifacts.pdf-extraction-artifact-bundle",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "PdfExtractionArtifactBundle",
+  "sections": [
+    {
+      "title": "Files and settings",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A frozen bundle holds the extraction result, extraction settings, limits, bundle ID, and an ordered tuple of file payloads. It contains `raw-extraction.json` as canonical UTF-8 JSON with a final newline and one UTF-8 `raw-pages/page-NNNN.txt` payload per physical PDF page. It does not write these files."
+        },
+        {
+          "type": "paragraph",
+          "text": "Each `PdfExtractionArtifactPayload` specifies a confined relative POSIX path, media type, exact bytes, byte count, and SHA-256. The filenames in the bundle are not browser-supplied paths."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematics](schematics.md)",
+            "[Implementation](implementation.md)",
+            "[PDF artifacts module](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

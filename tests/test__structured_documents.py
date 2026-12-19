@@ -12,6 +12,32 @@ import pytest
 from tools.render_documents import ReferenceDocumentRenderingCommand
 
 
+@pytest.fixture
+def named_ingestion_link_targets(
+    *, repository_root: Path, tmp_path: Path
+) -> None:
+    """Copy source files needed by the named links in an isolated checkout.
+
+    Parameters
+    ----------
+    repository_root
+        Active checkout containing the Ingestion sources.
+    tmp_path
+        Temporary repository used by the document CLI checks.
+    """
+    source = Path("packages/ingestion/src/python/projectkoios/ingestion")
+    for name in (
+        "layout/actionizer.py",
+        "layout/analysis.py",
+        "layout/contracts.py",
+        "pdf/artifacts.py",
+    ):
+        relative = source / name
+        target = tmp_path / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(src=repository_root / relative, dst=target)
+
+
 class TestStructuredDocuments:
     """Verify all configured families using the repository command."""
 
@@ -44,6 +70,44 @@ class TestStructuredDocuments:
         )
         assert result == 0
 
+    @pytest.mark.usefixtures("named_ingestion_link_targets")
+    def test__architecture__renders_named_link_in_isolated_checkout(
+        self, *, repository_root: Path, tmp_path: Path
+    ) -> None:
+        """Render a named link to the portable relative path from its page.
+
+        Parameters
+        ----------
+        repository_root
+            Active checkout supplying the source and family configuration.
+        tmp_path
+            Independent checkout root with the same documented source layout.
+        """
+        copytree(
+            src=repository_root / "specs/json", dst=tmp_path / "specs/json"
+        )
+        page = "python/projectkoios/ingestion/pdf/artifacts/index"
+        command = ReferenceDocumentRenderingCommand(repository_root=tmp_path)
+        result = command.action(
+            argv=[
+                "--family",
+                "Architecture",
+                "--source",
+                f"specs/json/architecture/{page}.json",
+                "--write",
+            ]
+        )
+        assert result == 0
+        mirror = tmp_path / f"docs/architecture/{page}.md"
+        rendered = mirror.read_text(encoding="utf-8")
+        assert (
+            "[`projectkoios.ingestion.pdf.artifacts`](../../../../../../../"
+            "packages/ingestion/src/python/projectkoios/ingestion/pdf/artifacts.py)"
+        ) in rendered
+        assert "repo:ingestion-src/" not in rendered
+        assert str(repository_root) not in rendered
+        assert str(tmp_path) not in rendered
+
     @pytest.mark.parametrize(
         argnames=("family", "source"),
         argvalues=[
@@ -55,6 +119,7 @@ class TestStructuredDocuments:
             pytest.param("Policy", "release-support.json", id="last-source"),
         ],
     )
+    @pytest.mark.usefixtures("named_ingestion_link_targets")
     def test__all_check__rejects_orphaned_generated_markdown(
         self,
         *,
@@ -106,6 +171,7 @@ class TestStructuredDocuments:
         assert command.action(argv=argv) == 0
         assert handwritten.is_file()
 
+    @pytest.mark.usefixtures("named_ingestion_link_targets")
     def test__all_check__rejects_mirror_in_wrong_family(
         self,
         *,

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.python.pdf.artifacts.schematics",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "PDF byte extraction — schematics",
+  "sections": [
+    {
+      "title": "Prepare and read output files",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    Pdf[Approved PDF bytes] --> Verify[Check SHA-256 and byte count]\n    Verify --> Open[Open PDF and check page limit]\n    Open --> Extract[Extract native blocks]\n    Extract --> Build[Prepare JSON and raw page files]\n    Build --> Publish[Caller saves files in its allowed folder]\n    Publish --> Read[Check complete saved bundle]\n    Read --> Text[Native page text in PDF page order]"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module index](index.md)",
+            "[Implementation](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

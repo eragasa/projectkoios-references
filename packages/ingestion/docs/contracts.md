@@ -803,7 +803,7 @@ confined canonical POSIX relative path, media type, byte length, SHA-256, and
 immutable content. The API never writes files; application publication remains
 external. `build_pdf_extraction_artifacts` provides the same owner-built
 payloads for a compatible cached result. See
-[`pdf-byte-extraction.md`](pdf-byte-extraction.md).
+[PDF byte extraction](../../../docs/architecture/python/projectkoios/ingestion/pdf/artifacts/index.md).
 
 ## `PageRegionSelection` and `RenderedRegion`
 

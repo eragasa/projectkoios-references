@@ -20,7 +20,7 @@ captures proposed work without authorizing execution or deployment. The
 are both generated from their References-owned JSON sources.
 
 The schemas below are exact copies from Project Koios at commit
-[`5c4c30dc9032`](https://github.com/eragasa/projectkoios/tree/5c4c30dc9032fb8b45da07e7d2a7ba2800d4810e),
+[`e04fd9a715f3`](https://github.com/eragasa/projectkoios/tree/e04fd9a715f3cd8546186fec7fb07bbda41238b1),
 matching the dependency in `pyproject.toml`. Validation and rendering use
 these local schemas without network schema resolution.
 
@@ -28,6 +28,13 @@ these local schemas without network schema resolution.
 - [Architecture schema](architecture/schema/v0/schema.json)
 - [Policy schema](policy/schema/v0/schema.json)
 - [Tasks schema](tasks/schema/v0/schema.json)
+
+The shared renderer resolves named source links using `link_roots` in
+[`document-families/configuration.json`](document-families/configuration.json).
+For example, `repo:ingestion-src/pdf/artifacts.py` identifies the file below the
+configured Ingestion source root. The generated Markdown contains a relative
+link, with any fragment preserved. If the root moves, update its configured
+path rather than rewriting each named link.
 
 From the repository root, run:
 

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.python.layout.contracts.deterministic-layout-processor.schematics",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "DeterministicLayoutProcessor — schematics",
+  "sections": [
+    {
+      "title": "From extraction to suggested reading order",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    Raw[ExtractedDocument] --> Request[LayoutAnalysisRequest]\n    Config[LayoutConfiguration] --> Request\n    Request -->|action| Processor[DeterministicLayoutProcessor]\n    Processor --> Page[PageLayoutResult for each page]\n    Page --> Result[LayoutAnalysisResult]\n    Page --> Order[Suggested order and groups]\n    Page --> Limits[Warnings and excluded blocks]\n    Page --> Structure[Article structure analysis]\n    Page --> Candidates[Equation, table, and figure detection]\n    Page --> Transcript[Transcript processing]"
+        },
+        {
+          "type": "paragraph",
+          "text": "Later processors use the saved page results rather than guessing reading order from raw text alone. Each result still points to the original extraction blocks and their positions."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Class index](index.md)",
+            "[Implementation](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

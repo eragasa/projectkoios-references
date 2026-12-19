@@ -17,16 +17,16 @@
     {
       "source_id": "pdf-extraction",
       "role": "requirements_source",
-      "repository_path": "packages/ingestion/docs/pdf-byte-extraction.md",
-      "sha256": "9816667e6db9587361d792f083d9f5aa4e7aecb377326b6bbb2abed6f7efaf2e",
-      "byte_count": 4963
+      "repository_path": "specs/json/architecture/python/projectkoios/ingestion/pdf/artifacts/index.json",
+      "sha256": "357f9ba71bc3491a3aa46504979a477677451247e09abc289a7de92802b08cbe",
+      "byte_count": 1656
     },
     {
       "source_id": "layout-analysis",
       "role": "requirements_source",
-      "repository_path": "packages/ingestion/docs/architecture/ingestion/v0/deterministic/layout/index.md",
-      "sha256": "8193ee3ab3477b4441aaa6fbe582c3b0688cad46815ea75b6e9e51e6d5ef5998",
-      "byte_count": 4613
+      "repository_path": "specs/json/architecture/python/projectkoios/ingestion/layout/contracts/DeterministicLayoutProcessor/index.json",
+      "sha256": "f910568ea8ba5fbb986680f031de1ecdf9911c06e907b88d3d4755b78ee0500b",
+      "byte_count": 1955
     },
     {
       "source_id": "saved-ingestion-results",

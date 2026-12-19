@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.references.reference-console`
 - Document version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `bc6de021140ecfff21c4402baecc02192fde8e33f532e0a7c47d1c67dfcbbfd5`
+- Source SHA-256: `9c2ee34a5eaf42ed984ae48ab147193050234436ea7bcfe1f363970f7d1d9fab`
 
 ## Purpose
 
@@ -26,8 +26,8 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
 | `collection-reads` | specs/json/architecture/projectkoios/references/adapters/sql/sqlite/document_reference_store/implementation.json | `54074f4739e9c74e6db6f36fee95a4617df1b37b7a74143b4bebefd9b28b8290` | 3281 |
-| `pdf-extraction` | packages/ingestion/docs/pdf-byte-extraction.md | `9816667e6db9587361d792f083d9f5aa4e7aecb377326b6bbb2abed6f7efaf2e` | 4963 |
-| `layout-analysis` | packages/ingestion/docs/architecture/ingestion/v0/deterministic/layout/index.md | `8193ee3ab3477b4441aaa6fbe582c3b0688cad46815ea75b6e9e51e6d5ef5998` | 4613 |
+| `pdf-extraction` | specs/json/architecture/python/projectkoios/ingestion/pdf/artifacts/index.json | `357f9ba71bc3491a3aa46504979a477677451247e09abc289a7de92802b08cbe` | 1656 |
+| `layout-analysis` | specs/json/architecture/python/projectkoios/ingestion/layout/contracts/DeterministicLayoutProcessor/index.json | `f910568ea8ba5fbb986680f031de1ecdf9911c06e907b88d3d4755b78ee0500b` | 1955 |
 | `saved-ingestion-results` | docs/ingestion-reference-evidence.md | `0b104082ed532f90773a76c1c6fa4eee406877a7746b665603ee4b72e1c5e66d` | 6641 |
 
 ## Tasks

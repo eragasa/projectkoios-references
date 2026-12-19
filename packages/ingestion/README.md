@@ -117,7 +117,7 @@ interchange boundary rather than the canonical Koios evidence contract.
 - [Current ingestion architecture](docs/architecture/projectkoios/ingestion/index.md)
 - [Contract catalog](docs/contracts/README.md)
 - [Paper-reading readiness observation](docs/contracts/reading-readiness.md)
-- [PDF byte extraction](docs/pdf-byte-extraction.md)
+- [PDF byte extraction](../../docs/architecture/python/projectkoios/ingestion/pdf/artifacts/index.md)
 - [Native-text corpus preparation](docs/native-text-corpus.md)
 - [Tesseract configuration](docs/tesseract.md)
 - [Pix2tex configuration](docs/pix2tex.md)

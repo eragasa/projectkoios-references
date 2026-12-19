@@ -57,7 +57,7 @@ page text; deterministic derivations remain explicit caller-selected stages.
 
 ## Key Classes
 
-- **[`DeterministicLayoutProcessor`](layout/index.md)** — proposes page-local reading order and geometry-backed groups.
+- **[`DeterministicLayoutProcessor`](../../../../../../../docs/architecture/python/projectkoios/ingestion/layout/contracts/DeterministicLayoutProcessor/index.md)** — proposes page-local reading order and geometry-backed groups.
 - **`DeterministicOCRReconciler`** — relates exact OCR and native-text evidence.
 - **`DeterministicArticleStructureActionizer`** — proposes source-backed article structure.
 - **`DeterministicEquationCandidateDetector`** and **`DeterministicEquationAssembler`** — detect and assemble equation evidence.

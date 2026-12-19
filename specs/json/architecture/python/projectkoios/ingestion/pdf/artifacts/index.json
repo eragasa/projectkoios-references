@@ -1,0 +1,39 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.python.pdf.artifacts",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Extract a verified PDF and prepare its output files",
+  "sections": [
+    {
+      "title": "Current behavior",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "[`projectkoios.ingestion.pdf.artifacts`](repo:ingestion-src/pdf/artifacts.py) accepts immutable PDF bytes, verifies them against the expected SHA-256 and byte count, and extracts native text and block positions. An application that already holds approved bytes uses this API instead of passing a path. The module does not read or write files itself."
+        },
+        {
+          "type": "paragraph",
+          "text": "The API can return an `ExtractionResult`, prepare the extraction JSON and raw page files for the caller to save, or read back a complete saved bundle and return the native page text. None of those operations reviews the text or establishes reading order."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematics](schematics.md)",
+            "[Implementation and Python examples](implementation.md)",
+            "[PdfExtractionArtifactBundle](PdfExtractionArtifactBundle/index.md)",
+            "[PDF intake and ingestion guide](../../../../../../userguide/components/pdf-ingestion.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}
