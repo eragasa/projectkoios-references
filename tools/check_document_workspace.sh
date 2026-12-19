@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 root=$PWD
-uv sync --locked --all-packages --all-extras
+uv sync --locked --all-packages --all-extras --group reference-console
 python="$root/.venv/bin/python"
 
 "$python" -m ruff check .
@@ -22,6 +22,7 @@ for family in Architecture Policy Tasks; do
 done
 "$python" -m experimental.references_workflow.check
 "$python" -m pytest -q
+"$python" -m pytest -q python/apps/reference-console/tests
 "$python" -m pytest -q \
   experimental/references_workflow/tests \
   experimental/references_workflow/python/tests

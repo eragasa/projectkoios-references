@@ -4,9 +4,16 @@ from __future__ import annotations
 
 from typing import BinaryIO, final
 
+from projectkoios.references.document.reference.base import (
+    AbstractDocumentReferenceDataObject,
+)
 from projectkoios.references.document.reference.constants import MAX_PDF_BYTES
 from projectkoios.references.document.reference.documents.errors import (
     DocumentContentConflict,
+    UnknownDocument,
+)
+from projectkoios.references.document.reference.documents.pdf.content import (
+    PdfObjectContent,
 )
 from projectkoios.references.document.reference.documents.pdf.stored import (
     StoredPdfObject,
@@ -19,6 +26,9 @@ from projectkoios.references.document.reference.errors import (
     DocumentReferenceStoreError,
 )
 from projectkoios.references.filesystem.limit.error import FilesystemLimitError
+from projectkoios.references.filesystem.observation.capability import (
+    MAX_BUFFERED_READ_BYTES,
+)
 from projectkoios.references.filesystem.operation.error import (
     FilesystemOperationError,
 )
@@ -30,7 +40,7 @@ from projectkoios.references.filesystem.root.preflight.storage import (
 
 @final
 class Sha256PdfObjectStore:
-    """Receive PDFs through one explicit authorized local-root capability."""
+    """Receive and verify PDFs through one authorized local-root capability."""
 
     __slots__ = ("_max_pdf_bytes", "_root")
 
@@ -51,6 +61,53 @@ class Sha256PdfObjectStore:
             raise ValueError("PDF object root must be local")
         self._root = root
         self._max_pdf_bytes = max_pdf_bytes
+
+    def read(self, *, sha256: str) -> PdfObjectContent:
+        """Read exactly one verified object from the existing PDF store.
+
+        Parameters
+        ----------
+        sha256
+            Exact lowercase SHA-256 recorded for the PDF.
+
+        Returns
+        -------
+        PdfObjectContent
+            Immutable PDF bytes verified against the addressed identity.
+
+        Raises
+        ------
+        UnknownDocument
+            The addressed PDF is missing.
+        DocumentContentConflict
+            Stored bytes exceed the limit or do not match the addressed PDF.
+        DocumentReferenceStoreError
+            The storage capability cannot read the object.
+        """
+        AbstractDocumentReferenceDataObject._validate_sha256(
+            sha256, field="sha256"
+        )
+        try:
+            content = self._root.read_bytes(
+                f"{sha256}.pdf",
+                max_bytes=min(self._max_pdf_bytes, MAX_BUFFERED_READ_BYTES),
+            )
+        except FileNotFoundError as error:
+            raise UnknownDocument("the stored PDF object is missing") from error
+        except FilesystemLimitError as error:
+            raise DocumentContentConflict(
+                "the stored PDF exceeds its configured byte cap"
+            ) from error
+        except (FilesystemOperationError, OSError) as error:
+            raise DocumentReferenceStoreError(
+                "the stored PDF object is unavailable"
+            ) from error
+        try:
+            return PdfObjectContent(sha256=sha256, content=content)
+        except ValueError as error:
+            raise DocumentContentConflict(
+                "the stored PDF bytes differ from their addressed identity"
+            ) from error
 
     def receive(
         self,

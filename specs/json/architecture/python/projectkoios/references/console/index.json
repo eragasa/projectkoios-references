@@ -1,0 +1,40 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.python.console",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "References website — Python",
+  "sections": [
+    {
+      "title": "Proposed design",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The whole local website lives in this workspace. The reusable collection-scoped document reader and Ingestion-owned saved processing status are implemented. A loopback FastAPI observer is checked in, but its complete HTTP/SSE and browser acceptance remains in progress. The React client is still a development harness rather than the completed reader."
+        },
+        {
+          "type": "paragraph",
+          "text": "References looks up the exact link between a citation key and a stored PDF. Ingestion runs extraction and layout and saves progress. FastAPI serves the reader and streams those updates; it does not run the job. A future API application can import the same Python services without importing the local routes or copying the PDFs."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematics](schematics.md)",
+            "[Implementation design](implementation.md)",
+            "[Reader service](../reader/service/ReferenceReaderService/index.md)",
+            "[TypeScript client](../../../../typescript/projectkoios/references/console/index.md)",
+            "[Delivery plan](../../../../../tasks/reference-console.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

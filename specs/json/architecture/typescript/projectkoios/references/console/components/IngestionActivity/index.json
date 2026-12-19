@@ -1,0 +1,34 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.typescript.console.components.ingestion-activity",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "IngestionActivity panel",
+  "sections": [
+    {
+      "title": "Responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Display the latest job stage and checked page counts for the selected binding. The panel observes an independent job and does not start it or interpret raw ingestion files."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematics](schematics.md)",
+            "[Implementation design](implementation.md)",
+            "[TypeScript website design](../../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

@@ -33,6 +33,8 @@ replay-data-object bases; neither defines a runner or operation contract yet.
 - [`ListMissingPdfReferencesResult`](ListMissingPdfReferencesResult/index.md)
 - [`MissingPdfReference`](MissingPdfReference/index.md)
 - [`MissingPdfReferencesRepository`](MissingPdfReferencesRepository/index.md)
+- [`PdfObjectContent`](PdfObjectContent/index.md)
+- [`PdfObjectReader`](PdfObjectReader/index.md)
 - [`PdfObjectReceiver`](PdfObjectReceiver/index.md)
 - [`PdfReceiptDisposition`](PdfReceiptDisposition/index.md)
 - [`PdfReceiptRepository`](PdfReceiptRepository/index.md)

@@ -48,6 +48,12 @@ workflow-consumer-acceptance = [
     "projectkoios-workflow-sdk==0.2.0a1",
 ]
 
+[dependency-groups]
+reference-console = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.34,<1",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = [".", "experimental/references_workflow/python/src"]

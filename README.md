@@ -11,6 +11,8 @@ retain their Python imports and individual wheel distributions:
 | `projectkoios-rendering` | [`packages/rendering`](packages/rendering) | Safe deterministic HTML for WWW and console adapters |
 
 See [workspace validation and source provenance](docs/document-workspace.md).
+The [local References console](docs/userguide/components/reference-console.md)
+shows saved processing for an exact PDF binding.
 The candidate does not change canonical repository routing or retire external
 repositories, API configuration, historical evidence, or v1 registry reads.
 

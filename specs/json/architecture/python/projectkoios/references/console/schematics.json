@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.python.console.schematic",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "References website — Python schematic",
+  "sections": [
+    {
+      "title": "From PDF receipt to browser updates",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    Start[Operator starts local acquire] --> Intake[Check staged PDF SHA-256 and byte count]\n    Intake --> Receipt[Record verified PDF receipt]\n    Receipt --> Store[Configured PDF store]\n    Receipt -->|On success| Work[Independent Ingestion job]\n    Store --> Work\n    Work --> Extract[Extract text and positions]\n    Extract --> Layout[Analyze page layout]\n    Layout --> Equations[Detect equation candidates]\n    Work --> Status[Saved latest job status]\n    Bindings[Existing References bindings] --> Read[References reader service]\n    Store --> Read\n    Read --> Local[Local FastAPI]\n    Status --> Local\n    Local -->|GET and server-sent events| Web[Browser]\n    Read -.-> API[Future API adapter]\n    Status -.-> API"
+        },
+        {
+          "type": "paragraph",
+          "text": "The browser only follows the job. Stopping the browser or FastAPI does not stop extraction or layout. Receipt does not itself approve a citation binding or start a job; the workflow makes the handoff after successful intake."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Python index](index.md)",
+            "[Implementation design](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

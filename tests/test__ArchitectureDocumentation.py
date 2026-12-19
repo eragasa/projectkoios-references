@@ -122,6 +122,8 @@ MIGRATED_MODULES = {
         "ListMissingPdfReferencesResult",
         "MissingPdfReference",
         "MissingPdfReferencesRepository",
+        "PdfObjectContent",
+        "PdfObjectReader",
         "PdfObjectReceiver",
         "PdfReceiptDisposition",
         "PdfReceiptRepository",
@@ -359,6 +361,16 @@ def _expected_documents() -> set[Path]:
     expected.update(
         ingestion / module / name
         for module in ("tables/crop_rules", "pdf/raster_geometry", "processing")
+        for name in ("index.md", "schematics.md", "implementation.md")
+    )
+    expected.update(
+        ARCHITECTURE / module / name
+        for module in (
+            "python/projectkoios/references/console",
+            "python/projectkoios/references/reader/service/ReferenceReaderService",
+            "typescript/projectkoios/references/console",
+            "typescript/projectkoios/references/console/components/IngestionActivity",
+        )
         for name in ("index.md", "schematics.md", "implementation.md")
     )
     return expected
@@ -611,7 +623,9 @@ def test__architecture_docs__report_remaining_modules_without_completion() -> (
         "projectkoios.references." + name.replace("/", ".")
         for name in MIGRATED_MODULES
     }
-    migrated.add("projectkoios.references.courses")
+    migrated.update(
+        {"projectkoios.references.courses", "projectkoios.references.reader"}
+    )
     remaining = {
         module
         for module in all_modules

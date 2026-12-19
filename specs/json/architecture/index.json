@@ -61,7 +61,8 @@
             "[`projectkoios.references.adapters.sql.sqlite.document_reference_store`](projectkoios/references/adapters/sql/sqlite/document_reference_store/index.md)",
             "[Ingestion table rules at the PDF crop boundary](python/projectkoios/ingestion/tables/crop_rules/index.md)",
             "[Ingestion PDF raster footprints and source page bounds](python/projectkoios/ingestion/pdf/raster_geometry/index.md)",
-            "[Local PDF processing jobs](python/projectkoios/ingestion/processing/index.md)"
+            "[Local PDF processing jobs](python/projectkoios/ingestion/processing/index.md)",
+            "[References console](python/projectkoios/references/console/index.md)"
           ]
         },
         {

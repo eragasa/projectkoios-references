@@ -1,0 +1,98 @@
+# Local References console: ingestion activity
+
+The console lists references with an exact PDF binding in one configured
+collection. Choose a reference to see the last saved processing stage. The
+browser and server only read status; closing either one does not stop a job.
+
+## Set up an isolated local instance
+
+Use an existing References SQLite catalog, its supported SHA-256 PDF store
+(`<sha256>.pdf` objects), and a separate, private directory for saved work.
+This does not initialize a catalog, import a bibliography, create bindings or
+migrate a historical store. Do not point the console at the historical
+`blobs/sha256/…` store. Run these commands from the workspace root:
+
+```bash
+uv sync --locked --all-packages --all-extras --group reference-console
+npm --prefix typescript ci
+npm --prefix typescript run build
+```
+
+Replace these example variables with explicitly approved local paths and the
+exact collection ID. Create a new jobs directory only if one has not already
+been configured. Keep it outside the checkout; it contains extracted source text.
+
+```bash
+CATALOG=/absolute/private/catalog/catalog.sqlite3
+OBJECTS=/absolute/private/objects
+JOBS=/absolute/private/processing
+COLLECTION=your-collection-id
+mkdir -m 700 "$JOBS"
+```
+
+## Receive and process a staged PDF
+
+Use the expected SHA-256 and byte count from the acquisition record, not a
+hash computed from an unidentified file. This command reads one local file,
+verifies it, and stores it using the same References receipt operation. It
+starts processing immediately after receipt, in the same command. There is no
+second confirmation, URL fetch, browser upload, or citation binding. The
+console reads PDFs up to 50,000,000 bytes; it rejects larger files without
+truncating them. This does not change the separate streamed receipt limit.
+
+```bash
+.venv/bin/python python/apps/reference-console/console.py \
+  --catalog "$CATALOG" --objects "$OBJECTS" --jobs "$JOBS" \
+  acquire --source "$STAGED_PDF" --sha256 "$EXPECTED_SHA256" \
+  --byte-count "$EXPECTED_BYTE_COUNT"
+```
+
+Optional `--source-link` records where you obtained the PDF without accessing
+that link. The command reports the receipt ID before processing and reports
+the saved job status on completion. A bad hash or byte count will not publish
+the PDF. A processing failure does not undo a successful receipt. If execution
+stops between receipt and the first saved status, rerun the same command to
+reuse the stored PDF and make the handoff. Neither the website nor the HTTP
+server has to run. The site can show the job only after the exact PDF has been
+separately bound to a reference in the selected collection.
+
+## Process a bound PDF
+
+Run this in a separate terminal using the full recorded binding ID, not a
+citation key or filename. No site or HTTP server needs to be running.
+
+```bash
+.venv/bin/python python/apps/reference-console/console.py \
+  --catalog "$CATALOG" --objects "$OBJECTS" --jobs "$JOBS" \
+  --collection "$COLLECTION" process --binding-id "$BINDING_ID"
+```
+
+The worker verifies the stored PDF and saves native extraction (including plain
+page text), deterministic page layout, and equation candidates in that order.
+It reads the existing PDF without copying it. The returned job ID names the
+output directory under `$JOBS`; `raw/`, `layout/`, and `equations/` are saved
+there as the stages finish. A later failure does not remove earlier output.
+A repeated completed run checks the source bytes and returns the same saved
+status. If a worker is interrupted, the snapshot is only the last known stage,
+not a liveness check. Failed and interrupted runs are preserved, not resumed or
+silently overwritten in this first version.
+
+## Observe a job
+
+```bash
+.venv/bin/python python/apps/reference-console/console.py \
+  --catalog "$CATALOG" --objects "$OBJECTS" --jobs "$JOBS" \
+  --collection "$COLLECTION" serve \
+  --web-dist typescript/apps/reference-console/dist/web
+```
+
+Open <http://127.0.0.1:51356/>. Select a bound reference under **Ingestion
+activity**. An unopened job shows **No saved processing run**. When a job
+publishes a stage, the page receives the latest saved status. Reloading shows
+the latest status rather than replaying all changes. Use Ctrl-C in the server
+terminal to stop serving the site, not the independent processing terminal.
+
+An ambiguous page was analyzed but does not have a reliable automatic reading
+order. A complete job here means that deterministic extraction, layout and
+equation detection finished. It does not produce a clean transcript or a
+review decision. PDF and artifact viewing and Pi are not wired in yet.

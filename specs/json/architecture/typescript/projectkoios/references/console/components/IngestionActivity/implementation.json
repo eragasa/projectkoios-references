@@ -1,0 +1,33 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.typescript.console.components.ingestion-activity.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "IngestionActivity — implementation design",
+  "sections": [
+    {
+      "title": "Source and state",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The private app composes a selected binding with its ingestion activity panel. Reusable `typescript/src/projectkoios/references/console/processing-transport.ts` owns HTTP/SSE and decodes saved counts. Unsubscribe when the panel is removed or the selection changes. Show actual saved times and counts, not simulated progress or a reviewed transcript. The separate page viewer is planned, not wired into this status feature."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Component index](index.md)",
+            "[Schematics](schematics.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}
