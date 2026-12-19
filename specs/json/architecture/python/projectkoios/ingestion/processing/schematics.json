@@ -1,0 +1,30 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.processing.schematics",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Local PDF processing jobs — stage and artifact flow",
+  "sections": [
+    {
+      "title": "Saved stages",
+      "blocks": [
+        {
+          "type": "numbered_list",
+          "items": [
+            "`verifying_source`: verify the bytes against the expected PDF SHA-256.",
+            "`extracting`: save the native extraction bundle and page text beneath `raw/`.",
+            "`layout`: save one deterministic layout record per physical page beneath `layout/`.",
+            "`equations`: save detection and retrieval records beneath `equations/`.",
+            "`complete`: record the saved extraction, layout, ambiguity, and equation counts. This is not a clean transcript or a scientific review."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The [overview](index.md) describes the boundary, and the [implementation](implementation.md) describes how status and files are retained."
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

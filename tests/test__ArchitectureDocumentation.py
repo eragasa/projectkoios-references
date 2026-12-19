@@ -358,7 +358,7 @@ def _expected_documents() -> set[Path]:
     ingestion = ARCHITECTURE / "python/projectkoios/ingestion"
     expected.update(
         ingestion / module / name
-        for module in ("tables/crop_rules", "pdf/raster_geometry")
+        for module in ("tables/crop_rules", "pdf/raster_geometry", "processing")
         for name in ("index.md", "schematics.md", "implementation.md")
     )
     return expected

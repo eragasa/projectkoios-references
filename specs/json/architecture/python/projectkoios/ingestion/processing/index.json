@@ -1,0 +1,27 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.processing",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Local PDF processing jobs",
+  "sections": [
+    {
+      "title": "Scope",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Ingestion runs a local PDF job on bytes supplied by the caller. It verifies the PDF SHA-256 and saves native extraction, including saved page text, before analyzing layout and equations. The job does not acquire a PDF, bind a citation, serve files, or start a browser or HTTP server."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Implementation](implementation.md)",
+            "[Stage and artifact flow](schematics.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

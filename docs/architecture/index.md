@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.index`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `7a1d6ad7c652fe3683800dda62c6e0105291f41eedab1bd6efe19d79b3535c7c`
+- Source SHA-256: `d3e17cb9ee8e49b3b8f95d1350d8608ce66bfec2f31b9efb6d8a3433560fbf18`
 
 ## Coverage
 
@@ -46,6 +46,7 @@ The packaged `scripts` package remains outside the migrated slice.
 - [`projectkoios.references.adapters.sql.sqlite.document_reference_store`](projectkoios/references/adapters/sql/sqlite/document_reference_store/index.md)
 - [Ingestion table rules at the PDF crop boundary](python/projectkoios/ingestion/tables/crop_rules/index.md)
 - [Ingestion PDF raster footprints and source page bounds](python/projectkoios/ingestion/pdf/raster_geometry/index.md)
+- [Local PDF processing jobs](python/projectkoios/ingestion/processing/index.md)
 
 The Courses slice uses overview, schematics, numerics, and scientific authority views for every package, cohesive public module, and public contract class. Coverage is derived from the source tree rather than a manually maintained page count.
 
