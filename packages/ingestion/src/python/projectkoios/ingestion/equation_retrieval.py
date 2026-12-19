@@ -14,7 +14,7 @@ from projectkoios.ingestion.models import BoundingBox, SourceSpan
 from projectkoios.ingestion.sha256.hash import SHA256Hash
 
 EQUATION_RETRIEVAL_CONTRACT_VERSION = "1.0"
-_MAX_RECORDS = 256
+_MAX_RECORDS = 512
 _MAX_RETRIEVAL_TEXT_CHARACTERS = 32_768
 
 

@@ -249,10 +249,14 @@ relational candidates remain ambiguous with a linked warning. Equation-shaped
 text lacking complete positive-area source geometry is retained only through a
 source-backed warning and is not silently rendered as another region.
 
-Configuration hard-bounds pages, all input/text blocks, aggregate source spans
-and text, candidate count/text, inline candidates per block, warnings, retained
-result size, aggregate rendered PNG bytes/pixels, render padding, and the
-ambiguity threshold. Limits and settings enter input and result identity. Result
+Configuration limits pages, blocks, spans, text, candidates, inline matches per
+block, warnings, retained result size, render size and padding, and the
+ambiguity threshold. One PDF can produce up to 512 equation candidates by
+default, and configuration cannot raise that cap. The batch detector and
+transcript replay renderer allow the same number of selections. Pixel,
+PNG-byte, and result-size limits still apply independently. Limits and settings
+enter input and result identity; save new outputs separately rather than
+overwriting results from the earlier defaults. Result
 validation rechecks exact text/offsets, labels, detector evidence, source reading
 order, immediate context, warnings,
 render provenance/rotation/containment, processor/configuration links, stable
@@ -267,7 +271,7 @@ acceptance. It writes no files and stores no derived result.
 
 ## Equation retrieval projection
 
-Equation-retrieval contract version 1.0 is a compact derived projection over one exact `EquationDetectionResult`. `EquationRetrievalArtifact` binds the source ID and content hash, document ID, detection result and processor/configuration identities, and an ordered tuple of at most 256 unique `EquationRetrievalRecord` values.
+Equation-retrieval contract version 1.0 is a compact derived projection over one exact `EquationDetectionResult`. `EquationRetrievalArtifact` binds the source ID and content hash, document ID, detection result and processor/configuration identities, and an ordered tuple of at most 512 unique `EquationRetrievalRecord` values.
 
 Each record retains its candidate ID, display/inline kind, proposed/ambiguous status, detector confidence, physical page index and printed label, exact source block and spans, unchanged native equation text and source label, immediate preceding/following block IDs and unchanged text when available, rendered-region ID/checksum and source geometry, and warning links. `retrieval_text` labels and concatenates only these exact strings for downstream indexing. `transcription_status` is necessarily `native_text_only`; this projection cannot represent inferred or corrected LaTeX or MathML.
 

@@ -26,8 +26,8 @@ from projectkoios.ingestion.equation_batch_cli import (
     _resolve_items,
     _ResolvedItem,
 )
-from projectkoios.ingestion.equations.detection import (
-    DeterministicEquationCandidateDetector,
+from projectkoios.ingestion.equations.pdf_detector import (
+    create_pdf_equation_detector,
 )
 from projectkoios.ingestion.figures import DeterministicFigureCandidateDetector
 from projectkoios.ingestion.identity import stable_id
@@ -590,9 +590,7 @@ def execute_transcript_batch_item(
             document=document, layouts=layouts
         )
     )
-    equations = DeterministicEquationCandidateDetector(
-        region_renderer=PyMuPdfRegionRenderer()
-    ).detect_with_layout(
+    equations = create_pdf_equation_detector().detect_with_layout(
         document,
         BytesIO(payload),
         layouts,
