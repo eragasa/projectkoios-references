@@ -984,8 +984,10 @@ def replay_reference_state(
     exclusions: Iterable[str] = (),
 ) -> ReferenceStateProjection:
     """Compatibility entry point for the typed replay operation."""
-    from projectkoios.references.state_projection_replay import (
+    from projectkoios.references.state.projection.replay.action import (
         ReferenceStateReplayer,
+    )
+    from projectkoios.references.state.projection.replay.request import (
         ReferenceStateReplayRequest,
     )
 

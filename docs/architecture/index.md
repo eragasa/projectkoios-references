@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.index`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `d4eeb9250a552050dbb18e1c2d1dec4bbd94b5a42b83f493e7f77d13c3262d52`
+- Source SHA-256: `fc8ff45fbae5b5c04fbf92834095d0485f000ba0bacd8445cec76de87fb6ce78`
 
 ## Coverage
 
@@ -39,7 +39,7 @@ The packaged `scripts` package remains outside the migrated slice.
 - [`projectkoios.references.citation.key`](projectkoios/references/citation/key/index.md)
 - [`projectkoios.references.adapters.filesystem.linux`](projectkoios/references/adapters/filesystem/linux/index.md)
 - [`projectkoios.references.adapters.filesystem.macos`](projectkoios/references/adapters/filesystem/macos/index.md)
-- [`projectkoios.references.state_projection_replay`](projectkoios/references/state_projection_replay/index.md)
+- [`projectkoios.references.state.projection.replay`](projectkoios/references/state/projection/replay/index.md)
 - [`projectkoios.references.adapters.bibliography.pybtex_metadata_reader`](projectkoios/references/adapters/bibliography/pybtex_metadata_reader/index.md)
 - [`projectkoios.references.adapters.filesystem.sha256_pdf_object_store`](projectkoios/references/adapters/filesystem/sha256_pdf_object_store/index.md)
 - [`projectkoios.references.adapters.sql.sqlite.document_reference_schema`](projectkoios/references/adapters/sql/sqlite/document_reference_schema/index.md)

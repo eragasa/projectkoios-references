@@ -1,0 +1,75 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.state.projection.replay.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference state projection replay implementation",
+  "sections": [
+    {
+      "title": "Semantic ownership",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`request.py` owns bounded materialization, request validation, and request identity.",
+            "`action.py` owns deterministic reduction and projection identity.",
+            "`result.py` owns request-to-projection correspondence and result identity.",
+            "Each package initializer contains only its namespace documentation and exports no compatibility aliases."
+          ]
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    I[Bound typed replay request] --> V{Subjects and inputs valid?}\n    V -->|no| F[Fail closed]\n    V -->|yes| G[Group claims by field and canonical value]\n    G --> P[Build every projected field]\n    P --> R[Derive projection identity]\n    R --> B{Aggregate bytes bounded?}\n    B -->|no| F\n    B -->|yes| O[Return request-bound replay result]"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Determinism and bounds",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The request accepts only typed immutable tuples. `from_iterables` consumes at most one item beyond each configured limit before failing. Its content-derived `request_id` binds the exact represented intent."
+        },
+        {
+          "type": "paragraph",
+          "text": "The stateless replayer validates cross-object relationships, sorts and deduplicates declared inputs and exclusions, retains every distinct value, and constructs every field in the executable authority matrix. Multiple distinct values remain an unresolved discrepancy; input order never chooses a winner."
+        },
+        {
+          "type": "paragraph",
+          "text": "The result validates that the projection belongs to the exact request subject and declared input set before deriving `result_id`. The action family has no persistence, filesystem, database, network, Workflow, or publication effects."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Verification",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "source: [`state/projection/replay`](../../../../../../../src/python/projectkoios/references/state/projection/replay/)",
+            "behavior tests: [`test__StateProjection.py`](../../../../../../../tests/test__StateProjection.py)",
+            "semantic package and documentation gates: [`test__ArchitectureDocumentation.py`](../../../../../../../tests/test__ArchitectureDocumentation.py)"
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module index](index.md)",
+            "[Schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

@@ -60,6 +60,15 @@ from projectkoios.references.review import (
     ReviewTransitionKind,
     replay_review_records,
 )
+from projectkoios.references.state.projection.replay.action import (
+    ReferenceStateReplayer,
+)
+from projectkoios.references.state.projection.replay.request import (
+    ReferenceStateReplayRequest,
+)
+from projectkoios.references.state.projection.replay.result import (
+    ReferenceStateReplayResult,
+)
 from projectkoios.references.state_projection import (
     STATE_FIELD_RULES,
     ReferenceStateProjection,
@@ -76,11 +85,6 @@ from projectkoios.references.state_projection import (
     projection_to_biblatex,
     projection_to_csv,
     replay_reference_state,
-)
-from projectkoios.references.state_projection_replay import (
-    ReferenceStateReplayer,
-    ReferenceStateReplayRequest,
-    ReferenceStateReplayResult,
 )
 
 _SUBJECT = "reference-candidate:sha256:" + "1" * 64

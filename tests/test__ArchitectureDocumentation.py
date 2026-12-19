@@ -96,7 +96,7 @@ MIGRATED_MODULES = {
         "CitationIdentityProjectionStatus",
         "CitationIdentityProjector",
     },
-    "state_projection_replay": {
+    "state/projection/replay": {
         "ReferenceStateReplayer",
         "ReferenceStateReplayRequest",
         "ReferenceStateReplayResult",
@@ -562,6 +562,31 @@ def test__architecture_docs__cover_exact_touched_vertical_slices() -> None:
     assert (source_root / "bibliography" / "base.py").is_file()
     assert not _contains_python_source(source_root / "path_safety")
     assert not _contains_python_source(source_root / "ingestion_evidence.py")
+    assert not _contains_python_source(
+        source_root / "state_projection_replay.py"
+    )
+    state_replay = source_root / "state" / "projection" / "replay"
+    assert {
+        path.name: _public_classes(path)
+        for path in state_replay.glob("*.py")
+        if path.name != "__init__.py"
+    } == {
+        "action.py": {"ReferenceStateReplayer"},
+        "request.py": {"ReferenceStateReplayRequest"},
+        "result.py": {"ReferenceStateReplayResult"},
+    }
+    for initializer in (
+        source_root / "state" / "__init__.py",
+        source_root / "state" / "projection" / "__init__.py",
+        state_replay / "__init__.py",
+    ):
+        tree = ast.parse(initializer.read_text(encoding="utf-8"))
+        assert all(
+            isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+            for node in tree.body
+        ), initializer
     for hierarchy in (
         source_root / "citation" / "key",
         source_root / "filesystem",

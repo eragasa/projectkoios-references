@@ -1,4 +1,17 @@
-# Reference state replay schematic
+<!-- Generated from specs/json/architecture/projectkoios/references/state/projection/replay/schematic.json. -->
+
+# Reference state projection replay schematic
+
+> **GENERATED MARKDOWN.**
+> [`specs/json/architecture/projectkoios/references/state/projection/replay/schematic.json`](../../../../../../../specs/json/architecture/projectkoios/references/state/projection/replay/schematic.json) is authoritative.
+> Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/projectkoios/references/state/projection/replay/schematic.json --write`; do not edit it independently.
+
+- Architecture ID: `projectkoios.references.architecture.state.projection.replay.schematic`
+- Architecture version: `0.1.0`
+- Status: **Draft**
+- Source SHA-256: `98f15f3899e67784c0d4e7353f36e0d374b6ba0f513314dcd9a85508847fd6a5`
+
+## Action family
 
 ```mermaid
 classDiagram
@@ -31,6 +44,8 @@ classDiagram
     ReferenceStateReplayResult --> ReferenceStateProjection
     ReferenceStateReplayer ..> ReferenceStateReplayResult : produces
 ```
+
+## Navigation
 
 - [Module index](index.md)
 - [Implementation](implementation.md)

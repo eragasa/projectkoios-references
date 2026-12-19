@@ -54,7 +54,7 @@
             "[`projectkoios.references.citation.key`](projectkoios/references/citation/key/index.md)",
             "[`projectkoios.references.adapters.filesystem.linux`](projectkoios/references/adapters/filesystem/linux/index.md)",
             "[`projectkoios.references.adapters.filesystem.macos`](projectkoios/references/adapters/filesystem/macos/index.md)",
-            "[`projectkoios.references.state_projection_replay`](projectkoios/references/state_projection_replay/index.md)",
+            "[`projectkoios.references.state.projection.replay`](projectkoios/references/state/projection/replay/index.md)",
             "[`projectkoios.references.adapters.bibliography.pybtex_metadata_reader`](projectkoios/references/adapters/bibliography/pybtex_metadata_reader/index.md)",
             "[`projectkoios.references.adapters.filesystem.sha256_pdf_object_store`](projectkoios/references/adapters/filesystem/sha256_pdf_object_store/index.md)",
             "[`projectkoios.references.adapters.sql.sqlite.document_reference_schema`](projectkoios/references/adapters/sql/sqlite/document_reference_schema/index.md)",
