@@ -257,6 +257,7 @@ EXPECTED_REMAINING_MODULES = {
     "projectkoios.references.io_limits",
     "projectkoios.references.models",
     "projectkoios.references.naming",
+    "projectkoios.references.openalex",
     "projectkoios.references.pdf_corpus",
     "projectkoios.references.provided_intake",
     "projectkoios.references.reading_artifacts",

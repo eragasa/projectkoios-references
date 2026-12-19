@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.index`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `a4a0871e780eacc16b37b0fa01f50a7c792a011d33c966cbbede394f0f316a99`
+- Source SHA-256: `d89fb78ac34413cf1571c7af9c97d1e732932bda08c7ee04e80da39d868bcb2f`
 
 ## Coverage
 
@@ -65,6 +65,7 @@ The Courses slice uses overview, schematics, numerics, and scientific authority 
 - `projectkoios.references.io_limits`
 - `projectkoios.references.models`
 - `projectkoios.references.naming`
+- `projectkoios.references.openalex`
 - `projectkoios.references.pdf_corpus`
 - `projectkoios.references.provided_intake`
 - `projectkoios.references.reading_artifacts`
