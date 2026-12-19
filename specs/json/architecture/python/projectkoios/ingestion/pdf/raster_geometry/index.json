@@ -1,0 +1,31 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.pdf.raster-geometry.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "PDF raster footprints and source page bounds",
+  "sections": [
+    {
+      "title": "Three distinct boxes",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "Requested clip: the caller's exact selection in unrotated crop-relative PDF points.",
+            "Raster footprint: the envelope of the four PNG boundary corners mapped by the exact recorded affine. Outward device rounding can make a fractional crop-edge pixel extend beyond the page. This is not evidence of PDF content outside the crop.",
+            "Effective source bounds: the raster footprint restricted to the verified source crop. It still describes a footprint, not text or ink coverage. Pixels, their affine, and their PNG are not clipped or resampled to change the evidence."
+          ]
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematics](schematics.md)",
+            "[Implementation and verification](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

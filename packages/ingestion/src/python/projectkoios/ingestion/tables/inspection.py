@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import BinaryIO
 
 from projectkoios.ingestion.models import ExtractedDocument, SourceDocument
@@ -17,6 +18,10 @@ from projectkoios.ingestion.tables.contracts import (
     _nonnegative_float,
     _point_from_backend,
 )
+from projectkoios.ingestion.tables.crop_rules import (
+    TableRuleCropAdjustment,
+    restrict_axis_rule_to_crop,
+)
 
 
 class _PyMuPdfTableRuleInspector:
@@ -31,6 +36,9 @@ class _PyMuPdfTableRuleInspector:
         document: ExtractedDocument,
         content: BinaryIO,
         configuration: TableDetectionConfiguration,
+        *,
+        observe_crop_adjustment: Callable[[TableRuleCropAdjustment], None]
+        | None,
     ) -> tuple[TablePageRuleEvidence, ...]:
         payload = _read_exact_payload(document.source, content, configuration)
         try:
@@ -55,7 +63,7 @@ class _PyMuPdfTableRuleInspector:
                     "PDF page count does not match extracted document"
                 )
             results: list[TablePageRuleEvidence] = []
-            total_segments = 0
+            total_axis_segments = 0
             for page_offset, extracted_page in enumerate(document.pages):
                 pdf_page = pdf[page_offset]
                 if (
@@ -82,6 +90,7 @@ class _PyMuPdfTableRuleInspector:
                         "backend drawing items exceed their per-page limit"
                     )
                 segments: list[TableRuleSegment] = []
+                page_axis_segments = 0
                 item_count = 0
                 ignored_item_count = 0
                 retained_drawing_count = 0
@@ -114,41 +123,69 @@ class _PyMuPdfTableRuleInspector:
                     )
                     for item_index, item in enumerate(items):
                         axis_segments = _axis_segments(item)
-                        if not axis_segments:
-                            ignored_item_count += 1
+                        page_axis_segments += len(axis_segments)
+                        total_axis_segments += len(axis_segments)
+                        if (
+                            page_axis_segments
+                            > configuration.max_rule_segments_per_page
+                        ):
+                            raise TableDetectionLimitError(
+                                "rule segments exceed their per-page limit"
+                            )
+                        if (
+                            total_axis_segments
+                            > configuration.max_total_rule_segments
+                        ):
+                            raise TableDetectionLimitError(
+                                "rule segments exceed their aggregate limit"
+                            )
+                        retained_item = False
                         for start, end, suffix in axis_segments:
+                            locator = (
+                                f"page:{extracted_page.page_index}:"
+                                f"drawing:{drawing_index}:item:{item_index}:"
+                                f"segment:{suffix}"
+                            )
+                            retained, disposition = restrict_axis_rule_to_crop(
+                                start=start,
+                                end=end,
+                                width=extracted_page.width,
+                                height=extracted_page.height,
+                            )
+                            if (
+                                disposition is not None
+                                and observe_crop_adjustment is not None
+                            ):
+                                observe_crop_adjustment(
+                                    TableRuleCropAdjustment(
+                                        source_blob_id=document.source.blob_id,
+                                        source_object_id=locator,
+                                        original=(start, end),
+                                        retained=retained,
+                                        disposition=disposition,
+                                    )
+                                )
+                            if retained is None:
+                                continue
                             orientation = (
                                 TableRuleOrientation.VERTICAL
                                 if start[0] == end[0]
                                 else TableRuleOrientation.HORIZONTAL
                             )
-                            segment = TableRuleSegment.create(
-                                source=document.source,
-                                page_index=extracted_page.page_index,
-                                orientation=orientation,
-                                start=start,
-                                end=end,
-                                stroke_width=width,
-                                source_object_id=(
-                                    f"page:{extracted_page.page_index}:"
-                                    f"drawing:{drawing_index}:item:{item_index}:"
-                                    f"segment:{suffix}"
-                                ),
+                            segments.append(
+                                TableRuleSegment.create(
+                                    source=document.source,
+                                    page_index=extracted_page.page_index,
+                                    orientation=orientation,
+                                    start=retained[0],
+                                    end=retained[1],
+                                    stroke_width=width,
+                                    source_object_id=locator,
+                                )
                             )
-                            segments.append(segment)
-                            if len(segments) > (
-                                configuration.max_rule_segments_per_page
-                            ):
-                                raise TableDetectionLimitError(
-                                    "rule segments exceed their per-page limit"
-                                )
-                            total_segments += 1
-                            if total_segments > (
-                                configuration.max_total_rule_segments
-                            ):
-                                raise TableDetectionLimitError(
-                                    "rule segments exceed their aggregate limit"
-                                )
+                            retained_item = True
+                        if not retained_item:
+                            ignored_item_count += 1
                 results.append(
                     TablePageRuleEvidence.create(
                         source=document.source,
@@ -225,8 +262,15 @@ def inspect_pdf_table_rules(
     document: ExtractedDocument,
     content: BinaryIO,
     configuration: TableDetectionConfiguration,
+    *,
+    observe_crop_adjustment: Callable[[TableRuleCropAdjustment], None]
+    | None = None,
 ) -> tuple[TablePageRuleEvidence, ...]:
     """Inspect exact PDF bytes using the public inspector identity."""
     return _PyMuPdfTableRuleInspector.inspect(
-        inspector, document, content, configuration
+        inspector,
+        document,
+        content,
+        configuration,
+        observe_crop_adjustment=observe_crop_adjustment,
     )

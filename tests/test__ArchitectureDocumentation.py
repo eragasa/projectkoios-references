@@ -355,6 +355,12 @@ def _expected_documents() -> set[Path]:
         expected.update(directory / name for name in NODE_DOCUMENTS)
     expected.add(RENDERING_CLASS_DIRECTORY / "index.md")
     expected.update(COURSES_ARCHITECTURE.rglob("*.md"))
+    ingestion = ARCHITECTURE / "python/projectkoios/ingestion"
+    expected.update(
+        ingestion / module / name
+        for module in ("tables/crop_rules", "pdf/raster_geometry")
+        for name in ("index.md", "schematics.md", "implementation.md")
+    )
     return expected
 
 

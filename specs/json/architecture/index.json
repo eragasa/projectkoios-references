@@ -1,0 +1,110 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "References component architecture",
+  "sections": [
+    {
+      "title": "Coverage",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "This navigator covers architecture pages migrated with current implementation slices. It does not claim repository-wide documentation coverage. Cross-repository product architecture remains owned by `projectkoios`."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Documented packages",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[`projectkoios`](projectkoios/index.md)",
+            "[`projectkoios.references`](projectkoios/references/index.md)",
+            "[`projectkoios.rendering`](projectkoios/rendering/index.md)"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The packaged `scripts` package remains outside the migrated slice."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Current migrated slices",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[`projectkoios.rendering.html`](projectkoios/rendering/html/index.md)",
+            "[`projectkoios.references.asset.application`](projectkoios/references/asset/application/index.md)",
+            "[`projectkoios.references.citations`](projectkoios/references/citations/index.md)",
+            "[`projectkoios.references.bibliography`](projectkoios/references/bibliography/index.md)",
+            "[`projectkoios.references.citation.identity`](projectkoios/references/citation/identity/index.md)",
+            "[`projectkoios.references.catalog`](projectkoios/references/catalog/index.md)",
+            "[`projectkoios.references.collections.reconciliation`](projectkoios/references/collections/reconciliation/index.md)",
+            "[`projectkoios.references.document.reference`](projectkoios/references/document/reference/index.md)",
+            "[`projectkoios.references.courses`](projectkoios/references/courses/index.md)",
+            "[`projectkoios.references.filesystem`](projectkoios/references/filesystem/index.md)",
+            "[`projectkoios.references.ingestion.evidence`](projectkoios/references/ingestion/evidence/index.md)",
+            "[`projectkoios.references.citation.key`](projectkoios/references/citation/key/index.md)",
+            "[`projectkoios.references.adapters.filesystem.linux`](projectkoios/references/adapters/filesystem/linux/index.md)",
+            "[`projectkoios.references.adapters.filesystem.macos`](projectkoios/references/adapters/filesystem/macos/index.md)",
+            "[`projectkoios.references.state_projection_replay`](projectkoios/references/state_projection_replay/index.md)",
+            "[`projectkoios.references.adapters.bibliography.pybtex_metadata_reader`](projectkoios/references/adapters/bibliography/pybtex_metadata_reader/index.md)",
+            "[`projectkoios.references.adapters.filesystem.sha256_pdf_object_store`](projectkoios/references/adapters/filesystem/sha256_pdf_object_store/index.md)",
+            "[`projectkoios.references.adapters.sql.sqlite.document_reference_schema`](projectkoios/references/adapters/sql/sqlite/document_reference_schema/index.md)",
+            "[`projectkoios.references.adapters.sql.sqlite.document_reference_store`](projectkoios/references/adapters/sql/sqlite/document_reference_store/index.md)",
+            "[Ingestion table rules at the PDF crop boundary](python/projectkoios/ingestion/tables/crop_rules/index.md)",
+            "[Ingestion PDF raster footprints and source page bounds](python/projectkoios/ingestion/pdf/raster_geometry/index.md)"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The Courses slice uses overview, schematics, numerics, and scientific authority views for every package, cohesive public module, and public contract class. Coverage is derived from the source tree rather than a manually maintained page count."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Remaining unmigrated modules",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`projectkoios.references.acquisition`",
+            "`projectkoios.references.assets`",
+            "`projectkoios.references.biblatex`",
+            "`projectkoios.references.candidate_bibliography`",
+            "`projectkoios.references.citation`",
+            "`projectkoios.references.coverage`",
+            "`projectkoios.references.enrichment`",
+            "`projectkoios.references.graph`",
+            "`projectkoios.references.identity`",
+            "`projectkoios.references.io_limits`",
+            "`projectkoios.references.models`",
+            "`projectkoios.references.naming`",
+            "`projectkoios.references.pdf_corpus`",
+            "`projectkoios.references.provided_intake`",
+            "`projectkoios.references.reading_artifacts`",
+            "`projectkoios.references.reconciliation_package`",
+            "`projectkoios.references.review`",
+            "`projectkoios.references.state_projection`",
+            "`projectkoios.references.validation`",
+            "`scripts.koios_ref`",
+            "`scripts.verify_taxonomy_milestone`"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "[`test__ArchitectureDocumentation.py`](../../tests/test__ArchitectureDocumentation.py) validates the touched slices for coverage, links, reachability, and Mermaid presence."
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

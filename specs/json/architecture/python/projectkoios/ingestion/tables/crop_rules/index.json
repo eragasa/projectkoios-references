@@ -1,0 +1,27 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.tables.crop-rules.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Table rules at the PDF crop boundary",
+  "sections": [
+    {
+      "title": "Scope",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The Ingestion PDF table-rule inspector converts drawn, axis-aligned line centerlines and rectangle edges into page-local table-rule evidence. The inspector restricts new evidence to the source page crop before constructing rule records. The page-rule validator remains strict. This is not a visual stroke renderer or a change to the source PDF, extraction, or layout."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematics](schematics.md)",
+            "[Implementation and verification](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

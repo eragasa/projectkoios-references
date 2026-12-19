@@ -304,8 +304,12 @@ rectangle-edge segments from PDF drawing commands. Every segment retains exact
 source/blob/page identity, orientation, endpoints, stroke width, a drawing-item
 locator, stable ID, and inspector/backend provenance. Unsupported or non-axis-
 aligned drawing items are not converted into rules; their page-local count is
-retained explicitly. The inspector is an adapter, not an OS sandbox, and native
-backend memory remains a deployment/source-admission responsibility.
+retained explicitly. Axis-aligned segments are restricted to the unrotated
+source crop before creating evidence. The
+[crop-boundary contract](../../../docs/architecture/python/projectkoios/ingestion/tables/crop_rules/index.md)
+defines retained, clipped, and excluded rules. The inspector is an adapter,
+not an OS sandbox, and native backend memory remains a deployment/source-admission
+responsibility.
 
 Detection groups repeated source-block row positions and column anchors,
 requires configurable minimum row and column support, incorporates nearby
@@ -823,9 +827,9 @@ Each immutable `RenderedRegion` directly carries PNG bytes and records:
 - zero-based physical page and optional printed page label;
 - the exact requested source bounding box and whether full-page selection
   produced it;
-- the effective source footprint after outward pixel-grid rounding, page
-  rotation, and scaling, plus the page rotation and affine mapping from PNG
-  pixel-edge coordinates to unrotated source points;
+- the effective source footprint within the crop and the affine mapping
+  from PNG pixel-edge coordinates to unrotated source points; the full
+  rounded raster footprint can be derived from that mapping;
 - the declared unrotated crop-box coordinate system and pixel-rounding
   convention;
 - DPI, color mode, and opaque alpha behavior;
@@ -843,9 +847,14 @@ PyMuPDF page rotation changes display orientation and therefore output pixel
 orientation, but the requested and effective source boxes remain in the
 declared unrotated coordinate system. For the recorded affine `(a, b, c, d, e,
 f)`, a PNG pixel-edge coordinate `(x, y)` maps to source point
-`(x*a + y*c + e, x*b + y*d + f)`. The effective box encloses the four mapped
-PNG boundary corners; it may extend beyond the requested box because scaled
-display coordinates are rounded outward to integer pixel boundaries. Rendering writes no files and performs no OCR, region detection, layout
+`(x*a + y*c + e, x*b + y*d + f)`. The envelope of all four mapped PNG
+boundary corners can extend beyond the requested clip and even past a
+fractional page edge. Only the portion within the verified crop is effective
+source coverage. When page clipping changes the effective box, the record
+uses the distinct crop-bound mapping convention; the affine, pixel dimensions,
+and PNG bytes remain exact. See
+[PDF raster footprints and source page bounds](../../../docs/architecture/python/projectkoios/ingestion/pdf/raster_geometry/index.md).
+Rendering writes no files and performs no OCR, region detection, layout
 analysis, semantic interpretation, storage publication, or model calls.
 
 ## OCR requests and results
