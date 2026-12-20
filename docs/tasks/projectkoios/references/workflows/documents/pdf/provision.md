@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.references.workflows.documents.pdf.provision`
 - Document version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `50d220838f79b5007bf89cfd60f44d69b6cc48d07f7bd036caa6499ea39a26e8`
+- Source SHA-256: `b9199731363c16a2533ce5a1d408be3ce92a79fe8517140734a14f8d96284309`
 
 ## Purpose
 
@@ -33,7 +33,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | `query-only-owner-observer` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/observation.py | `6994b42095f65863ff85fd2283e35404bbbfa01c1b2e1636598dc72163611f8c` | 8914 |
 | `durable-attempt-store` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/persistence.py | `d8c016063014535ccc988dcaa6e73a2b934a93ae3a067309c73a64d5c10d949c` | 26394 |
 | `closed-owner-state-semantics` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/semantics.py | `f05910c7c8a5ca0fc35e05bdda2a8b4ef88adb6a08771d012ed7fd8868375c35` | 15507 |
-| `authoritative-consumer-pins` | pyproject.toml | `4f4a7551d8e438cc2a9bdc209419ea0620808a2af4c5aa8dc2e73442b546c589` | 2099 |
+| `authoritative-consumer-pins` | pyproject.toml | `80e1ee56a1d8348e5671a53f8eab611429ac72d2407af0ecead69440823b0d42` | 2302 |
 
 ## Tasks
 

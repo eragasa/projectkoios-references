@@ -13,11 +13,11 @@ from projectkoios.ingestion.processing import (
     LocalProcessingStatusStore,
     PdfProcessingWorkflow,
 )
-from projectkoios.references.adapters.bibliography.pybtex_metadata_reader import (  # noqa: E501
-    PybtexBibliographyMetadataReader,
-)
 from projectkoios.references.adapters.sql.sqlite.document_reference_store import (  # noqa: E501
     SqliteDocumentReferenceStore,
+)
+from projectkoios.references.document.reference.bibliography.metadata.bibtex import (  # noqa: E501
+    BibtexReferenceDisplayMetadataBuilder,
 )
 from projectkoios.references.document.reference.bibliography.record import (
     ReferenceRecord,
@@ -146,7 +146,7 @@ def local_instance(
             storage_class=RootStorageClass.LOCAL,
         ),
         database_name="catalog.sqlite3",
-        metadata_reader=PybtexBibliographyMetadataReader(),
+        metadata_builder=BibtexReferenceDisplayMetadataBuilder(),
     )
     store.initialize()
     store.record_collection(

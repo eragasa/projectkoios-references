@@ -45,11 +45,11 @@ from projectkoios.references.assets import (
     materialize_asset_with_result,
     rollback_materialized_asset,
 )
-from projectkoios.references.biblatex import (
+from projectkoios.references.bibliography.biblatex import (
     BibliographyImport,
     load_bibliography,
 )
-from projectkoios.references.candidate_bibliography import (
+from projectkoios.references.bibliography.candidate import (
     CANDIDATE_BIBLIOGRAPHY_EXPORT_CONTRACT_ID,
     CANDIDATE_BIBLIOGRAPHY_EXPORT_MAX_BYTES,
     CANDIDATE_BIBLIOGRAPHY_EXPORT_MAX_COLLECTIONS,

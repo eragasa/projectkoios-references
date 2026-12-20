@@ -67,8 +67,8 @@
       "source_id": "authoritative-consumer-pins",
       "role": "requirements_source",
       "repository_path": "pyproject.toml",
-      "sha256": "4f4a7551d8e438cc2a9bdc209419ea0620808a2af4c5aa8dc2e73442b546c589",
-      "byte_count": 2099
+      "sha256": "80e1ee56a1d8348e5671a53f8eab611429ac72d2407af0ecead69440823b0d42",
+      "byte_count": 2302
     }
   ],
   "tasks": [

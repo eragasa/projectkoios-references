@@ -18,7 +18,24 @@ MIGRATED_MODULES = {
         "AssetApplicationOperationRequest",
         "AssetApplicationOperationResult",
     },
-    "bibliography": {"CitationBibliographyObservationBinding"},
+    "bibliography": {
+        "BibLaTeXImportError",
+        "BibLaTeXUnavailableError",
+        "BibliographyImport",
+        "CandidateBibliographyExporter",
+        "CandidateBibliographyExportError",
+        "CandidateBibliographyExportProvenance",
+        "CandidateBibliographyExportRequest",
+        "CandidateBibliographyExportResult",
+        "CandidateBibliographyExportStatus",
+        "CandidateBibliographyRenderedEntry",
+        "CandidateBibliographyRenderer",
+        "CandidateBibliographyRenderError",
+        "CandidateBibliographyRenderRequest",
+        "CandidateBibliographyRenderResult",
+        "CandidateBibliographySourceDeclaration",
+        "CitationBibliographyObservationBinding",
+    },
     "catalog": {
         "CandidateConflictError",
         "CatalogConflictError",
@@ -106,7 +123,7 @@ MIGRATED_MODULES = {
         "AbstractRebuildReplayDataObject",
         "AbstractSameStoreReplayDataObject",
         "BibliographyMetadataError",
-        "BibliographyMetadataReader",
+        "BibtexReferenceDisplayMetadataBuilder",
         "BindPdfToReference",
         "BindPdfToReferenceRequest",
         "BindPdfToReferenceResult",
@@ -140,6 +157,7 @@ MIGRATED_MODULES = {
         "ReferenceCollectionMembership",
         "ReferenceCollectionRepository",
         "ReferenceDisplayMetadata",
+        "ReferenceDisplayMetadataBuilder",
         "ReferenceDocumentBinding",
         "ReferenceDocumentBindingConflict",
         "ReferenceDocumentBindingRepository",
@@ -212,9 +230,6 @@ MIGRATED_MODULES = {
     },
 }
 MIGRATED_FILE_MODULES = {
-    "adapters/bibliography/pybtex_metadata_reader": {
-        "PybtexBibliographyMetadataReader",
-    },
     "adapters/filesystem/sha256_pdf_object_store": {
         "Sha256PdfObjectStore",
     },
@@ -247,8 +262,6 @@ COURSES_ARCHITECTURE = ARCHITECTURE / "projectkoios" / "references" / "courses"
 EXPECTED_REMAINING_MODULES = {
     "projectkoios.references.acquisition",
     "projectkoios.references.assets",
-    "projectkoios.references.biblatex",
-    "projectkoios.references.candidate_bibliography",
     "projectkoios.references.citation",
     "projectkoios.references.coverage",
     "projectkoios.references.enrichment",

@@ -9,6 +9,7 @@ retain their Python imports and individual wheel distributions:
 | `projectkoios-ingestion` | [`packages/ingestion`](packages/ingestion) | Source ingestion and document evidence |
 | `projectkoios-search` | [`packages/search`](packages/search) | Chunking, indexing, ranking, and retrieval |
 | `projectkoios-rendering` | [`packages/rendering`](packages/rendering) | Safe deterministic HTML for WWW and console adapters |
+| `projectkoios-integration-pybtex` | [`packages/projectkoios-integration-pybtex/python`](packages/projectkoios-integration-pybtex/python) | Bounded Pybtex parsing and rendering without domain authority |
 
 See [workspace validation and source provenance](docs/document-workspace.md).
 The [local References console](docs/userguide/components/reference-console.md)

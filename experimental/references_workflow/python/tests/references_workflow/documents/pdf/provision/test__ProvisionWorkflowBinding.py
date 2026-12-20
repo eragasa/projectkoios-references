@@ -7,11 +7,11 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from projectkoios.references.adapters.bibliography import (
-    pybtex_metadata_reader,
-)
 from projectkoios.references.adapters.sql.sqlite.document_reference_store import (
     SqliteDocumentReferenceStore,
+)
+from projectkoios.references.document.reference.bibliography.metadata.bibtex import (
+    BibtexReferenceDisplayMetadataBuilder,
 )
 from projectkoios.references.filesystem.root.capability import AuthorizedRoot
 from projectkoios.references.filesystem.root.preflight.storage import (
@@ -100,9 +100,7 @@ def test__workflow_binding__rejects_runtime_backend_substitution(
     repository = SqliteDocumentReferenceStore(
         database_root=database_root,
         database_name="substituted.sqlite3",
-        metadata_reader=(
-            pybtex_metadata_reader.PybtexBibliographyMetadataReader()
-        ),
+        metadata_builder=BibtexReferenceDisplayMetadataBuilder(),
     )
     repository.initialize()
     backend = SqliteSha256ReferenceDocumentProvisionBackend(

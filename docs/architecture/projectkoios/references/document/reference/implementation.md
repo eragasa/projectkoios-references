@@ -4,7 +4,9 @@ Immutable data objects inherit the capability's nominal base and retain bounded
 validation with their owning models. Narrow repository protocols separate
 bibliography, collection, missing-PDF, receipt, and binding behavior. The SQLite
 adapter satisfies these ports structurally while the migration remains schema
-compatible.
+compatible. `ReferenceDisplayMetadataBuilder` is an abstract domain projection;
+`BibtexReferenceDisplayMetadataBuilder` consumes immutable bibliography values
+from the optional `projectkoios-integration-pybtex` distribution.
 
 Explicit browser binding always resolves
 `explicit-reference-document-selection`; verified local import always resolves

@@ -17,14 +17,14 @@ from projectkoios.references.adapters.sql.sqlite import (
 from projectkoios.references.document.reference.base import (
     AbstractDocumentReferenceDataObject,
 )
+from projectkoios.references.document.reference.bibliography.metadata.builder import (  # noqa: E501
+    ReferenceDisplayMetadataBuilder,
+)
 from projectkoios.references.document.reference.bibliography.metadata.display import (  # noqa: E501
     ReferenceDisplayMetadata,
 )
 from projectkoios.references.document.reference.bibliography.metadata.error import (  # noqa: E501
     BibliographyMetadataError,
-)
-from projectkoios.references.document.reference.bibliography.metadata.reader import (  # noqa: E501
-    BibliographyMetadataReader,
 )
 from projectkoios.references.document.reference.bibliography.record import (
     ReferenceRecord,
@@ -99,7 +99,7 @@ class SqliteDocumentReferenceStore:
         "_database_name",
         "_database_path",
         "_database_root",
-        "_metadata_reader",
+        "_metadata_builder",
     )
 
     def __init__(
@@ -107,7 +107,7 @@ class SqliteDocumentReferenceStore:
         *,
         database_root: AuthorizedRoot,
         database_name: str,
-        metadata_reader: BibliographyMetadataReader,
+        metadata_builder: ReferenceDisplayMetadataBuilder,
     ) -> None:
         if (
             type(database_name) is not str
@@ -124,7 +124,7 @@ class SqliteDocumentReferenceStore:
         self._database_root = database_root
         self._database_name = database_name
         self._database_path = database_root.child_path(database_name)
-        self._metadata_reader = metadata_reader
+        self._metadata_builder = metadata_builder
 
     @property
     def database_path(self) -> Path:
@@ -551,8 +551,9 @@ class SqliteDocumentReferenceStore:
                     raise DocumentReferenceStoreError(
                         "collection binding metadata exceeds the byte cap"
                     )
-                metadata = self._metadata_reader.read(
-                    citekey=binding.citekey, bibtex_entry=reference.bibtex_entry
+                metadata = self._metadata_builder.build(
+                    citekey=binding.citekey,
+                    bibliography_entry=reference.bibtex_entry,
                 )
                 if (
                     not isinstance(metadata, ReferenceDisplayMetadata)
@@ -797,9 +798,9 @@ class SqliteDocumentReferenceStore:
         citekey: str,
         bibtex_entry: str,
     ) -> MissingPdfReference:
-        metadata = self._metadata_reader.read(
+        metadata = self._metadata_builder.build(
             citekey=citekey,
-            bibtex_entry=bibtex_entry,
+            bibliography_entry=bibtex_entry,
         )
         return MissingPdfReference(
             citekey=metadata.citekey,

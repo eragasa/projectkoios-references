@@ -11,7 +11,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "`SqliteDocumentReferenceStore` implements the owner repository with an explicit local database-root capability and bounded database leaf name. It initializes or verifies `DocumentReferenceSchema`, performs exact idempotent registration, derives missing PDFs through an injected vendor-neutral bibliography metadata reader, retains receipt observations, and uses `BEGIN IMMEDIATE` for conflict-safe one-to-one binding."
+          "text": "`SqliteDocumentReferenceStore` implements the owner repository with an explicit local database-root capability and bounded database leaf name. It initializes or verifies `DocumentReferenceSchema`, performs exact idempotent registration, derives missing PDFs through an injected `ReferenceDisplayMetadataBuilder`, retains receipt observations, and uses `BEGIN IMMEDIATE` for conflict-safe one-to-one binding."
         },
         {
           "type": "paragraph",

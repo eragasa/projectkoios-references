@@ -8,8 +8,8 @@ from pathlib import Path
 from typing import Never
 
 from projectkoios.base import DataObjectActionizer
-from projectkoios.references.biblatex import load_bibliography
-from projectkoios.references.candidate_bibliography import (
+from projectkoios.references.bibliography.biblatex import load_bibliography
+from projectkoios.references.bibliography.candidate import (
     CandidateBibliographyExportRequest,
     CandidateBibliographyRenderer,
     CandidateBibliographyRenderRequest,

@@ -13,14 +13,14 @@ from projectkoios.ingestion.processing import (
     LocalProcessingStatusStore,
     PdfProcessingWorkflow,
 )
-from projectkoios.references.adapters.bibliography.pybtex_metadata_reader import (  # noqa: E501
-    PybtexBibliographyMetadataReader,
-)
 from projectkoios.references.adapters.filesystem.sha256_pdf_object_store import (  # noqa: E501
     Sha256PdfObjectStore,
 )
 from projectkoios.references.adapters.sql.sqlite.document_reference_store import (  # noqa: E501
     SqliteDocumentReferenceStore,
+)
+from projectkoios.references.document.reference.bibliography.metadata.bibtex import (  # noqa: E501
+    BibtexReferenceDisplayMetadataBuilder,
 )
 from projectkoios.references.document.reference.constants import MAX_PDF_BYTES
 from projectkoios.references.document.reference.documents.receipt.action import (  # noqa: E501
@@ -115,7 +115,7 @@ def main() -> int:
     repository = SqliteDocumentReferenceStore(
         database_root=_root(path=args.catalog.parent, alias="catalog"),
         database_name=args.catalog.name,
-        metadata_reader=PybtexBibliographyMetadataReader(),
+        metadata_builder=BibtexReferenceDisplayMetadataBuilder(),
     )
     objects = Sha256PdfObjectStore(
         root=_root(path=args.objects, alias="objects"),

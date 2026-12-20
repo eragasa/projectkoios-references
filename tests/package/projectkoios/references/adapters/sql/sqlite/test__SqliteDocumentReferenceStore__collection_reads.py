@@ -10,21 +10,21 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-from projectkoios.references.adapters.bibliography.pybtex_metadata_reader import (  # noqa: E501
-    PybtexBibliographyMetadataReader,
-)
 from projectkoios.references.adapters.sql.sqlite import document_reference_store
 from projectkoios.references.adapters.sql.sqlite.document_reference_store import (  # noqa: E501
     SqliteDocumentReferenceStore,
+)
+from projectkoios.references.document.reference.bibliography.metadata.bibtex import (  # noqa: E501
+    BibtexReferenceDisplayMetadataBuilder,
+)
+from projectkoios.references.document.reference.bibliography.metadata.builder import (  # noqa: E501
+    ReferenceDisplayMetadataBuilder,
 )
 from projectkoios.references.document.reference.bibliography.metadata.display import (  # noqa: E501
     ReferenceDisplayMetadata,
 )
 from projectkoios.references.document.reference.bibliography.metadata.error import (  # noqa: E501
     BibliographyMetadataError,
-)
-from projectkoios.references.document.reference.bibliography.metadata.reader import (  # noqa: E501
-    BibliographyMetadataReader,
 )
 from projectkoios.references.document.reference.bibliography.record import (
     ReferenceRecord,
@@ -72,18 +72,18 @@ _SECOND_BIBTEX: str = "@misc{requiredTwo, note={Métadonnées non établies}}"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class _UpdatingBibliographyReader:
-    """Schedule one fixture write at the metadata-reader boundary.
+class _UpdatingBibliographyBuilder(ReferenceDisplayMetadataBuilder):
+    """Schedule one fixture write at the metadata-builder boundary.
 
     The writer belongs to the snapshot test. The real parser still determines
     all display metadata; the collaborator only controls transaction timing.
     """
 
     writer: sqlite3.Connection
-    reader: BibliographyMetadataReader
+    builder: ReferenceDisplayMetadataBuilder
 
-    def read(
-        self, *, citekey: str, bibtex_entry: str
+    def build(
+        self, *, citekey: str, bibliography_entry: str
     ) -> ReferenceDisplayMetadata:
         """Commit the second entry's revision when the first entry is read.
 
@@ -91,7 +91,7 @@ class _UpdatingBibliographyReader:
         ----------
         citekey : str
             Exact entry selected by the store.
-        bibtex_entry : str
+        bibliography_entry : str
             Already-read bibliography text from the active snapshot.
 
         Returns
@@ -109,14 +109,17 @@ class _UpdatingBibliographyReader:
                         "requiredTwo",
                     ),
                 )
-        return self.reader.read(citekey=citekey, bibtex_entry=bibtex_entry)
+        return self.builder.build(
+            citekey=citekey,
+            bibliography_entry=bibliography_entry,
+        )
 
 
 class TestSqliteDocumentReferenceStore:
     """Exercise the store reads independently of an API or a PDF object root."""
 
     def _store_at(
-        self, *, path: Path, reader: BibliographyMetadataReader
+        self, *, path: Path, builder: ReferenceDisplayMetadataBuilder
     ) -> SqliteDocumentReferenceStore:
         """Compose a store without initializing or admitting any rows.
 
@@ -124,8 +127,8 @@ class TestSqliteDocumentReferenceStore:
         ----------
         path : pathlib.Path
             Test-owned directory for the database.
-        reader : BibliographyMetadataReader
-            Exact bibliography parser boundary, optionally with test timing.
+        builder : ReferenceDisplayMetadataBuilder
+            Exact bibliography projection boundary, optionally with test timing.
 
         Returns
         -------
@@ -141,7 +144,7 @@ class TestSqliteDocumentReferenceStore:
         return SqliteDocumentReferenceStore(
             database_root=root,
             database_name="document-reference.sqlite3",
-            metadata_reader=reader,
+            metadata_builder=builder,
         )
 
     @pytest.fixture
@@ -159,7 +162,8 @@ class TestSqliteDocumentReferenceStore:
             Initialized store with bibliography and membership but no bindings.
         """
         store: SqliteDocumentReferenceStore = self._store_at(
-            path=tmp_path, reader=PybtexBibliographyMetadataReader()
+            path=tmp_path,
+            builder=BibtexReferenceDisplayMetadataBuilder(),
         )
         store.initialize()
         store.record_collection(
@@ -389,8 +393,9 @@ class TestSqliteDocumentReferenceStore:
             assert journal_mode == ("wal",)
             snapshot: SqliteDocumentReferenceStore = self._store_at(
                 path=store.database_path.parent,
-                reader=_UpdatingBibliographyReader(
-                    writer=writer, reader=PybtexBibliographyMetadataReader()
+                builder=_UpdatingBibliographyBuilder(
+                    writer=writer,
+                    builder=BibtexReferenceDisplayMetadataBuilder(),
                 ),
             )
             before: tuple[

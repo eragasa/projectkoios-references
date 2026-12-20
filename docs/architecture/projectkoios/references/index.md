@@ -19,8 +19,10 @@ manuscript use, rights clearance, or publication acceptance.
 
 ## Parallel document/reference adapters
 
-- [`pybtex_metadata_reader`](adapters/bibliography/pybtex_metadata_reader/index.md)
-  — PyBTeX implementation of the vendor-neutral display-metadata boundary.
+The optional `projectkoios-integration-pybtex` distribution is the sole Pybtex
+owner. References maps its immutable transfer values through the documented
+bibliography and document/reference boundaries.
+
 - [`document_reference_schema`](adapters/sql/sqlite/document_reference_schema/index.md)
   — executable empty SQLite schema.
 - [`document_reference_store`](adapters/sql/sqlite/document_reference_store/index.md)

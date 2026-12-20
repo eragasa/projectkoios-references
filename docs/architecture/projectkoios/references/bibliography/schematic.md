@@ -2,12 +2,17 @@
 
 ```mermaid
 classDiagram
+    BibtexBibliographyParser --> BibliographyImport
+    BibliographyImport --> SourceBibliographyObservation
+    BibliographyImport --> ReferenceCandidate
+    CandidateBibliographyRenderer --> CandidateBibliographyRenderedEntry
+    CandidateBibliographyExporter --> CandidateBibliographyExportResult
     CitationTargetBibliographyEntry --> CitationBibliographyObservationBinding
     SourceBibliographyObservation --> CitationBibliographyObservationBinding
 ```
 
-The binding preserves exact target and observation identities without deriving
-accepted reference identity or document-processing state.
+The shared integration supplies parsing values. References owns evidence,
+candidate, binding, and authority semantics.
 
 - [Module index](index.md)
 - [Implementation](implementation.md)

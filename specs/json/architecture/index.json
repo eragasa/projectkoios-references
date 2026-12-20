@@ -55,7 +55,6 @@
             "[`projectkoios.references.adapters.filesystem.linux`](projectkoios/references/adapters/filesystem/linux/index.md)",
             "[`projectkoios.references.adapters.filesystem.macos`](projectkoios/references/adapters/filesystem/macos/index.md)",
             "[`projectkoios.references.state.projection.replay`](projectkoios/references/state/projection/replay/index.md)",
-            "[`projectkoios.references.adapters.bibliography.pybtex_metadata_reader`](projectkoios/references/adapters/bibliography/pybtex_metadata_reader/index.md)",
             "[`projectkoios.references.adapters.filesystem.sha256_pdf_object_store`](projectkoios/references/adapters/filesystem/sha256_pdf_object_store/index.md)",
             "[`projectkoios.references.adapters.sql.sqlite.document_reference_schema`](projectkoios/references/adapters/sql/sqlite/document_reference_schema/index.md)",
             "[`projectkoios.references.adapters.sql.sqlite.document_reference_store`](projectkoios/references/adapters/sql/sqlite/document_reference_store/index.md)",
@@ -82,8 +81,6 @@
           "items": [
             "`projectkoios.references.acquisition`",
             "`projectkoios.references.assets`",
-            "`projectkoios.references.biblatex`",
-            "`projectkoios.references.candidate_bibliography`",
             "`projectkoios.references.citation`",
             "`projectkoios.references.coverage`",
             "`projectkoios.references.enrichment`",

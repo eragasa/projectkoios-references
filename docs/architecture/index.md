@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.index`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `fc8ff45fbae5b5c04fbf92834095d0485f000ba0bacd8445cec76de87fb6ce78`
+- Source SHA-256: `b13f82012901f7ca86cb1220fdf26f1c8bcb01d861526264ee309a14876c52e8`
 
 ## Coverage
 
@@ -40,7 +40,6 @@ The packaged `scripts` package remains outside the migrated slice.
 - [`projectkoios.references.adapters.filesystem.linux`](projectkoios/references/adapters/filesystem/linux/index.md)
 - [`projectkoios.references.adapters.filesystem.macos`](projectkoios/references/adapters/filesystem/macos/index.md)
 - [`projectkoios.references.state.projection.replay`](projectkoios/references/state/projection/replay/index.md)
-- [`projectkoios.references.adapters.bibliography.pybtex_metadata_reader`](projectkoios/references/adapters/bibliography/pybtex_metadata_reader/index.md)
 - [`projectkoios.references.adapters.filesystem.sha256_pdf_object_store`](projectkoios/references/adapters/filesystem/sha256_pdf_object_store/index.md)
 - [`projectkoios.references.adapters.sql.sqlite.document_reference_schema`](projectkoios/references/adapters/sql/sqlite/document_reference_schema/index.md)
 - [`projectkoios.references.adapters.sql.sqlite.document_reference_store`](projectkoios/references/adapters/sql/sqlite/document_reference_store/index.md)
@@ -57,8 +56,6 @@ The Courses slice uses overview, schematics, numerics, and scientific authority 
 
 - `projectkoios.references.acquisition`
 - `projectkoios.references.assets`
-- `projectkoios.references.biblatex`
-- `projectkoios.references.candidate_bibliography`
 - `projectkoios.references.citation`
 - `projectkoios.references.coverage`
 - `projectkoios.references.enrichment`

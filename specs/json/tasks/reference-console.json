@@ -11,8 +11,8 @@
       "source_id": "collection-reads",
       "role": "requirements_source",
       "repository_path": "specs/json/architecture/projectkoios/references/adapters/sql/sqlite/document_reference_store/implementation.json",
-      "sha256": "54074f4739e9c74e6db6f36fee95a4617df1b37b7a74143b4bebefd9b28b8290",
-      "byte_count": 3281
+      "sha256": "559a49e2b5bd5beeef410810a65bba9ddd40af54a77f778cda85ae3c7235b5e6",
+      "byte_count": 3371
     },
     {
       "source_id": "pdf-extraction",

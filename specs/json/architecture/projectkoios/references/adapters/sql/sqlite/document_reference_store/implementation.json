@@ -11,7 +11,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The adapter opens a database only below the supplied local `AuthorizedRoot` and verifies the exact schema before operations. Registration uses exact insert or exact replay semantics. It never replaces BibTeX, collection provenance, or PDF requirement. BibTeX parsing is delegated through an injected vendor-neutral `BibliographyMetadataReader`."
+          "text": "The adapter opens a database only below the supplied local `AuthorizedRoot` and verifies the exact schema before operations. Registration uses exact insert or exact replay semantics. It never replaces BibTeX, collection provenance, or PDF requirement. Display projection is delegated through an injected `ReferenceDisplayMetadataBuilder`; the concrete BibTeX builder consumes vendor-neutral values from `projectkoios.integration.pybtex`."
         },
         {
           "type": "paragraph",
@@ -38,7 +38,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The metadata projection uses the same read transaction and reads only the BibTeX entries of verified bindings. It validates each stored entry, caps aggregate UTF-8 input at 50,000,000 bytes, and calls the injected bibliography reader. A malformed entry, mismatched citekey, or overflow fails the whole projection. It adds no filename, rights, review, or publication fields."
+          "text": "The metadata projection uses the same read transaction and reads only the BibTeX entries of verified bindings. It validates each stored entry, caps aggregate UTF-8 input at 50,000,000 bytes, and calls the injected metadata builder. A malformed entry, mismatched citekey, or overflow fails the whole projection. It adds no filename, rights, review, or publication fields."
         }
       ],
       "sections": []

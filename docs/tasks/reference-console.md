@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.references.reference-console`
 - Document version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `9c2ee34a5eaf42ed984ae48ab147193050234436ea7bcfe1f363970f7d1d9fab`
+- Source SHA-256: `6300a6885322f5a93744215a0227c6895098c8d0db95cec21812cf94615da35a`
 
 ## Purpose
 
@@ -25,7 +25,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
-| `collection-reads` | specs/json/architecture/projectkoios/references/adapters/sql/sqlite/document_reference_store/implementation.json | `54074f4739e9c74e6db6f36fee95a4617df1b37b7a74143b4bebefd9b28b8290` | 3281 |
+| `collection-reads` | specs/json/architecture/projectkoios/references/adapters/sql/sqlite/document_reference_store/implementation.json | `559a49e2b5bd5beeef410810a65bba9ddd40af54a77f778cda85ae3c7235b5e6` | 3371 |
 | `pdf-extraction` | specs/json/architecture/python/projectkoios/ingestion/pdf/artifacts/index.json | `357f9ba71bc3491a3aa46504979a477677451247e09abc289a7de92802b08cbe` | 1656 |
 | `layout-analysis` | specs/json/architecture/python/projectkoios/ingestion/layout/contracts/DeterministicLayoutProcessor/index.json | `f910568ea8ba5fbb986680f031de1ecdf9911c06e907b88d3d4755b78ee0500b` | 1955 |
 | `saved-ingestion-results` | docs/ingestion-reference-evidence.md | `0b104082ed532f90773a76c1c6fa4eee406877a7746b665603ee4b72e1c5e66d` | 6641 |

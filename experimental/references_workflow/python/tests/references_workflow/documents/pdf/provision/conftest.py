@@ -11,11 +11,11 @@ from pathlib import Path
 from typing import BinaryIO
 
 import pytest
-from projectkoios.references.adapters.bibliography import (
-    pybtex_metadata_reader,
-)
 from projectkoios.references.adapters.sql.sqlite.document_reference_store import (
     SqliteDocumentReferenceStore,
+)
+from projectkoios.references.document.reference.bibliography.metadata.bibtex import (
+    BibtexReferenceDisplayMetadataBuilder,
 )
 from projectkoios.references.document.reference.bibliography.record import (
     ReferenceRecord,
@@ -174,9 +174,7 @@ def provision_fixture(
     repository = SqliteDocumentReferenceStore(
         database_root=database_root,
         database_name="document-reference.sqlite3",
-        metadata_reader=(
-            pybtex_metadata_reader.PybtexBibliographyMetadataReader()
-        ),
+        metadata_builder=BibtexReferenceDisplayMetadataBuilder(),
     )
     repository.initialize()
     repository.record_reference(
