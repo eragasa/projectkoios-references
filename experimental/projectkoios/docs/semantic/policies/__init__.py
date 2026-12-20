@@ -1,0 +1,1 @@
+"""Policy semantic-document vocabulary."""
