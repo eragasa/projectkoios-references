@@ -141,7 +141,7 @@ MIGRATED_MODULES = {
         "MissingPdfReferencesRepository",
         "PdfObjectContent",
         "PdfObjectReader",
-        "PdfObjectReceiver",
+        "PdfObjectWriter",
         "PdfReceiptDisposition",
         "PdfReceiptRepository",
         "PdfRequirement",
@@ -230,8 +230,8 @@ MIGRATED_MODULES = {
     },
 }
 MIGRATED_FILE_MODULES = {
-    "adapters/filesystem/sha256_pdf_object_store": {
-        "Sha256PdfObjectStore",
+    "adapters/filesystem/local_pdf_object_store": {
+        "LocalPdfObjectStore",
     },
     "adapters/sql/sqlite/document_reference_schema": {
         "DocumentReferenceSchema",

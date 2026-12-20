@@ -27,8 +27,8 @@ bibliography and document/reference boundaries.
   — executable empty SQLite schema.
 - [`document_reference_store`](adapters/sql/sqlite/document_reference_store/index.md)
   — idempotent collection, receipt, missing-query, and binding persistence.
-- [`sha256_pdf_object_store`](adapters/filesystem/sha256_pdf_object_store/index.md)
-  — bounded no-replace content-addressed PDF receipt.
+- [`local_pdf_object_store`](adapters/filesystem/local_pdf_object_store/index.md)
+  — bounded no-replace content-addressed PDF reads and writes.
 
 The focused operator contract remains in
 [`document-reference-operations.md`](../../../document-reference-operations.md).

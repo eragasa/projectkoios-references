@@ -11,8 +11,8 @@ from projectkoios.ingestion.processing import (
     LocalProcessingStatusStore,
     PdfProcessingWorkflow,
 )
-from projectkoios.references.adapters.filesystem.sha256_pdf_object_store import (  # noqa: E501
-    Sha256PdfObjectStore,
+from projectkoios.references.adapters.filesystem.local_pdf_object_store import (
+    LocalPdfObjectStore,
 )
 from projectkoios.references.adapters.sql.sqlite.document_reference_store import (  # noqa: E501
     SqliteDocumentReferenceStore,
@@ -60,9 +60,9 @@ def _root(*, path: Path, alias: str) -> AuthorizedRoot:
     )
 
 
-def _objects(*, root: Path) -> Sha256PdfObjectStore:
+def _objects(*, root: Path) -> LocalPdfObjectStore:
     """Use the same object layout as the application, with a fixture cap."""
-    return Sha256PdfObjectStore(
+    return LocalPdfObjectStore(
         root=_root(path=root / "objects", alias="browser-objects"),
         max_pdf_bytes=100_000,
     )

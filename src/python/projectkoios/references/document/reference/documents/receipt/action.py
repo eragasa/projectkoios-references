@@ -4,13 +4,11 @@ from hashlib import sha256
 from io import BytesIO
 from typing import BinaryIO, final
 
+from ..pdf.writer import PdfObjectWriter
 from .disposition import (
     PdfReceiptDisposition,
 )
 from .errors import InvalidPdfUpload
-from .receiver import (
-    PdfObjectReceiver,
-)
 from .repository import (
     PdfReceiptRepository,
 )
@@ -31,7 +29,7 @@ class ReceivePdf:
     def __init__(
         self,
         *,
-        objects: PdfObjectReceiver,
+        objects: PdfObjectWriter,
         repository: PdfReceiptRepository,
     ) -> None:
         self._objects = objects
@@ -79,8 +77,8 @@ class ReceivePdf:
     def receive(
         self, *, request: ReceivePdfRequest, stream: BinaryIO
     ) -> ReceivePdfResult:
-        document = self._objects.receive(
-            stream=stream, declared_byte_size=request.declared_byte_size
+        document = self._objects.put(
+            stream=stream, expected_byte_size=request.declared_byte_size
         )
         effect = self._repository.record_pdf_receipt(
             document=document, source_link=request.source_link

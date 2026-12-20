@@ -11,8 +11,8 @@
       "source_id": "reference-pdf-provision-contract",
       "role": "requirements_source",
       "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/README.md",
-      "sha256": "ad359b44ca5792dc8320d1c7e4b0b008cf74daa31b1f31e1be958194261c382e",
-      "byte_count": 6356
+      "sha256": "b6cc801bd7fcbb73cecce6e7a506ca969226f38584cb86c4d79f35023f9a3807",
+      "byte_count": 6355
     },
     {
       "source_id": "canonical-retained-records",
@@ -32,8 +32,8 @@
       "source_id": "exact-owner-backend",
       "role": "requirements_source",
       "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/backend.py",
-      "sha256": "c58af568a051462543aae1b66ed611722026fca4875bdb672dfdef191ec71997",
-      "byte_count": 2481
+      "sha256": "b7f18cbcdde9b4e82b28d42361941173272294c9b5ea4a1a58ffd6677e342135",
+      "byte_count": 2469
     },
     {
       "source_id": "owner-host-operation",

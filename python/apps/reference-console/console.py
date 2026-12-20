@@ -13,8 +13,8 @@ from projectkoios.ingestion.processing import (
     LocalProcessingStatusStore,
     PdfProcessingWorkflow,
 )
-from projectkoios.references.adapters.filesystem.sha256_pdf_object_store import (  # noqa: E501
-    Sha256PdfObjectStore,
+from projectkoios.references.adapters.filesystem.local_pdf_object_store import (
+    LocalPdfObjectStore,
 )
 from projectkoios.references.adapters.sql.sqlite.document_reference_store import (  # noqa: E501
     SqliteDocumentReferenceStore,
@@ -117,7 +117,7 @@ def main() -> int:
         database_name=args.catalog.name,
         metadata_builder=BibtexReferenceDisplayMetadataBuilder(),
     )
-    objects = Sha256PdfObjectStore(
+    objects = LocalPdfObjectStore(
         root=_root(path=args.objects, alias="objects"),
         max_pdf_bytes=MAX_PDF_BYTES,
     )

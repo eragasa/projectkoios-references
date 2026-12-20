@@ -26,6 +26,12 @@ Receipt precedes binding in composed intake. If custody succeeds and one-to-one
 binding conflicts, the result is `received-unbound` and retains the
 receipt result rather than representing the request as mutation-free.
 
+`PdfObjectWriter.put()` owns storage placement, while `ReceivePdf.receive()`
+owns source-observation and receipt semantics. `PdfObjectReader.read()`
+resolves one exact SHA-256 identity and returns `PdfObjectContent`. The result
+object enforces the PDF header, byte bound, and digest match, so successful
+content cannot bypass verification through an alternate read method.
+
 ```mermaid
 flowchart TD
     U[Bounded PDF stream] --> R[Receive immutable SHA object]
@@ -40,6 +46,8 @@ flowchart TD
     A -->|conflict after receipt| C[Received unbound conflict]
     S[Same-store replay data-object seam] -.-> A
     D[Independent rebuild data-object seam] -.-> A
+    Q[Exact SHA-256 read] --> P[PdfObjectReader]
+    P --> X[PdfObjectContent invariant]
 ```
 
 No operation changes BibTeX, establishes publication rights, accepts scientific

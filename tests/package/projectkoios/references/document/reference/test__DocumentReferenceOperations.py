@@ -6,9 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-from projectkoios.references.adapters.filesystem import (
-    sha256_pdf_object_store,
-)
+from projectkoios.references.adapters.filesystem import local_pdf_object_store
 from projectkoios.references.adapters.sql.sqlite import (
     document_reference_store,
 )
@@ -90,7 +88,7 @@ from projectkoios.references.filesystem.root.preflight.storage import (
 BibtexReferenceDisplayMetadataBuilder = (
     bibliography_metadata_bibtex.BibtexReferenceDisplayMetadataBuilder
 )
-Sha256PdfObjectStore = sha256_pdf_object_store.Sha256PdfObjectStore
+LocalPdfObjectStore = local_pdf_object_store.LocalPdfObjectStore
 SqliteDocumentReferenceStore = (
     document_reference_store.SqliteDocumentReferenceStore
 )
@@ -129,7 +127,7 @@ def _harness(tmp_path: Path, *, max_pdf_bytes: int = 128) -> _Harness:
         metadata_builder=BibtexReferenceDisplayMetadataBuilder(),
     )
     store.initialize()
-    objects = Sha256PdfObjectStore(
+    objects = LocalPdfObjectStore(
         root=object_root,
         max_pdf_bytes=max_pdf_bytes,
     )

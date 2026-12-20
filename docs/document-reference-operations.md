@@ -10,7 +10,7 @@ Callers provide two explicit local-root capabilities:
 - a database root plus bounded `.sqlite3` leaf name and a
   `ReferenceDisplayMetadataBuilder` for `SqliteDocumentReferenceStore`;
 - a PDF-object root plus an explicit `max_pdf_bytes` cap, never greater than
-  100,000,000 bytes, for `Sha256PdfObjectStore`.
+  100,000,000 bytes, for `LocalPdfObjectStore`.
 
 No operation mutates the schema-5 catalog. The new store is parallel storage
 until a separately authorized cutover.

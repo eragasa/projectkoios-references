@@ -1,4 +1,4 @@
-"""Bounded SHA-256-addressed PDF object receipt."""
+"""Local content-addressed PDF object storage."""
 
 from __future__ import annotations
 
@@ -39,8 +39,8 @@ from projectkoios.references.filesystem.root.preflight.storage import (
 
 
 @final
-class Sha256PdfObjectStore:
-    """Receive and verify PDFs through one authorized local-root capability."""
+class LocalPdfObjectStore:
+    """Read and write PDF objects beneath one authorized local root."""
 
     __slots__ = ("_max_pdf_bytes", "_root")
 
@@ -109,16 +109,16 @@ class Sha256PdfObjectStore:
                 "the stored PDF bytes differ from their addressed identity"
             ) from error
 
-    def receive(
+    def put(
         self,
         *,
         stream: BinaryIO,
-        declared_byte_size: int | None,
+        expected_byte_size: int | None,
     ) -> StoredPdfObject:
-        """Stream, validate, hash, and publish one immutable PDF object."""
-        if declared_byte_size is not None and (
-            type(declared_byte_size) is not int
-            or not 1 <= declared_byte_size <= self._max_pdf_bytes
+        """Store one immutable PDF object and return its identity."""
+        if expected_byte_size is not None and (
+            type(expected_byte_size) is not int
+            or not 1 <= expected_byte_size <= self._max_pdf_bytes
         ):
             raise InvalidPdfUpload(
                 "declared PDF byte size is outside the configured cap"
@@ -129,7 +129,7 @@ class Sha256PdfObjectStore:
                 suffix=".pdf",
                 max_bytes=self._max_pdf_bytes,
                 required_prefix=b"%PDF-",
-                expected_size=declared_byte_size,
+                expected_size=expected_byte_size,
             )
         except FilesystemLimitError as error:
             raise PdfUploadTooLarge(
@@ -143,7 +143,7 @@ class Sha256PdfObjectStore:
             raise InvalidPdfUpload(str(error)) from error
         except OSError as error:
             raise DocumentReferenceStoreError(
-                "the PDF object store could not complete receipt"
+                "the PDF object store could not complete the write"
             ) from error
         return StoredPdfObject(
             sha256=publication.sha256,

@@ -90,6 +90,9 @@ from projectkoios.docs.semantic.text import Text
 from projectkoios.docs.semantic.transcript import SemanticTranscript
 from projectkoios.ingestion.pdf import models
 from projectkoios.integration.pybtex import PybtexParser
+from projectkoios.references.adapters.filesystem.local_pdf_object_store import (
+    LocalPdfObjectStore,
+)
 from projectkoios.references.adapters.sql.sqlite.document_reference_store import (
     SqliteDocumentReferenceStore,
 )
@@ -110,6 +113,9 @@ core_requirement: str = f"projectkoios @ git+{core_url}@{core_revision}"
 assert len(core_revision) == 40
 assert len(workflow_revision) == 40
 assert importlib.util.find_spec("projectkoios.chunking") is None
+assert LocalPdfObjectStore.__module__ == (
+    "projectkoios.references.adapters.filesystem.local_pdf_object_store"
+)
 assert hasattr(SqliteDocumentReferenceStore, "list_collection_binding_metadata")
 assert models.__name__ == "projectkoios.ingestion.pdf.models"
 assert CodeSearchChunk.__module__ == "projectkoios.search.code_search_chunk"

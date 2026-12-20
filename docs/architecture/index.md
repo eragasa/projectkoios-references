@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.index`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `b13f82012901f7ca86cb1220fdf26f1c8bcb01d861526264ee309a14876c52e8`
+- Source SHA-256: `e81220c83901e0a1e6d326ec8a5bf5ce124c6e8c27bd5387a36d9ef630a5c48c`
 
 ## Coverage
 
@@ -40,7 +40,7 @@ The packaged `scripts` package remains outside the migrated slice.
 - [`projectkoios.references.adapters.filesystem.linux`](projectkoios/references/adapters/filesystem/linux/index.md)
 - [`projectkoios.references.adapters.filesystem.macos`](projectkoios/references/adapters/filesystem/macos/index.md)
 - [`projectkoios.references.state.projection.replay`](projectkoios/references/state/projection/replay/index.md)
-- [`projectkoios.references.adapters.filesystem.sha256_pdf_object_store`](projectkoios/references/adapters/filesystem/sha256_pdf_object_store/index.md)
+- [`projectkoios.references.adapters.filesystem.local_pdf_object_store`](projectkoios/references/adapters/filesystem/local_pdf_object_store/index.md)
 - [`projectkoios.references.adapters.sql.sqlite.document_reference_schema`](projectkoios/references/adapters/sql/sqlite/document_reference_schema/index.md)
 - [`projectkoios.references.adapters.sql.sqlite.document_reference_store`](projectkoios/references/adapters/sql/sqlite/document_reference_store/index.md)
 - [Ingestion table rules at the PDF crop boundary](python/projectkoios/ingestion/tables/crop_rules/index.md)

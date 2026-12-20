@@ -8,8 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-from projectkoios.references.adapters.filesystem.sha256_pdf_object_store import (  # noqa: E501
-    Sha256PdfObjectStore,
+from projectkoios.references.adapters.filesystem.local_pdf_object_store import (
+    LocalPdfObjectStore,
 )
 from projectkoios.references.adapters.sql.sqlite.document_reference_store import (  # noqa: E501
     SqliteDocumentReferenceStore,
@@ -75,7 +75,7 @@ _PDF_TWO = b"%PDF-1.7\nreader fixture two\n%%EOF\n"
 @dataclass(frozen=True, slots=True)
 class _Harness:
     repository: SqliteDocumentReferenceStore
-    objects: Sha256PdfObjectStore
+    objects: LocalPdfObjectStore
     object_path: Path
     first_binding: ReferenceDocumentBinding
     second_binding: ReferenceDocumentBinding
@@ -126,7 +126,7 @@ def harness(tmp_path: Path) -> _Harness:
     )
     repository.initialize()
     object_path = tmp_path / "objects"
-    objects = Sha256PdfObjectStore(
+    objects = LocalPdfObjectStore(
         root=_root(object_path, alias="reader-objects"),
         max_pdf_bytes=1_024,
     )
