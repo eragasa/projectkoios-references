@@ -13,7 +13,9 @@ retain their Python imports and individual wheel distributions:
 
 See [workspace validation and source provenance](docs/document-workspace.md).
 The [local References console](docs/userguide/components/reference-console.md)
-shows saved processing for an exact PDF binding.
+shows saved processing for an exact PDF binding. Its private browser toolchain,
+package boundaries, Pi-harness compatibility check, and real-Chrome audit are
+documented in the [console developer guide](docs/developer/reference-console-tooling.md).
 The candidate does not change canonical repository routing or retire external
 repositories, API configuration, historical evidence, or v1 registry reads.
 

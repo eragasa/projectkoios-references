@@ -58,4 +58,15 @@ done
   "$python" -m pytest -q
 )
 
+(
+  cd typescript
+  npm ci
+  npm run typecheck
+  npm run lint
+  npm run dependencies
+  npm test
+  npm run build
+  npm run audit
+)
+
 bash tools/smoke_document_workspace_wheels.sh

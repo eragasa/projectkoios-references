@@ -52,7 +52,7 @@
       "changes": [
         "Keep the complete local site here: Python server and optional Pi adapter under python/apps/reference-console/, and the TypeScript app, build, and browser tests under typescript/apps/reference-console/. Put reusable browser modules in typescript/src/ and their tests in typescript/tests/.",
         "Place reusable References code under projectkoios.references.reader. Put the job and saved status in the Ingestion package. Neither package should require FastAPI to do its work.",
-        "Document the language-first source layout before moving existing code. Keep the three Python distributions and one workspace lock. Adopt named document roots only after the shared renderer supports them; leave the current configuration and link resolution in service until then.",
+        "Document the language-first source layout before moving existing code. Keep the five Python distributions distinct under one workspace lock. Adopt named document roots only after the shared renderer supports them; leave the current configuration and link resolution in service until then.",
         "Replace the prototype with checked-in source. Do not import its private files, temporary paths, run records, or generated output into Git."
       ],
       "acceptance": [

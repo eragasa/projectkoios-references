@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.references.reference-console`
 - Document version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `6300a6885322f5a93744215a0227c6895098c8d0db95cec21812cf94615da35a`
+- Source SHA-256: `243b92b51ecb608256e88b15cc7310e5304cf84a6b2b6d44eb792a77ee1e0b1f`
 
 ## Purpose
 
@@ -54,7 +54,7 @@ Keep the website in this repository while making the PDF reader and job status u
 
 - Keep the complete local site here: Python server and optional Pi adapter under python/apps/reference-console/, and the TypeScript app, build, and browser tests under typescript/apps/reference-console/. Put reusable browser modules in typescript/src/ and their tests in typescript/tests/.
 - Place reusable References code under projectkoios.references.reader. Put the job and saved status in the Ingestion package. Neither package should require FastAPI to do its work.
-- Document the language-first source layout before moving existing code. Keep the three Python distributions and one workspace lock. Adopt named document roots only after the shared renderer supports them; leave the current configuration and link resolution in service until then.
+- Document the language-first source layout before moving existing code. Keep the five Python distributions distinct under one workspace lock. Adopt named document roots only after the shared renderer supports them; leave the current configuration and link resolution in service until then.
 - Replace the prototype with checked-in source. Do not import its private files, temporary paths, run records, or generated output into Git.
 
 #### Acceptance

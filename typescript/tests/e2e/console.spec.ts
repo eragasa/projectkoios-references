@@ -60,6 +60,15 @@ test("reconnects to a separate worker and observes only the admitted collection"
 
     await page.goto(origin, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "References console" })).toBeVisible();
+    await page.getByText("Workspace package roots", { exact: true }).click();
+    const packageRoots = page.getByRole("list", { name: "Active package roots" });
+    await expect(packageRoots.getByRole("listitem")).toHaveText([
+      "projectkoios-references: projectkoios.references",
+      "projectkoios-ingestion: projectkoios.ingestion",
+      "projectkoios-search: projectkoios.search",
+      "projectkoios-rendering: projectkoios.rendering",
+      "projectkoios-integration-pybtex: projectkoios.integration.pybtex",
+    ]);
     const select = page.getByRole("combobox", { name: "Reference" });
     await expect(select.getByRole("option")).toHaveText(["Choose a bound reference", "BrowserIn — Equation fixture"]);
     await select.selectOption(admitted);

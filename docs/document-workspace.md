@@ -48,6 +48,20 @@ uv sync --locked --all-packages --all-extras
 bash tools/smoke_document_workspace_wheels.sh
 ```
 
+The same gate runs the private TypeScript workspace's type, lint, dependency,
+unit, component, production-build, and high-severity audit checks. Run the
+separate real-Chrome audit with:
+
+```bash
+bash tools/check_document_workspace_browser.sh
+```
+
+That audit preserves the actual loopback FastAPI and independent-worker
+boundary, uses an isolated synthetic PDF fixture, and checks SSE reconnection,
+collection isolation, the five active package roots, and automated
+accessibility rules. It neither starts Pi nor contacts a model provider. See
+the [console developer guide](developer/reference-console-tooling.md).
+
 The experimental Workflow consumer checker and focused tests exercise the
 optional exact-source Workflow and SDK pins without making either distribution
 a mandatory References dependency. Run each package's tests from its own

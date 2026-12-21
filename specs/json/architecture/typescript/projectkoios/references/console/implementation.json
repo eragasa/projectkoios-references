@@ -15,7 +15,7 @@
             "The app entry point assembles the reader, progress panel, and future Pi panel. It is not a shared package that other features import.",
             "The browser's `transport` module owns HTTP request and response types, decoding, and the SSE connection. It must not import React features. Features use its public functions and types; they do not make up URLs or parse saved job files.",
             "Reader, progress, and Pi features keep their UI state private. They exchange selected document or passage values through explicit inputs and callbacks, not by importing each other's internal state or components.",
-            "Do not import another workspace package through its source tree, a relative escape, or a path alias to a private file. When a browser package has a shared dependency, use its declared public exports. References, Ingestion, and Search rules stay on the server and are not reimplemented in TypeScript."
+            "Do not import another workspace package through its source tree, a relative escape, or a path alias to a private file. When a browser package has a shared dependency, use its declared public exports. References, Ingestion, Search, Rendering, and Pybtex-integration rules remain with their owning packages and are not reimplemented in TypeScript. The displayed package-root inventory is developer evidence, not dynamic routing policy."
           ]
         }
       ],
