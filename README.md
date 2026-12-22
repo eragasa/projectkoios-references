@@ -59,10 +59,26 @@ The initial [`ksdft2effmass` review seed](collections/ksdft2effmass/README.md)
 preserves the external application's citation keys and records a conservative,
 read-only local PDF discovery pass.
 
-The installed `koios-ref` executable is backed directly by the thin
-repository operator adapter in `scripts/koios_ref.py`; it is not part of the
-`projectkoios.references` library API. It provides the first reusable
-operational slice:
+The installed `koios-ref` executable is not part of the
+`projectkoios.references` library API. Existing catalog, acquisition, and
+validation commands remain local operator/legacy tools. The consumer-facing
+`resolve` command is different: it is a thin client for the CONTROL boundary
+owned by `projectkoios-api` and has no direct catalog, custody-directory,
+provider-credential, or processing access. Its owner contract is documented in
+[consumer reference resolution](docs/contracts/consumer-reference-resolution.md).
+
+```bash
+koios-ref resolve \
+  --api-base-url http://127.0.0.1:8000 \
+  --consumer-scope-id projectkoios-formal \
+  --consumer-context-id LOWDIN1950-LEM-003 \
+  --consumer-alias Lowdin1950 \
+  --consumer-relation-kind formal-claim-source \
+  --idempotency-key resolve-lowdin-1950 \
+  --doi 10.1063/1.1747632
+```
+
+The local operator commands provide the earlier reusable operational slice:
 
 ```bash
 koios-ref catalog-init .koios/references.sqlite3 \

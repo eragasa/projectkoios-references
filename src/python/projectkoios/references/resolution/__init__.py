@@ -1,0 +1,51 @@
+"""Consumer-scoped reference resolution control plane."""
+
+from projectkoios.references.resolution.model import (
+    REFERENCE_RESOLUTION_CONTRACT_ID,
+    REFERENCE_RESOLUTION_CONTRACT_VERSION,
+    REFERENCE_RESOLUTION_MAX_CANDIDATES,
+    REFERENCE_RESOLUTION_MAX_SNAPSHOT_BYTES,
+    REFERENCE_RESOLUTION_SCHEMA_VERSION,
+    ConsumerReferenceResolutionRequest,
+    ConsumerReferenceResolutionSnapshot,
+    ReferenceResolutionAuthorityStatus,
+    ReferenceResolutionCandidate,
+    ReferenceResolutionError,
+    ReferenceResolutionLookupKind,
+    ReferenceResolutionProvenance,
+    ReferenceResolutionReason,
+    ReferenceResolutionRequestError,
+    ReferenceResolutionSnapshotError,
+    ReferenceResolutionStatus,
+)
+from projectkoios.references.resolution.service import (
+    ConsumerReferenceResolver,
+    ProviderBackedConsumerReferenceResolver,
+    ReferenceResolutionProviderResponseError,
+    ReferenceResolutionProviderUnavailable,
+    ReferenceResolutionProviderUpstreamError,
+)
+
+__all__ = [
+    "REFERENCE_RESOLUTION_CONTRACT_ID",
+    "REFERENCE_RESOLUTION_CONTRACT_VERSION",
+    "REFERENCE_RESOLUTION_MAX_CANDIDATES",
+    "REFERENCE_RESOLUTION_MAX_SNAPSHOT_BYTES",
+    "REFERENCE_RESOLUTION_SCHEMA_VERSION",
+    "ConsumerReferenceResolutionRequest",
+    "ConsumerReferenceResolutionSnapshot",
+    "ConsumerReferenceResolver",
+    "ProviderBackedConsumerReferenceResolver",
+    "ReferenceResolutionAuthorityStatus",
+    "ReferenceResolutionCandidate",
+    "ReferenceResolutionError",
+    "ReferenceResolutionLookupKind",
+    "ReferenceResolutionProvenance",
+    "ReferenceResolutionProviderResponseError",
+    "ReferenceResolutionProviderUnavailable",
+    "ReferenceResolutionProviderUpstreamError",
+    "ReferenceResolutionReason",
+    "ReferenceResolutionRequestError",
+    "ReferenceResolutionSnapshotError",
+    "ReferenceResolutionStatus",
+]
