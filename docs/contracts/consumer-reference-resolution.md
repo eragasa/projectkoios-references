@@ -55,6 +55,14 @@ fields, bounds, normalized identifiers, nested identities, outcome invariants,
 and canonical bytes. Once obtained, a snapshot can be replayed without provider
 or network access.
 
+`PersistedConsumerReferenceResolver` checks an injected owner repository before
+calling a provider. `SqliteConsumerReferenceResolutionSnapshotStore` binds a
+scoped idempotency key (`consumer_scope_id`, `idempotency_key`) to one exact
+request and canonical snapshot below an `AuthorizedRoot`. Exact replays perform
+no provider request, including after process restart. Reusing the scoped key
+for different request material fails with an explicit idempotency conflict;
+malformed rows, unknown schemas, and noncanonical snapshot bytes fail closed.
+
 ## HTTP and CLI ownership
 
 `projectkoios-api` owns the CONTROL HTTP route and server-side provider

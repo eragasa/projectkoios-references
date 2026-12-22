@@ -18,6 +18,12 @@ from projectkoios.references.resolution.model import (
     ReferenceResolutionSnapshotError,
     ReferenceResolutionStatus,
 )
+from projectkoios.references.resolution.repository import (
+    ConsumerReferenceResolutionSnapshotRepository,
+    PersistedConsumerReferenceResolver,
+    ReferenceResolutionIdempotencyConflict,
+    ReferenceResolutionPersistenceError,
+)
 from projectkoios.references.resolution.service import (
     ConsumerReferenceResolver,
     ProviderBackedConsumerReferenceResolver,
@@ -34,12 +40,16 @@ __all__ = [
     "REFERENCE_RESOLUTION_SCHEMA_VERSION",
     "ConsumerReferenceResolutionRequest",
     "ConsumerReferenceResolutionSnapshot",
+    "ConsumerReferenceResolutionSnapshotRepository",
     "ConsumerReferenceResolver",
+    "PersistedConsumerReferenceResolver",
     "ProviderBackedConsumerReferenceResolver",
     "ReferenceResolutionAuthorityStatus",
     "ReferenceResolutionCandidate",
     "ReferenceResolutionError",
+    "ReferenceResolutionIdempotencyConflict",
     "ReferenceResolutionLookupKind",
+    "ReferenceResolutionPersistenceError",
     "ReferenceResolutionProvenance",
     "ReferenceResolutionProviderResponseError",
     "ReferenceResolutionProviderUnavailable",
