@@ -280,6 +280,29 @@ class TestConsumerReferenceResolution:
         assert tuple(item.rank for item in snapshot.candidates) == (0,)
         assert snapshot.authority_status.to_wire() == "not-reviewed"
 
+    def test_nuclear_relation_stays_separate_from_identity_authority(
+        self,
+    ) -> None:
+        request = ConsumerReferenceResolutionRequest(
+            consumer_scope_id="projectkoios-nuclear",
+            consumer_context_id="nuclide-data-source-iaea2013",
+            consumer_alias="iaea2013digital",
+            consumer_relation_kind="nuclear-data-source",
+            lookup_kind=ReferenceResolutionLookupKind.QUERY,
+            lookup_value="IAEA LiveChart of Nuclides 2013",
+            idempotency_key="resolve-iaea2013digital",
+        )
+
+        snapshot = _resolver().resolve(request=request)
+
+        assert snapshot.status is ReferenceResolutionStatus.CANDIDATE
+        assert snapshot.request.consumer_relation_kind == "nuclear-data-source"
+        assert snapshot.authority_status is (
+            ReferenceResolutionAuthorityStatus.NOT_REVIEWED
+        )
+        assert not hasattr(snapshot, "accepted")
+        assert not hasattr(snapshot, "applicable")
+
     def test_empty_query_result_is_explicitly_unresolved(self) -> None:
         snapshot = _resolver(openalex=_openalex_result(works=False)).resolve(
             request=_request(
