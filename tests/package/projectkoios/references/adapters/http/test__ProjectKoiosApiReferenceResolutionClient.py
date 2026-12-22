@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import hashlib
 import json
+from pathlib import Path
 
 import pytest
 from projectkoios.references.adapters.http.reference_resolution_client import (
@@ -14,11 +16,15 @@ from projectkoios.references.adapters.http.reference_resolution_client import (
 from projectkoios.references.resolution import (
     ConsumerReferenceResolutionRequest,
     ConsumerReferenceResolutionSnapshot,
-    ReferenceResolutionAuthorityStatus,
-    ReferenceResolutionCandidate,
     ReferenceResolutionLookupKind,
-    ReferenceResolutionProvenance,
-    ReferenceResolutionStatus,
+)
+
+_FIXTURE = (
+    Path(__file__).resolve().parents[5]
+    / "fixtures/consumer-reference-resolution/lowdin-candidate.snapshot.json"
+)
+_FIXTURE_SHA256 = (
+    "348270243093f7738ccbbcc09d7af8e7b62db0e50ba8fea55a519b08659572ae"
 )
 
 
@@ -59,37 +65,15 @@ def _request() -> ConsumerReferenceResolutionRequest:
     )
 
 
+def _snapshot_bytes() -> bytes:
+    content = _FIXTURE.read_bytes()
+    assert hashlib.sha256(content).hexdigest() == _FIXTURE_SHA256
+    return content
+
+
 def _snapshot() -> ConsumerReferenceResolutionSnapshot:
-    observation_id = "crossref-response-observation:sha256:" + "a" * 64
-    return ConsumerReferenceResolutionSnapshot(
-        request=_request(),
-        status=ReferenceResolutionStatus.CANDIDATE,
-        authority_status=ReferenceResolutionAuthorityStatus.NOT_REVIEWED,
-        candidates=(
-            ReferenceResolutionCandidate(
-                rank=0,
-                provider="crossref",
-                observation_id=observation_id,
-                provider_record_id="10.1063/1.1747632",
-                doi="10.1063/1.1747632",
-                title="On the Non-Orthogonality Problem",
-                authors=("Per-Olov Löwdin",),
-                publication_year=1950,
-                work_type=None,
-                primary_source_display_name=None,
-                landing_url="https://doi.org/10.1063/1.1747632",
-            ),
-        ),
-        provenance=ReferenceResolutionProvenance(
-            provider="crossref",
-            observation_id=observation_id,
-            retrieved_at="2026-12-22T07:00:00+00:00",
-            source_url=("https://api.crossref.org/works/10.1063%2F1.1747632"),
-            response_sha256="b" * 64,
-            response_bytes=100,
-            parser_version="crossref-message-v2",
-            delivery_status="provider-response",
-        ),
+    return ConsumerReferenceResolutionSnapshot.from_json_bytes(
+        _snapshot_bytes()
     )
 
 
@@ -102,7 +86,7 @@ class TestProjectKoiosApiReferenceResolutionClient:
             ReferenceResolutionHttpResponse(
                 status_code=200,
                 content_type="application/json",
-                body=snapshot.to_json_bytes(),
+                body=_snapshot_bytes(),
             )
         )
         client = ProjectKoiosApiReferenceResolutionClient(
@@ -155,7 +139,7 @@ class TestProjectKoiosApiReferenceResolutionClient:
         assert "secret-value" not in str(captured.value)
 
     def test_rejects_noncanonical_or_conflicting_success_response(self) -> None:
-        body = b" " + _snapshot().to_json_bytes()
+        body = b" " + _snapshot_bytes()
         client = ProjectKoiosApiReferenceResolutionClient(
             base_url="https://api.example.test",
             transport=FakeTransport(
