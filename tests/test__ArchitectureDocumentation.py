@@ -275,6 +275,7 @@ EXPECTED_REMAINING_MODULES = {
     "projectkoios.references.provided_intake",
     "projectkoios.references.reading_artifacts",
     "projectkoios.references.reconciliation_package",
+    "projectkoios.references.resolution",
     "projectkoios.references.review",
     "projectkoios.references.state_projection",
     "projectkoios.references.validation",

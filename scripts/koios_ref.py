@@ -7,6 +7,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import sys
 from dataclasses import asdict
 from pathlib import Path
@@ -16,6 +17,10 @@ from projectkoios.references.acquisition import (
     create_acquisition_manifest,
     publish_acquisition_manifest,
     verify_acquisition_manifest,
+)
+from projectkoios.references.adapters.http.reference_resolution_client import (
+    ProjectKoiosApiReferenceResolutionClient,
+    ReferenceResolutionApiError,
 )
 from projectkoios.references.asset.application.action import (
     AssetApplicationOperation,
@@ -68,6 +73,10 @@ from projectkoios.references.io_limits import (
     bounded_utf8_size,
 )
 from projectkoios.references.models import SourceAssetRecord
+from projectkoios.references.resolution import (
+    ConsumerReferenceResolutionRequest,
+    ReferenceResolutionLookupKind,
+)
 from projectkoios.references.validation import validate_reference_objects
 
 
@@ -454,6 +463,24 @@ class ReferencesOperatorAdapter:
         )
         enrich.add_argument("--mailto")
 
+        resolve = commands.add_parser(
+            "resolve",
+            help="resolve a consumer-scoped reference through projectkoios-api",
+        )
+        resolve.add_argument(
+            "--api-base-url",
+            default=os.environ.get("KOIOS_API_BASE_URL"),
+        )
+        resolve.add_argument("--consumer-scope-id", required=True)
+        resolve.add_argument("--consumer-context-id", required=True)
+        resolve.add_argument("--consumer-context-revision")
+        resolve.add_argument("--consumer-alias")
+        resolve.add_argument("--consumer-relation-kind")
+        resolve.add_argument("--idempotency-key", required=True)
+        lookup = resolve.add_mutually_exclusive_group(required=True)
+        lookup.add_argument("--doi")
+        lookup.add_argument("--query")
+
         validate = commands.add_parser("validate")
         validate.add_argument("bibliography", type=Path)
         validate.add_argument("notes", type=Path)
@@ -496,6 +523,39 @@ class ReferencesOperatorAdapter:
             raise SystemExit(
                 "--cache and --cache-storage-class must be supplied together"
             )
+        if args.command == "resolve":
+            if args.api_base_url is None:
+                raise SystemExit(
+                    "--api-base-url or KOIOS_API_BASE_URL is required"
+                )
+            lookup_kind = (
+                ReferenceResolutionLookupKind.DOI
+                if args.doi is not None
+                else ReferenceResolutionLookupKind.QUERY
+            )
+            lookup_value = args.doi if args.doi is not None else args.query
+            try:
+                resolution_request = ConsumerReferenceResolutionRequest(
+                    consumer_scope_id=args.consumer_scope_id,
+                    consumer_context_id=args.consumer_context_id,
+                    consumer_context_revision=args.consumer_context_revision,
+                    consumer_alias=args.consumer_alias,
+                    consumer_relation_kind=args.consumer_relation_kind,
+                    lookup_kind=lookup_kind,
+                    lookup_value=lookup_value,
+                    idempotency_key=args.idempotency_key,
+                )
+                snapshot = ProjectKoiosApiReferenceResolutionClient(
+                    base_url=args.api_base_url
+                ).resolve(request=resolution_request)
+            except (
+                TypeError,
+                ValueError,
+                ReferenceResolutionApiError,
+            ) as error:
+                raise SystemExit(str(error)) from error
+            sys.stdout.buffer.write(snapshot.to_json_bytes())
+            return 0
         if args.command == "catalog-init":
             ReferenceCatalog(
                 args.catalog, storage_class=args.catalog_storage_class
@@ -606,7 +666,7 @@ class ReferencesOperatorAdapter:
                 args.reference_evidence_storage_class,
             )
             try:
-                request = CollectionReconciliationOperationRequest(
+                reconcile_request = CollectionReconciliationOperationRequest(
                     bibliography=args.bibliography,
                     bibliography_storage_class=(
                         args.bibliography_storage_class
@@ -648,7 +708,7 @@ class ReferencesOperatorAdapter:
             except (TypeError, ValueError) as error:
                 raise SystemExit(str(error)) from error
             operation_result = CollectionReconciliationOperation().action(
-                request=request
+                request=reconcile_request
             )
             publication = operation_result.publication.publication
             outputs = operation_result.reconciliation.outputs
@@ -686,7 +746,7 @@ class ReferencesOperatorAdapter:
             return 0
         if args.command == "assets-apply":
             try:
-                request = AssetApplicationOperationRequest(
+                application_request = AssetApplicationOperationRequest(
                     plan=args.plan,
                     plan_storage_class=args.plan_storage_class,
                     authorization=args.authorization,
@@ -710,7 +770,7 @@ class ReferencesOperatorAdapter:
                 raise SystemExit(str(error)) from error
             try:
                 application_result = AssetApplicationOperation().action(
-                    request=request
+                    request=application_request
                 )
             except AssetApplicationError as error:
                 raise SystemExit(str(error)) from error
