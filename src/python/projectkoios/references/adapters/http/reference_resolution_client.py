@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from ipaddress import ip_address
 from typing import Protocol, runtime_checkable
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit, urlunsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from projectkoios.references.resolution import (
     REFERENCE_RESOLUTION_MAX_SNAPSHOT_BYTES,
@@ -79,6 +80,21 @@ class ReferenceResolutionHttpTransport(Protocol):
         """Post exact JSON bytes and return one bounded response."""
 
 
+class _NoRedirectHandler(HTTPRedirectHandler):
+    """Keep opaque consumer context at the configured API origin."""
+
+    def redirect_request(
+        self,
+        request: Request,
+        file_pointer: object,
+        code: int,
+        message: str,
+        headers: object,
+        new_url: str,
+    ) -> None:
+        return None
+
+
 class UrllibReferenceResolutionHttpTransport:
     """Standard-library transport with bounded reads and no credential state."""
 
@@ -103,7 +119,8 @@ class UrllibReferenceResolutionHttpTransport:
             method="POST",
         )
         try:
-            with urlopen(request, timeout=timeout_seconds) as response:
+            opener = build_opener(_NoRedirectHandler())
+            with opener.open(request, timeout=timeout_seconds) as response:
                 return self._read_response(
                     response,
                     max_response_bytes=max_response_bytes,
@@ -241,6 +258,10 @@ def _resolution_endpoint(base_url: str) -> str:
         or (port is not None and not 1 <= port <= 65_535)
     ):
         raise ValueError("projectkoios-api base URL is invalid")
+    if parsed.scheme == "http" and not _is_loopback_host(parsed.hostname):
+        raise ValueError(
+            "projectkoios-api requires HTTPS except on a loopback host"
+        )
     base_path = parsed.path.rstrip("/")
     return urlunsplit(
         (
@@ -251,3 +272,12 @@ def _resolution_endpoint(base_url: str) -> str:
             "",
         )
     )
+
+
+def _is_loopback_host(hostname: str) -> bool:
+    if hostname.lower() == "localhost":
+        return True
+    try:
+        return ip_address(hostname).is_loopback
+    except ValueError:
+        return False

@@ -174,6 +174,7 @@ class TestProjectKoiosApiReferenceResolutionClient:
         "base_url",
         (
             "file:///tmp/api",
+            "http://api.example.test",
             "https://user:password@example.test",
             "https://example.test?token=secret",
             "https://example.test/#fragment",

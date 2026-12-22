@@ -31,6 +31,7 @@ from projectkoios.references.resolution.model import (
     ReferenceResolutionLookupKind,
     ReferenceResolutionProvenance,
     ReferenceResolutionReason,
+    ReferenceResolutionSnapshotError,
     ReferenceResolutionStatus,
 )
 
@@ -138,6 +139,8 @@ class ProviderBackedConsumerReferenceResolver:
                 provenance=self._crossref_provenance(result=result),
                 reasons=reasons,
             )
+        except ReferenceResolutionSnapshotError as error:
+            raise ReferenceResolutionProviderResponseError from error
         except ReferenceResolutionError:
             raise
         except (AttributeError, TypeError, ValueError) as error:
@@ -210,6 +213,8 @@ class ProviderBackedConsumerReferenceResolver:
                 provenance=provenance,
                 reasons=reasons,
             )
+        except ReferenceResolutionSnapshotError as error:
+            raise ReferenceResolutionProviderResponseError from error
         except ReferenceResolutionError:
             raise
         except (AttributeError, TypeError, ValueError) as error:
