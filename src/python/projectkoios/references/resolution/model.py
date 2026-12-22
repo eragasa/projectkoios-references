@@ -512,6 +512,10 @@ class ConsumerReferenceResolutionSnapshot(DataObjectModel, BaseTypedRecord):
                 self.identity_mapping(),
             ),
         )
+        if len(self.to_json()) > REFERENCE_RESOLUTION_MAX_SNAPSHOT_BYTES:
+            raise ReferenceResolutionSnapshotError(
+                "resolution snapshot is oversized"
+            )
 
     def _validate_outcome(self) -> None:
         if self.status is ReferenceResolutionStatus.CANDIDATE:
