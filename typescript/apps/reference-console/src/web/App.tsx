@@ -1,4 +1,5 @@
 import { BibliographyWorkspace } from "@projectkoios/references-workspace/console/BibliographyWorkspace";
+import { ExtractionWarningReviewWorkspace } from "@projectkoios/references-workspace/console/ExtractionWarningReviewWorkspace";
 import { HttpBibliographyProcessor } from "@projectkoios/references-workspace/console/bibliography-processing";
 import { WORKSPACE_PACKAGES } from "@projectkoios/references-workspace/console/workspace-packages";
 
@@ -23,6 +24,7 @@ export function App() {
         </ul>
       </details>
       <BibliographyWorkspace processor={bibliographyProcessor} />
+      <ExtractionWarningReviewWorkspace />
       <IngestionActivity />
     </main>
   );

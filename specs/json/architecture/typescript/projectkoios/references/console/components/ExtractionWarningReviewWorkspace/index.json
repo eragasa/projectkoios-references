@@ -1,0 +1,44 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.typescript.console.components.extraction-warning-review-workspace",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "ExtractionWarningReviewWorkspace",
+  "sections": [
+    {
+      "title": "Purpose",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`ExtractionWarningReviewWorkspace` is the browser-local review surface for a private References extraction-warning queue and the exact PDF named by that queue. It verifies the selected PDF bytes before rendering warning pages, supports bounded operator dispositions, and exports a path-free review proposal."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Authority boundary",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The component does not upload source bytes, apply review dispositions, admit catalog state, accept document structure, request OCR, or establish source equivalence, citation acceptance, scientific support, rights clearance, or publication authority. Its export is explicitly an operator proposal not yet applied by References."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Implementation design](implementation.md)",
+            "[Schematics](schematics.md)",
+            "[References console](../../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

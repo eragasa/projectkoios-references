@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.references.reference-console`
 - Document version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `9b797e6e16492022592067a69fe6bc018e3692b778720c65e1577db0b5402267`
+- Source SHA-256: `35ab664db22334e97432fe9435921a54d4571f492fc8a20b762e15345e95abd0`
 
 ## Purpose
 
@@ -242,6 +242,41 @@ Let an operator submit exact UTF-8 bibliography bytes with explicitly asserted r
 
 - Verifying Git provenance, reading arbitrary repository paths, accepting or publishing candidates, applying repository edits, deploying a remote API, or granting source access through workflow references.
 
+### `review-extraction-warnings` — Review extraction warnings against the exact private PDF
+
+Let an operator inspect bounded extraction diagnostics on their physical PDF pages and export explicit review proposals without uploading source bytes or applying owner state.
+
+- Value: `integrity`
+- Estimated size: `medium`
+- Requirements bindings: `pdf-extraction` (Extraction diagnostics and exact source identity), `reference-authority-convention` (Owner authority remains separate from browser review proposals)
+
+#### Inputs
+
+- A private References extraction-warning queue with a path-free exact source-blob identity.
+- The exact locally held PDF selected by the operator.
+
+#### Outputs
+
+- A browser-local warning review workspace and a path-free, unapplied operator review proposal.
+
+#### Changes
+
+- Validate bounded queue JSON, its identity shapes, warning counts, supported warning codes, suggested recoveries, and review-only authority before display.
+- Hash the operator-selected PDF in the browser and block page rendering unless its SHA-256 matches the queue's source-blob identity. Do not upload the PDF or expose its path.
+- Prioritize low-text-density warnings while retaining paginated geometry and all-warning views. Convert zero-based queue indexes to one-based physical PDF viewer pages.
+- Record bounded operator dispositions and private notes. Export only path-free queue, source, warning, page, reviewer, and proposal data; do not apply dispositions or request OCR from the browser.
+
+#### Acceptance
+
+- The exact Knoll warning queue validates with 855 warnings partitioned into 839 invalid-geometry and 16 low-text-density records.
+- A digest-mismatched PDF cannot be rendered. A matching PDF opens the selected physical page in the browser-local viewer.
+- An export requires an asserted reviewer identifier and at least one explicit disposition, remains labeled operator-proposal-not-applied, and contains no source path or PDF bytes.
+- Type checking, linting, component tests, production build, and dependency-boundary checks pass.
+
+#### Non-goals
+
+- Automatically bulk-dispositioning warnings, applying References state, running OCR, accepting structure, or establishing source equivalence, citation acceptance, scientific support, rights clearance, or publication authority.
+
 ### `add-in-page-pi` — Connect the existing Pi harness to the References reader
 
 Let the user ask Pi about the selected passage and use approved reference and ingestion operations from the same page.
@@ -283,6 +318,7 @@ Let the user ask Pi about the selected passage and use approved reference and in
 | `build-reference-console` | `show-live-progress` | Displays saved status and live changes in the local site. |
 | `build-reference-console` | `read-saved-pdf-pages` | Opens saved native text and layout warnings for an individually approved binding. |
 | `build-reference-console` | `process-bibliography` | Adds bounded exact-byte bibliography preview without repository verification or catalog admission. |
+| `build-reference-console` | `review-extraction-warnings` | Adds exact-PDF warning inspection and unapplied operator review proposals. |
 | `build-reference-console` | `add-in-page-pi` | Adds chat and permitted actions alongside the source. |
 
 ## Dependencies

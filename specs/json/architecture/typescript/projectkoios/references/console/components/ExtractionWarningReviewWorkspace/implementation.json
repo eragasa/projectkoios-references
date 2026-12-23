@@ -1,0 +1,67 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.typescript.console.components.extraction-warning-review-workspace.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "ExtractionWarningReviewWorkspace — implementation",
+  "sections": [
+    {
+      "title": "Inputs and validation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The workspace accepts a bounded UTF-8 JSON queue and a bounded PDF selected through browser file controls. Queue parsing validates record kinds, identity shapes, warning codes, counts, authority, recovery labels, and record limits. PDF verification requires a `%PDF-` header and computes SHA-256 over the selected bytes; rendering remains unavailable unless the digest equals the queue's `source_blob_id`."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Review interaction",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The initial filter prioritizes low-text-density warnings while retaining geometry and all-warning views. Warning lists are paginated. Selection maps the queue's zero-based page index to the browser PDF viewer's one-based page fragment. The operator may record one bounded disposition and a private note for each warning. After representative page review, an explicit bulk action can apply one disposition and shared note to every warning of the selected single type; bulk action is disabled for the combined all-warning view."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Export",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Export requires an asserted reviewer identifier and at least one explicit disposition. The JSON proposal contains the queue identity, source-blob identity, reviewer identifier, path-free warning identities, page indexes, dispositions, and optional notes. It excludes source paths, PDF bytes, extracted source text, URLs, credentials, and any applied-state claim."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Implementation links",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`typescript/src/projectkoios/references/console/ExtractionWarningReviewWorkspace.tsx`",
+            "`typescript/src/projectkoios/references/console/extraction-warning-review.ts`",
+            "`typescript/apps/reference-console/tests/web/extraction-warning-review.test.tsx`"
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Component index](index.md)",
+            "[Schematics](schematics.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

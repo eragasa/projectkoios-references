@@ -64,7 +64,8 @@
             "[Ingestion PDF byte extraction](python/projectkoios/ingestion/pdf/artifacts/index.md)",
             "[Ingestion deterministic layout processor](python/projectkoios/ingestion/layout/contracts/DeterministicLayoutProcessor/index.md)",
             "[Local PDF processing jobs](python/projectkoios/ingestion/processing/index.md)",
-            "[References console](python/projectkoios/references/console/index.md)"
+            "[References console](python/projectkoios/references/console/index.md)",
+            "[References console browser](typescript/projectkoios/references/console/index.md)"
           ]
         },
         {

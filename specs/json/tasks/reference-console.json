@@ -270,6 +270,45 @@
       ]
     },
     {
+      "task_id": "review-extraction-warnings",
+      "title": "Review extraction warnings against the exact private PDF",
+      "objective": "Let an operator inspect bounded extraction diagnostics on their physical PDF pages and export explicit review proposals without uploading source bytes or applying owner state.",
+      "inputs": [
+        "A private References extraction-warning queue with a path-free exact source-blob identity.",
+        "The exact locally held PDF selected by the operator."
+      ],
+      "outputs": [
+        "A browser-local warning review workspace and a path-free, unapplied operator review proposal."
+      ],
+      "changes": [
+        "Validate bounded queue JSON, its identity shapes, warning counts, supported warning codes, suggested recoveries, and review-only authority before display.",
+        "Hash the operator-selected PDF in the browser and block page rendering unless its SHA-256 matches the queue's source-blob identity. Do not upload the PDF or expose its path.",
+        "Prioritize low-text-density warnings while retaining paginated geometry and all-warning views. Convert zero-based queue indexes to one-based physical PDF viewer pages.",
+        "Record bounded operator dispositions and private notes. Export only path-free queue, source, warning, page, reviewer, and proposal data; do not apply dispositions or request OCR from the browser."
+      ],
+      "acceptance": [
+        "The exact Knoll warning queue validates with 855 warnings partitioned into 839 invalid-geometry and 16 low-text-density records.",
+        "A digest-mismatched PDF cannot be rendered. A matching PDF opens the selected physical page in the browser-local viewer.",
+        "An export requires an asserted reviewer identifier and at least one explicit disposition, remains labeled operator-proposal-not-applied, and contains no source path or PDF bytes.",
+        "Type checking, linting, component tests, production build, and dependency-boundary checks pass."
+      ],
+      "non_goals": [
+        "Automatically bulk-dispositioning warnings, applying References state, running OCR, accepting structure, or establishing source equivalence, citation acceptance, scientific support, rights clearance, or publication authority."
+      ],
+      "value": "integrity",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "pdf-extraction",
+          "source_label": "Extraction diagnostics and exact source identity"
+        },
+        {
+          "source_id": "reference-authority-convention",
+          "source_label": "Owner authority remains separate from browser review proposals"
+        }
+      ]
+    },
+    {
       "task_id": "add-in-page-pi",
       "title": "Connect the existing Pi harness to the References reader",
       "objective": "Let the user ask Pi about the selected passage and use approved reference and ingestion operations from the same page.",
@@ -327,6 +366,11 @@
       "parent_task_id": "build-reference-console",
       "child_task_id": "process-bibliography",
       "contribution": "Adds bounded exact-byte bibliography preview without repository verification or catalog admission."
+    },
+    {
+      "parent_task_id": "build-reference-console",
+      "child_task_id": "review-extraction-warnings",
+      "contribution": "Adds exact-PDF warning inspection and unapplied operator review proposals."
     },
     {
       "parent_task_id": "build-reference-console",

@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.index`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `09e2826af52b307b21333c838e6abdbf222caafa94e5848b1baf15d45b827426`
+- Source SHA-256: `60967db1a3c815edbf4df8e2929b1347883237a7a4db6007ef2ff87c54163755`
 
 ## Coverage
 
@@ -50,6 +50,7 @@ The packaged `scripts` package remains outside the migrated slice.
 - [Ingestion deterministic layout processor](python/projectkoios/ingestion/layout/contracts/DeterministicLayoutProcessor/index.md)
 - [Local PDF processing jobs](python/projectkoios/ingestion/processing/index.md)
 - [References console](python/projectkoios/references/console/index.md)
+- [References console browser](typescript/projectkoios/references/console/index.md)
 
 The Courses slice uses overview, schematics, numerics, and scientific authority views for every package, cohesive public module, and public contract class. Coverage is derived from the source tree rather than a manually maintained page count.
 

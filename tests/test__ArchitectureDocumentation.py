@@ -438,6 +438,7 @@ def _expected_documents() -> set[Path]:
             "python/projectkoios/references/reader/service/ReferenceReaderService",
             "typescript/projectkoios/references/console",
             "typescript/projectkoios/references/console/components/BibliographyWorkspace",
+            "typescript/projectkoios/references/console/components/ExtractionWarningReviewWorkspace",
             "typescript/projectkoios/references/console/components/IngestionActivity",
         )
         for name in ("index.md", "schematics.md", "implementation.md")

@@ -12,6 +12,9 @@ test("presents saved processing and the consolidated package roots", async () =>
     screen.getByRole("heading", { name: "References console" }),
   ).toBeVisible();
   expect(
+    screen.getByRole("heading", { name: "Extraction warning review" }),
+  ).toBeVisible();
+  expect(
     screen.getByRole("heading", { name: "Ingestion activity" }),
   ).toBeVisible();
   const summary = screen.getByText("Workspace package roots", {
