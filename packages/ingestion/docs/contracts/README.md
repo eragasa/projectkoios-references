@@ -14,10 +14,13 @@ by `projectkoios-ingestion`.
 
 [`reading-readiness.md`](reading-readiness.md) documents an implemented
 owner-internal candidate for explicit document/note scope and
-machine-observed native/OCR/mathematical limitations. It is not part of the
-stable proposal/accepted-contract table above, is not registered in the
-cross-repository catalog, and does not establish release, acceptance, or
-consumer adoption.
+machine-observed native/OCR/mathematical limitations.
+[`semantic-transcript-projection.md`](semantic-transcript-projection.md)
+documents the implemented pure projection from an exact immutable current
+page-projection publication to the core `SemanticTranscript` contract. These
+candidates are not part of the stable proposal/accepted-contract table above,
+are not registered in the cross-repository catalog, and do not establish
+release, acceptance, or consumer adoption.
 
 The existing [`../contracts.md`](../contracts.md) remains the legacy aggregate
 for implemented ingestion contracts. It is not moved by this documentation
