@@ -85,108 +85,116 @@ SEMANTIC_TRANSCRIPT_CREATION_IMPLEMENTATION_NAME = (
 SEMANTIC_TRANSCRIPT_CREATION_IMPLEMENTATION_VERSION = "1.0.0"
 
 
-def create_semantic_transcript(
-    *,
-    publication: PageProjectionPublicationLoadResult,
-    title: str,
-) -> SemanticTranscript:
-    """Create one exact, explicitly incomplete semantic transcript."""
-    if type(publication) is not PageProjectionPublicationLoadResult:
-        raise TypeError(
-            "publication must be PageProjectionPublicationLoadResult"
-        )
-    if type(title) is not str or not title.strip():
-        raise ValueError("title must be non-empty")
-    projection = publication.projection
-    enrichment = publication.enrichment
-    receipt = publication.receipt
-    source_identity = projection.source_id.value
-    transcript_identity = stable_id(
-        "semantic-transcript",
-        receipt.publication_id,
-        projection.result_id,
-        enrichment.result_id,
-        title,
-        SEMANTIC_TRANSCRIPT_CREATION_IMPLEMENTATION_NAME,
-        SEMANTIC_TRANSCRIPT_CREATION_IMPLEMENTATION_VERSION,
-        SEMANTIC_TRANSCRIPT_CREATION_CONTRACT_VERSION,
-    )
-    document_identity = stable_id(
-        "semantic-transcript-document",
-        transcript_identity,
-    )
-    entries_by_block = {
-        entry.page_projection_block_id: entry
-        for entry in enrichment.entries
-    }
-    if len(entries_by_block) != len(enrichment.entries):
-        raise SemanticTranscriptCreationError(
-            "enrichment block identities are not unique"
-        )
+class SemanticTranscriptCreator:
+    """Create a semantic transcript from verified current evidence."""
 
-    provenance: list[SourceReference] = []
-    observed_span_ids: set[str] = set()
-    sections: list[DocumentSection] = []
-    for page in projection.pages:
-        paragraphs: list[Paragraph] = []
-        for block in page.blocks:
-            if block.style is not PageProjectionTextBlockStyle.PARAGRAPH:
-                raise SemanticTranscriptCreationError(
-                    "semantic transcript v1 supports paragraph blocks only"
+    __slots__ = ()
+
+    def create(
+        self,
+        *,
+        publication: PageProjectionPublicationLoadResult,
+        title: str,
+    ) -> SemanticTranscript:
+        """Create one exact, explicitly incomplete semantic transcript."""
+        if type(publication) is not PageProjectionPublicationLoadResult:
+            raise TypeError(
+                "publication must be PageProjectionPublicationLoadResult"
+            )
+        if type(title) is not str or not title.strip():
+            raise ValueError("title must be non-empty")
+        projection = publication.projection
+        enrichment = publication.enrichment
+        receipt = publication.receipt
+        source_identity = projection.source_id.value
+        transcript_identity = stable_id(
+            "semantic-transcript",
+            receipt.publication_id,
+            projection.result_id,
+            enrichment.result_id,
+            title,
+            SEMANTIC_TRANSCRIPT_CREATION_IMPLEMENTATION_NAME,
+            SEMANTIC_TRANSCRIPT_CREATION_IMPLEMENTATION_VERSION,
+            SEMANTIC_TRANSCRIPT_CREATION_CONTRACT_VERSION,
+        )
+        document_identity = stable_id(
+            "semantic-transcript-document",
+            transcript_identity,
+        )
+        entries_by_block = {
+            entry.page_projection_block_id: entry
+            for entry in enrichment.entries
+        }
+        if len(entries_by_block) != len(enrichment.entries):
+            raise SemanticTranscriptCreationError(
+                "enrichment block identities are not unique"
+            )
+
+        provenance: list[SourceReference] = []
+        observed_span_ids: set[str] = set()
+        sections: list[DocumentSection] = []
+        for page in projection.pages:
+            paragraphs: list[Paragraph] = []
+            for block in page.blocks:
+                if block.style is not PageProjectionTextBlockStyle.PARAGRAPH:
+                    raise SemanticTranscriptCreationError(
+                        "semantic transcript v1 supports paragraph blocks only"
+                    )
+                entry = entries_by_block.get(block.block_id)
+                if type(entry) is not PageProjectionEvidenceEnrichment:
+                    raise SemanticTranscriptCreationError(
+                        "projected block lacks available source-span enrichment"
+                    )
+                if entry.page_projection_page_id != page.page_id:
+                    raise SemanticTranscriptCreationError(
+                        "enrichment page identity differs from projected page"
+                    )
+                references: list[SourceReference] = []
+                for span_id in entry.source_span_ids:
+                    reference = SourceReference(
+                        source_identity=source_identity,
+                        span_id=span_id,
+                    )
+                    references.append(reference)
+                    if span_id not in observed_span_ids:
+                        observed_span_ids.add(span_id)
+                        provenance.append(reference)
+                paragraphs.append(
+                    Paragraph(
+                        content=(Text(value=block.text),),
+                        source_references=tuple(references),
+                    )
                 )
-            entry = entries_by_block.get(block.block_id)
-            if type(entry) is not PageProjectionEvidenceEnrichment:
-                raise SemanticTranscriptCreationError(
-                    "projected block lacks available source-span enrichment"
-                )
-            if entry.page_projection_page_id != page.page_id:
-                raise SemanticTranscriptCreationError(
-                    "enrichment page identity differs from projected page"
-                )
-            references: list[SourceReference] = []
-            for span_id in entry.source_span_ids:
-                reference = SourceReference(
-                    source_identity=source_identity,
-                    span_id=span_id,
-                )
-                references.append(reference)
-                if span_id not in observed_span_ids:
-                    observed_span_ids.add(span_id)
-                    provenance.append(reference)
-            paragraphs.append(
-                Paragraph(
-                    content=(Text(value=block.text),),
-                    source_references=tuple(references),
+            sections.append(
+                DocumentSection(
+                    id=page.page_id,
+                    title=f"Page {page.physical_page_number}",
+                    content=tuple(paragraphs),
                 )
             )
-        sections.append(
-            DocumentSection(
-                id=page.page_id,
-                title=f"Page {page.physical_page_number}",
-                content=tuple(paragraphs),
+        if not provenance:
+            raise SemanticTranscriptCreationError(
+                "semantic transcript requires source-span provenance"
             )
+        limitations = derive_semantic_transcript_limitations(
+            receipt=receipt,
+            enrichment=enrichment,
         )
-    if not provenance:
-        raise SemanticTranscriptCreationError(
-            "semantic transcript requires source-span provenance"
+        transcript = SemanticTranscript(
+            id=document_identity,
+            title=title,
+            sections=tuple(sections),
+            source_identity=source_identity,
+            transcript_identity=transcript_identity,
+            provenance=tuple(provenance),
+            source_span_ids=tuple(
+                reference.span_id for reference in provenance
+            ),
+            complete=False,
+            limitations=limitations,
         )
-    limitations = derive_semantic_transcript_limitations(
-        receipt=receipt,
-        enrichment=enrichment,
-    )
-    transcript = SemanticTranscript(
-        id=document_identity,
-        title=title,
-        sections=tuple(sections),
-        source_identity=source_identity,
-        transcript_identity=transcript_identity,
-        provenance=tuple(provenance),
-        source_span_ids=tuple(reference.span_id for reference in provenance),
-        complete=False,
-        limitations=limitations,
-    )
-    if SemanticTranscript.from_json(transcript.to_json()) != transcript:
-        raise SemanticTranscriptCreationError(
-            "semantic transcript canonical replay differs"
-        )
-    return transcript
+        if SemanticTranscript.from_json(transcript.to_json()) != transcript:
+            raise SemanticTranscriptCreationError(
+                "semantic transcript canonical replay differs"
+            )
+        return transcript

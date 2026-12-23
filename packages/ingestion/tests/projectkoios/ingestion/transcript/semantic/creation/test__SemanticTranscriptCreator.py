@@ -72,7 +72,7 @@ from projectkoios.ingestion.page.projection.publication.status import (
 from projectkoios.ingestion.sha256.fingerprinter import SHA256Fingerprinter
 from projectkoios.ingestion.sha256.hash import SHA256Hash
 from projectkoios.ingestion.transcript.semantic.creation import (
-    create_semantic_transcript,
+    SemanticTranscriptCreator,
 )
 from projectkoios.ingestion.transcript.semantic.creation.runtime import (
     derive_semantic_transcript_limitations,
@@ -160,7 +160,7 @@ def _load_publication(
     )
 
 
-def test__create_semantic_transcript__uses_exact_current_evidence(
+def test__semantic_transcript_creator__uses_exact_current_evidence(
     tmp_path: Path,
 ) -> None:
     publication = _load_publication(
@@ -168,7 +168,7 @@ def test__create_semantic_transcript__uses_exact_current_evidence(
         text="Exact native transcript paragraph.",
     )
 
-    transcript = create_semantic_transcript(
+    transcript = SemanticTranscriptCreator().create(
         publication=publication,
         title="Verified reference title",
     )
@@ -196,33 +196,25 @@ def test__create_semantic_transcript__uses_exact_current_evidence(
     assert SemanticTranscript.from_json(transcript.to_json()) == transcript
 
 
-def test__create_semantic_transcript__is_deterministic_and_binds_title(
+def test__semantic_transcript_creator__is_deterministic_and_binds_title(
     tmp_path: Path,
 ) -> None:
     publication = _load_publication(
         root=tmp_path,
         text="Deterministic transcript paragraph.",
     )
+    creator = SemanticTranscriptCreator()
 
-    first = create_semantic_transcript(
-        publication=publication,
-        title="Title A",
-    )
-    replay = create_semantic_transcript(
-        publication=publication,
-        title="Title A",
-    )
-    changed = create_semantic_transcript(
-        publication=publication,
-        title="Title B",
-    )
+    first = creator.create(publication=publication, title="Title A")
+    replay = creator.create(publication=publication, title="Title A")
+    changed = creator.create(publication=publication, title="Title B")
 
     assert replay == first
     assert replay.to_json() == first.to_json()
     assert changed.transcript_identity != first.transcript_identity
 
 
-def test__create_semantic_transcript__retains_upstream_diagnostics(
+def test__semantic_transcript_creator__retains_upstream_diagnostics(
     tmp_path: Path,
 ) -> None:
     publication = _load_publication(
@@ -287,18 +279,19 @@ def test__create_semantic_transcript__retains_upstream_diagnostics(
     )
 
 
-def test__create_semantic_transcript__requires_exact_inputs(
+def test__semantic_transcript_creator__requires_exact_inputs(
     tmp_path: Path,
 ) -> None:
     publication = _load_publication(
         root=tmp_path,
         text="Typed transcript paragraph.",
     )
+    creator = SemanticTranscriptCreator()
 
     with pytest.raises(TypeError, match="PageProjectionPublicationLoadResult"):
-        create_semantic_transcript(
+        creator.create(
             publication=cast(PageProjectionPublicationLoadResult, object()),
             title="Title",
         )
     with pytest.raises(ValueError, match="title must be non-empty"):
-        create_semantic_transcript(publication=publication, title="   ")
+        creator.create(publication=publication, title="   ")

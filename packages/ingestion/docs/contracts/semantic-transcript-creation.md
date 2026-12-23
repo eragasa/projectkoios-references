@@ -13,7 +13,7 @@ accept a reference, review transcript content, or authorize downstream use.
 
 ## Input
 
-`create_semantic_transcript()` requires:
+`SemanticTranscriptCreator.create()` requires:
 
 - one exact `PageProjectionPublicationLoadResult`, whose constructor has
   already verified the immutable receipt, private payload, current
@@ -21,7 +21,7 @@ accept a reference, review transcript content, or authorize downstream use.
   byte verification; and
 - one nonempty owner-supplied title.
 
-The creation function performs no I/O and accepts no path, source bytes,
+The creator performs no I/O and accepts no path, source bytes,
 locator, credential, claim identity, acceptance state, or publication
 decision.
 
@@ -48,7 +48,7 @@ path-free summaries contain identities, counts, status, and limitations only.
 
 ## Completeness and limitations
 
-The creation function always sets `complete=false`. It preserves explicit
+The creator always sets `complete=false`. It preserves explicit
 limitations for machine-only processing, unestablished text completeness,
 absent reviewed
 heading/table/figure/equation semantics, extraction warning codes,
