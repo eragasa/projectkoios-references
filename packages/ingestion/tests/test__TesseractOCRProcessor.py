@@ -23,6 +23,7 @@ from projectkoios.ingestion import (
     TesseractAdapterConfigurationError,
     TesseractLanguageBinding,
     TesseractOCRProcessor,
+    TesseractOrientationResourceBinding,
 )
 from projectkoios.ingestion.ocr.cache.identity import build_ocr_cache_key
 from projectkoios.ingestion.ocr.configuration import OCRConfiguration
@@ -141,6 +142,14 @@ def _resource(tmp_path: Path, content: bytes = b"traineddata-v1") -> Path:
     return path
 
 
+def _orientation_resource(
+    tmp_path: Path, content: bytes = b"orientation-traineddata-v1"
+) -> Path:
+    path = tmp_path / "osd.traineddata"
+    path.write_bytes(content)
+    return path
+
+
 def _fake_tesseract(
     tmp_path: Path,
     *,
@@ -175,6 +184,10 @@ if sys.argv[sys.argv.index("--dpi") + 1] != "72":
 if sys.argv[sys.argv.index("-l") + 1] != "eng":
     print("wrong language resource", file=sys.stderr)
     raise SystemExit(10)
+psm = sys.argv[sys.argv.index("--psm") + 1]
+if psm in {{"1", "12"}} and not (tessdata / "osd.traineddata").is_file():
+    print("staged orientation resource missing", file=sys.stderr)
+    raise SystemExit(14)
 if sys.argv[sys.argv.index("-c") + 1] != "tessedit_create_tsv=1":
     print("TSV output was not explicitly requested", file=sys.stderr)
     raise SystemExit(12)
@@ -219,6 +232,7 @@ def _processor(
     configuration: TesseractAdapterConfiguration | None = None,
     executable: str | Path | None = None,
     resource: Path | None = None,
+    orientation_resource: Path | None = None,
 ) -> TesseractOCRProcessor:
     actual_executable = executable or _fake_tesseract(
         tmp_path, behavior=behavior, version=version
@@ -234,6 +248,14 @@ def _processor(
             ),
         ),
         configuration=configuration,
+        orientation_binding=(
+            TesseractOrientationResourceBinding(
+                resource_name="osd",
+                traineddata_path=orientation_resource,
+            )
+            if orientation_resource is not None
+            else None
+        ),
     )
 
 
@@ -258,8 +280,8 @@ def test__tesseract_configuration__is_bounded_and_immutable(
     )
     processor = _processor(tmp_path, configuration=configuration)
 
-    assert TESSERACT_ADAPTER_VERSION == "1"
-    assert processor.version.startswith("1+")
+    assert TESSERACT_ADAPTER_VERSION == "2"
+    assert processor.version.startswith("2+")
     assert inspect.isabstract(OCRProcessor)
     assert issubclass(TesseractOCRProcessor, OCRProcessor)
     assert configuration.configuration_digest == (
@@ -275,8 +297,32 @@ def test__tesseract_configuration__is_bounded_and_immutable(
         TesseractAdapterConfiguration(timeout_milliseconds=True)  # type: ignore[arg-type]
     with pytest.raises(TesseractAdapterConfigurationError):
         TesseractAdapterConfiguration(page_segmentation_mode=14)
-    with pytest.raises(TesseractAdapterConfigurationError, match="OSD"):
-        TesseractAdapterConfiguration(page_segmentation_mode=1)
+    orientation_configuration = TesseractAdapterConfiguration(
+        page_segmentation_mode=1
+    )
+    with pytest.raises(
+        TesseractAdapterConfigurationError,
+        match="explicit TesseractOrientationResourceBinding",
+    ):
+        _processor(tmp_path, configuration=orientation_configuration)
+    orientation_binding = TesseractOrientationResourceBinding(
+        resource_name="osd",
+        traineddata_path=tmp_path / "osd.traineddata",
+    )
+    assert orientation_binding.resource_name == "osd"
+    with pytest.raises(
+        TesseractAdapterConfigurationError,
+        match="only valid for orientation-aware",
+    ):
+        _processor(
+            tmp_path,
+            orientation_resource=_orientation_resource(tmp_path),
+        )
+    with pytest.raises(TesseractAdapterConfigurationError, match="must be osd"):
+        TesseractOrientationResourceBinding(
+            resource_name="orientation",
+            traineddata_path=tmp_path / "osd.traineddata",
+        )
     with pytest.raises(TesseractAdapterConfigurationError):
         TesseractAdapterConfiguration(max_stdout_bytes=64_000_001)
     script_binding = TesseractLanguageBinding(
@@ -370,6 +416,70 @@ def test__tesseract_identity__includes_engine_configuration_and_resources(
     assert changed_resource_key != first_key
     assert changed_version_key != changed_resource_key
     assert changed_configuration_key != changed_resource_key
+
+
+def test__tesseract_processor__binds_explicit_orientation_resource(
+    tmp_path: Path,
+) -> None:
+    request = _request()
+    orientation_resource = _orientation_resource(tmp_path)
+    processor = _processor(
+        tmp_path,
+        configuration=TesseractAdapterConfiguration(page_segmentation_mode=1),
+        orientation_resource=orientation_resource,
+    )
+
+    first_identity = processor.identity_for(request)
+    first_key = build_ocr_cache_key(
+        request=request,
+        processor_identity=first_identity,
+    )
+    result = processor.action(request=request)
+
+    orientation_digest = SHA256Fingerprinter.fingerprint(
+        content=b"orientation-traineddata-v1"
+    )
+    assert f"+osd-sha256:{orientation_digest}" in (
+        first_identity.backend_version
+    )
+    assert [
+        item.resource_name for item in first_identity.language_resources
+    ] == ["eng"]
+    assert result.status is OCRResultStatus.COMPLETED
+    assert result.selection_results[0].status is OCRSelectionStatus.COMPLETED
+
+    orientation_resource.write_bytes(b"orientation-traineddata-v2")
+    changed_identity = processor.identity_for(request)
+    changed_key = build_ocr_cache_key(
+        request=request,
+        processor_identity=changed_identity,
+    )
+
+    assert changed_identity.backend_version != first_identity.backend_version
+    assert changed_key != first_key
+
+
+def test__tesseract_processor__missing_orientation_resource_is_typed_failure(
+    tmp_path: Path,
+) -> None:
+    processor = _processor(
+        tmp_path,
+        configuration=TesseractAdapterConfiguration(page_segmentation_mode=1),
+        orientation_resource=tmp_path / "missing-osd.traineddata",
+    )
+
+    result = processor.action(request=_request())
+
+    selection = result.selection_results[0]
+    assert result.status is OCRResultStatus.FAILED
+    assert selection.failure is not None
+    assert selection.failure.kind is OCRFailureKind.PROCESSOR_UNAVAILABLE
+    assert selection.warnings[0].code == (
+        "ocr.tesseract.orientation_resource_unavailable"
+    )
+    assert "+osd-explicit:resource-missing" in (
+        result.processor_identity.backend_version
+    )
 
 
 def test__tesseract_processor__deduplicates_shared_backend_resources(
@@ -737,6 +847,38 @@ def test__tesseract_processor__optional_real_engine_smoke() -> None:
 
     assert result.status is OCRResultStatus.COMPLETED
     assert result.processor_identity.backend_version != "unavailable"
+
+
+def test__tesseract_processor__optional_real_engine_orientation_smoke() -> None:
+    executable = os.environ.get("KOIOS_TESSERACT_EXECUTABLE")
+    language_resource = os.environ.get("KOIOS_TESSERACT_ENG_TRAINEDDATA")
+    orientation_resource = os.environ.get("KOIOS_TESSERACT_OSD_TRAINEDDATA")
+    if (
+        executable is None
+        or language_resource is None
+        or orientation_resource is None
+    ):
+        pytest.skip("real orientation-aware Tesseract smoke is not configured")
+    processor = TesseractOCRProcessor(
+        executable=Path(executable),
+        language_bindings=(
+            TesseractLanguageBinding(
+                language="en",
+                resource_name="eng",
+                traineddata_path=Path(language_resource),
+            ),
+        ),
+        configuration=TesseractAdapterConfiguration(page_segmentation_mode=1),
+        orientation_binding=TesseractOrientationResourceBinding(
+            resource_name="osd",
+            traineddata_path=Path(orientation_resource),
+        ),
+    )
+
+    result = processor.action(request=_request())
+
+    assert result.status is OCRResultStatus.COMPLETED
+    assert "+osd-sha256:" in result.processor_identity.backend_version
 
 
 def test__ocr_fixture__is_exact_and_redistributable() -> None:

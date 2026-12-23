@@ -42,7 +42,7 @@ from projectkoios.ingestion.ocr.token import OCRToken
 from projectkoios.ingestion.ocr.warning import OCRWarning
 from projectkoios.ingestion.sha256.fingerprinter import SHA256Fingerprinter
 
-TESSERACT_ADAPTER_VERSION = "1"
+TESSERACT_ADAPTER_VERSION = "2"
 TESSERACT_BACKEND_NAME = "tesseract"
 _TESSERACT_TSV_HEADER = (
     "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\t"
@@ -57,8 +57,9 @@ _MAX_BINDINGS = 64
 _MAX_IDENTITY_CHARACTERS = 4_096
 _READ_CHUNK_BYTES = 65_536
 _VERSION_CAPTURE_BYTES = 65_536
+_ORIENTATION_PAGE_SEGMENTATION_MODES = frozenset({1, 12})
 _SUPPORTED_PAGE_SEGMENTATION_MODES = frozenset(
-    {3, 4, 5, 6, 7, 8, 9, 10, 11, 13}
+    {1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13}
 )
 
 
@@ -115,8 +116,8 @@ class TesseractAdapterConfiguration:
                 for value in sorted(_SUPPORTED_PAGE_SEGMENTATION_MODES)
             )
             raise TesseractAdapterConfigurationError(
-                "page_segmentation_mode must be an OCR mode that does not "
-                f"require implicit OSD resources ({supported})"
+                "page_segmentation_mode must be a supported OCR mode "
+                f"({supported})"
             )
         if self.engine_mode is not None:
             TesseractOCRContract._nonnegative_integer(
@@ -184,6 +185,27 @@ class TesseractLanguageBinding:
 
 
 @dataclass(frozen=True)
+class TesseractOrientationResourceBinding:
+    """Bind the explicit OSD traineddata used by orientation-aware modes."""
+
+    resource_name: str
+    traineddata_path: Path
+
+    def __post_init__(self) -> None:
+        if self.resource_name != "osd":
+            raise TesseractAdapterConfigurationError(
+                "orientation resource_name must be osd"
+            )
+        if not isinstance(self.traineddata_path, Path):
+            raise TypeError("traineddata_path must be a pathlib.Path")
+        object.__setattr__(
+            self,
+            "traineddata_path",
+            self.traineddata_path.expanduser().resolve(strict=False),
+        )
+
+
+@dataclass(frozen=True)
 class _ProcessCapture:
     returncode: int
     stdout: bytes
@@ -200,6 +222,8 @@ class _BackendInspection:
     backend_version: str
     language_resources: tuple[OCRLanguageResourceIdentity, ...]
     binding_by_language: tuple[tuple[str, TesseractLanguageBinding], ...]
+    orientation_binding: TesseractOrientationResourceBinding | None = None
+    orientation_resource_identity: str | None = None
     issue_kind: OCRFailureKind | None = None
     issue_code: str | None = None
     issue_message: str | None = None
@@ -242,6 +266,7 @@ class TesseractOCRProcessor(
         language_bindings: tuple[TesseractLanguageBinding, ...],
         executable: str | Path = "tesseract",
         configuration: TesseractAdapterConfiguration | None = None,
+        orientation_binding: TesseractOrientationResourceBinding | None = None,
     ) -> None:
         if not isinstance(language_bindings, tuple):
             raise TypeError("language_bindings must be an immutable tuple")
@@ -299,7 +324,30 @@ class TesseractOCRProcessor(
             raise TypeError(
                 "configuration must be TesseractAdapterConfiguration"
             )
+        orientation_required = (
+            actual_configuration.page_segmentation_mode
+            in _ORIENTATION_PAGE_SEGMENTATION_MODES
+        )
+        if orientation_required:
+            if not isinstance(
+                orientation_binding, TesseractOrientationResourceBinding
+            ):
+                raise TesseractAdapterConfigurationError(
+                    "orientation-aware page segmentation requires an explicit "
+                    "TesseractOrientationResourceBinding"
+                )
+            if orientation_binding.resource_name in resources:
+                raise TesseractAdapterConfigurationError(
+                    "the OSD resource cannot also be a semantic language "
+                    "binding"
+                )
+        elif orientation_binding is not None:
+            raise TesseractAdapterConfigurationError(
+                "orientation_binding is only valid for orientation-aware "
+                "page segmentation modes"
+            )
         self.language_bindings = language_bindings
+        self.orientation_binding = orientation_binding
         self.executable = executable_value
         self.configuration = actual_configuration
         digest = actual_configuration.configuration_digest.rsplit(":", 1)[-1]
@@ -574,12 +622,72 @@ class TesseractOCRProcessor(
                             "A requested Tesseract language resource is "
                             "unavailable"
                         )
+        orientation_identity: str | None = None
+        orientation_binding = self.orientation_binding
+        if orientation_binding is not None:
+            orientation_digest: str | None
+            orientation_size: int
+            orientation_issue: str | None
+            remaining_resource_bytes = (
+                self.configuration.max_total_resource_bytes
+                - total_resource_bytes
+            )
+            if remaining_resource_bytes <= 0:
+                orientation_digest, orientation_size, orientation_issue = (
+                    None,
+                    0,
+                    "resource-total-limit",
+                )
+            else:
+                orientation_digest, orientation_size, orientation_issue = (
+                    TesseractOCRContract._hash_bounded_file(
+                        orientation_binding.traineddata_path,
+                        min(
+                            self.configuration.max_resource_bytes,
+                            remaining_resource_bytes,
+                        ),
+                    )
+                )
+                if (
+                    orientation_issue == "resource-size-limit"
+                    and remaining_resource_bytes
+                    < self.configuration.max_resource_bytes
+                ):
+                    orientation_issue = "resource-total-limit"
+            total_resource_bytes += orientation_size
+            if orientation_issue is None and orientation_digest is not None:
+                orientation_identity = orientation_digest
+                backend_version += f"+osd-sha256:{orientation_digest}"
+            else:
+                orientation_identity = orientation_issue or "unavailable"
+                backend_version += f"+osd-explicit:{orientation_identity}"
+                if issue_kind is None:
+                    if orientation_issue in {
+                        "resource-size-limit",
+                        "resource-total-limit",
+                    }:
+                        issue_kind = OCRFailureKind.RESOURCE_LIMIT
+                        issue_code = "ocr.tesseract.orientation_resource_limit"
+                        issue_message = (
+                            "Tesseract orientation resources exceed adapter "
+                            "limits"
+                        )
+                    else:
+                        issue_kind = OCRFailureKind.PROCESSOR_UNAVAILABLE
+                        issue_code = (
+                            "ocr.tesseract.orientation_resource_unavailable"
+                        )
+                        issue_message = (
+                            "The Tesseract orientation resource is unavailable"
+                        )
         return _BackendInspection(
             executable=executable,
             executable_sha256=executable_sha256,
             backend_version=backend_version,
             language_resources=tuple(identities),
             binding_by_language=tuple(requested_bindings),
+            orientation_binding=orientation_binding,
+            orientation_resource_identity=orientation_identity,
             issue_kind=issue_kind,
             issue_code=issue_code,
             issue_message=issue_message,
@@ -695,6 +803,62 @@ class TesseractOCRProcessor(
                     code="ocr.tesseract.resource_changed",
                     message=(
                         "A Tesseract language resource changed before execution"
+                    ),
+                    retryable=True,
+                )
+        orientation_binding = inspection.orientation_binding
+        if orientation_binding is not None:
+            expected_orientation = inspection.orientation_resource_identity
+            if expected_orientation is None:
+                return TesseractOCRContract._inspection_issue(
+                    inspection,
+                    kind=OCRFailureKind.PROCESSOR_UNAVAILABLE,
+                    code="ocr.tesseract.orientation_resource_unavailable",
+                    message="The Tesseract orientation resource is unavailable",
+                )
+            target = destination / "osd.traineddata"
+            try:
+                orientation_digest, orientation_size = (
+                    TesseractOCRContract._copy_bounded_file(
+                        orientation_binding.traineddata_path,
+                        target,
+                        self.configuration.max_resource_bytes,
+                    )
+                )
+            except OCRContractLimitError:
+                return TesseractOCRContract._inspection_issue(
+                    inspection,
+                    kind=OCRFailureKind.RESOURCE_LIMIT,
+                    code="ocr.tesseract.orientation_resource_limit",
+                    message=(
+                        "Tesseract orientation resources exceed adapter limits"
+                    ),
+                )
+            except OSError:
+                return TesseractOCRContract._inspection_issue(
+                    inspection,
+                    kind=OCRFailureKind.PROCESSOR_UNAVAILABLE,
+                    code="ocr.tesseract.orientation_resource_unavailable",
+                    message="The Tesseract orientation resource is unavailable",
+                )
+            total += orientation_size
+            if total > self.configuration.max_total_resource_bytes:
+                return TesseractOCRContract._inspection_issue(
+                    inspection,
+                    kind=OCRFailureKind.RESOURCE_LIMIT,
+                    code="ocr.tesseract.orientation_resource_limit",
+                    message=(
+                        "Tesseract orientation resources exceed adapter limits"
+                    ),
+                )
+            if orientation_digest != expected_orientation:
+                return TesseractOCRContract._inspection_issue(
+                    inspection,
+                    kind=OCRFailureKind.PROCESSOR_UNAVAILABLE,
+                    code="ocr.tesseract.orientation_resource_changed",
+                    message=(
+                        "The Tesseract orientation resource changed before "
+                        "execution"
                     ),
                     retryable=True,
                 )
@@ -1467,6 +1631,10 @@ class TesseractOCRContract:
             backend_version=inspection.backend_version,
             language_resources=inspection.language_resources,
             binding_by_language=inspection.binding_by_language,
+            orientation_binding=inspection.orientation_binding,
+            orientation_resource_identity=(
+                inspection.orientation_resource_identity
+            ),
             issue_kind=kind,
             issue_code=code,
             issue_message=message,

@@ -25,6 +25,7 @@ Record stable paths for configuration and testing:
 ```bash
 export KOIOS_TESSERACT_EXECUTABLE="$(command -v tesseract)"
 export KOIOS_TESSERACT_ENG_TRAINEDDATA="$(brew --prefix)/share/tessdata/eng.traineddata"
+export KOIOS_TESSERACT_OSD_TRAINEDDATA="$(brew --prefix)/share/tessdata/osd.traineddata"
 ```
 
 Do not assume `/opt/homebrew`: Intel and custom Homebrew installations use a
@@ -58,6 +59,7 @@ Confirm the executable, backend report, and installed resource names:
 
 test -x "$KOIOS_TESSERACT_EXECUTABLE"
 test -f "$KOIOS_TESSERACT_ENG_TRAINEDDATA"
+test -f "$KOIOS_TESSERACT_OSD_TRAINEDDATA"
 ```
 
 Run the optional real-engine adapter smoke test:
@@ -83,8 +85,10 @@ import os
 from pathlib import Path
 
 from projectkoios.ingestion import (
+    TesseractAdapterConfiguration,
     TesseractLanguageBinding,
     TesseractOCRProcessor,
+    TesseractOrientationResourceBinding,
 )
 
 processor = TesseractOCRProcessor(
@@ -100,6 +104,18 @@ processor = TesseractOCRProcessor(
     ),
 )
 
+orientation_aware_processor = TesseractOCRProcessor(
+    executable=Path(os.environ["KOIOS_TESSERACT_EXECUTABLE"]),
+    language_bindings=processor.language_bindings,
+    configuration=TesseractAdapterConfiguration(page_segmentation_mode=1),
+    orientation_binding=TesseractOrientationResourceBinding(
+        resource_name="osd",
+        traineddata_path=Path(
+            os.environ["KOIOS_TESSERACT_OSD_TRAINEDDATA"]
+        ),
+    ),
+)
+
 # Given an OCRRequest named request:
 identity = processor.identity_for(request)
 result = processor.action(request=request)
@@ -111,8 +127,12 @@ or fall back to another language. Multiple semantic tags may explicitly share
 the same backend resource.
 
 The adapter hashes the bounded normalized version report, configured executable,
-and exact requested traineddata bytes. Upgrading Tesseract or replacing a
-resource therefore changes `OCRProcessorIdentity` and the OCR cache key.
+and exact requested traineddata bytes. Orientation-aware page segmentation
+modes 1 and 12 additionally require an explicit `osd.traineddata` binding. Its
+SHA-256 enters backend identity, it is staged separately from semantic language
+resources, and it is never added to the `-l` language list. Upgrading Tesseract
+or replacing any resource therefore changes `OCRProcessorIdentity` and the OCR
+cache key.
 
 ## Selective batch publication
 

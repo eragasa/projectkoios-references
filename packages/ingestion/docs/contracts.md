@@ -1032,10 +1032,13 @@ records those engine identities and ordered semantic-language/resource-name/
 SHA-256 bindings. The effective processor version additionally incorporates the
 complete `TesseractAdapterConfiguration` digest: timeout, stdout/stderr capture
 bounds,
-traineddata bounds, page segmentation mode, and optional engine mode. Only
-OCR-producing page-segmentation modes that do not require an implicit OSD
-resource are accepted. Thus engine, resource, mapping, and adapter-setting
-changes alter the OCR cache key.
+traineddata bounds, page segmentation mode, and optional engine mode.
+Orientation-aware OCR-producing modes 1 and 12 require an explicit
+`TesseractOrientationResourceBinding` for `osd.traineddata`; modes cannot obtain
+OSD data implicitly from the host installation. The bounded OSD SHA-256 is
+retained in backend identity, staged separately, and excluded from the semantic
+`-l` language list. Thus engine, language resource, orientation resource,
+mapping, and adapter-setting changes alter the OCR cache key.
 Before OCR invocation, the executable is rehashed and each traineddata file is
 copied into a private temporary snapshot while its hash is recomputed; a changed
 executable or resource fails closed.

@@ -273,6 +273,7 @@ from projectkoios.ingestion.tesseract import (
     TesseractAdapterConfigurationError,
     TesseractLanguageBinding,
     TesseractOCRProcessor,
+    TesseractOrientationResourceBinding,
 )
 from projectkoios.ingestion.textbooks.base import TextbookIngester
 from projectkoios.ingestion.textbooks.pdf import PdfTextbookIngester
@@ -508,6 +509,7 @@ __all__ = [
     "TesseractAdapterConfigurationError",
     "TesseractLanguageBinding",
     "TesseractOCRProcessor",
+    "TesseractOrientationResourceBinding",
     "ValidatedPdfExtraction",
     "StructureAnalysis",
     "StructureEvidenceStatus",
