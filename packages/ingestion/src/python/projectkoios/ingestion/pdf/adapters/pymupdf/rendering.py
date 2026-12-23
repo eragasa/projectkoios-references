@@ -11,11 +11,20 @@ from projectkoios.ingestion.models import BoundingBox
 from projectkoios.ingestion.pdf.adapters.errors import (
     PdfDependencyUnavailableError,
 )
+from projectkoios.ingestion.pdf.adapters.pymupdf.coordinates import (
+    unrotated_cropbox_dimensions,
+)
 from projectkoios.ingestion.pdf.models import (
+    PIXEL_ROUNDING_CONVENTION,
     PageRegionSelection,
     PixelToSourceMatrix,
     RegionColorMode,
     RenderedRegion,
+)
+from projectkoios.ingestion.pdf.raster_geometry import (
+    CROP_BOUND_PIXEL_ROUNDING,
+    page_crop_intersection,
+    raster_source_bounds,
 )
 from projectkoios.ingestion.pdf.renderer import (
     PdfRegionRenderer,
@@ -41,7 +50,7 @@ class PyMuPdfRegionRenderer(PdfRegionRenderer):
     """Render explicitly selected PDF pages or regions through PyMuPDF."""
 
     name = "pymupdf-region-renderer"
-    version = "1"
+    version = "2"
     backend_name = "pymupdf"
 
     @classmethod
@@ -115,7 +124,7 @@ class PyMuPdfRegionRenderer(PdfRegionRenderer):
     ) -> tuple[float, float]:
         page: Any = self._state(document).document.load_page(page_index)
         try:
-            return (float(page.cropbox.width), float(page.cropbox.height))
+            return unrotated_cropbox_dimensions(page)
         finally:
             page = None
 
@@ -146,7 +155,7 @@ class PyMuPdfRegionRenderer(PdfRegionRenderer):
             (
                 width_pixels,
                 height_pixels,
-                effective_source_box,
+                raster_source_box,
                 pixel_to_source_matrix,
                 device_x,
                 device_y,
@@ -155,6 +164,16 @@ class PyMuPdfRegionRenderer(PdfRegionRenderer):
                 page,
                 requested_display_rect,
                 effective_display_rect,
+            )
+            page_width, page_height = unrotated_cropbox_dimensions(page)
+            effective_source_box = page_crop_intersection(
+                raster=raster_source_box,
+                page=(0.0, 0.0, page_width, page_height),
+            )
+            rounding = (
+                CROP_BOUND_PIXEL_ROUNDING
+                if effective_source_box != raster_source_box
+                else PIXEL_ROUNDING_CONVENTION
             )
             raw_label = page.get_label()
             label = (
@@ -169,6 +188,7 @@ class PyMuPdfRegionRenderer(PdfRegionRenderer):
                 pixel_to_source_matrix=pixel_to_source_matrix,
                 page_rotation_degrees=int(page.rotation),
                 printed_page_label=label,
+                pixel_rounding=rounding,
                 execution_state=_PyMuPdfExecutionState(
                     page_index=selection.page_index,
                     display_clip=display_clip,
@@ -222,39 +242,19 @@ class PyMuPdfRegionRenderer(PdfRegionRenderer):
             float(pixel_to_source.e),
             float(pixel_to_source.f),
         )
-        effective_source_box = self._effective_source_box(
-            transform,
-            width_pixels,
-            height_pixels,
+        raster_source_box = raster_source_bounds(
+            matrix=transform,
+            width_pixels=width_pixels,
+            height_pixels=height_pixels,
         )
         return (
             width_pixels,
             height_pixels,
-            effective_source_box,
+            raster_source_box,
             transform,
             int(pixel_rect.x0),
             int(pixel_rect.y0),
         )
-
-    @staticmethod
-    def _effective_source_box(
-        transform: PixelToSourceMatrix,
-        width_pixels: int,
-        height_pixels: int,
-    ) -> BoundingBox:
-        a, b, c, d, e, f = transform
-        corners = (
-            (e, f),
-            (width_pixels * a + e, width_pixels * b + f),
-            (height_pixels * c + e, height_pixels * d + f),
-            (
-                width_pixels * a + height_pixels * c + e,
-                width_pixels * b + height_pixels * d + f,
-            ),
-        )
-        xs = tuple(point[0] for point in corners)
-        ys = tuple(point[1] for point in corners)
-        return (min(xs), min(ys), max(xs), max(ys))
 
     def _rasterize(
         self,

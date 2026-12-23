@@ -1,0 +1,378 @@
+"""Observe the admitted collection and saved work over local HTTP only."""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import binascii
+import json
+import re
+from collections.abc import AsyncIterator, Callable
+from dataclasses import asdict
+from pathlib import Path
+from typing import Protocol
+
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from projectkoios.ingestion.processing import (
+    InvalidProcessingStatus,
+    ProcessingStatusReader,
+)
+from projectkoios.references.bibliography.biblatex import BibLaTeXImportError
+from projectkoios.references.bibliography.processing import (
+    BibliographyProcessingError,
+    BibliographyProcessingRequest,
+    BibliographyProcessingResult,
+    BibliographyProcessor,
+)
+from projectkoios.references.document.reference.bindings.binding import (
+    ReferenceDocumentBinding,
+)
+from projectkoios.references.document.reference.collections.errors import (
+    UnknownReference,
+)
+from projectkoios.references.document.reference.errors import (
+    DocumentReferenceError,
+)
+from projectkoios.references.io_limits import ReferenceIOLimitError
+from projectkoios.references.reader.service import ReferenceReaderEntry
+from pydantic import BaseModel, ConfigDict, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from .status_view import binding_processing_view
+
+_PREFIX = "/api/reader/bindings"
+_BINDING = re.compile(r"reference-document-binding:sha256:[0-9a-f]{64}")
+_NO_STORE = {"Cache-Control": "no-store"}
+_BIBLIOGRAPHY_PREFIX = "/api/bibliographies/process"
+_MAX_BIBLIOGRAPHY_REQUEST_BYTES = 66_700_000
+_MAX_BIBLIOGRAPHY_BASE64_CHARACTERS = 66_666_668
+
+
+class _BibliographyRequestSizeLimitMiddleware:
+    """Enforce the bibliography body limit on declared and streamed bytes."""
+
+    def __init__(self, app: ASGIApp, *, maximum: int) -> None:
+        self._app = app
+        self._maximum = maximum
+
+    async def __call__(
+        self,
+        scope: Scope,
+        receive: Receive,
+        send: Send,
+    ) -> None:
+        if scope["type"] != "http" or scope.get("path") != _BIBLIOGRAPHY_PREFIX:
+            await self._app(scope, receive, send)
+            return
+        declared = _content_length(scope)
+        if declared is None:
+            await self._bounded(scope, receive, send)
+            return
+        if declared < 0:
+            await _error_response(
+                scope,
+                receive,
+                send,
+                detail="invalid_content_length",
+                status_code=400,
+            )
+            return
+        if declared > self._maximum:
+            await _error_response(
+                scope,
+                receive,
+                send,
+                detail="bibliography_request_too_large",
+                status_code=413,
+            )
+            return
+        await self._bounded(scope, receive, send)
+
+    async def _bounded(
+        self,
+        scope: Scope,
+        receive: Receive,
+        send: Send,
+    ) -> None:
+        buffered = bytearray()
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            if message["type"] != "http.request":
+                continue
+            chunk = message.get("body", b"")
+            if len(buffered) + len(chunk) > self._maximum:
+                await _error_response(
+                    scope,
+                    receive,
+                    send,
+                    detail="bibliography_request_too_large",
+                    status_code=413,
+                )
+                return
+            buffered.extend(chunk)
+            if not message.get("more_body", False):
+                break
+        pending = True
+
+        async def replay_receive() -> Message:
+            nonlocal pending
+            if pending:
+                pending = False
+                return {
+                    "type": "http.request",
+                    "body": bytes(buffered),
+                    "more_body": False,
+                }
+            return {"type": "http.disconnect"}
+
+        await self._app(scope, replay_receive, send)
+
+
+def _content_length(scope: Scope) -> int | None:
+    values = [
+        value
+        for name, value in scope.get("headers", ())
+        if name.lower() == b"content-length"
+    ]
+    if not values:
+        return None
+    if len(values) != 1:
+        return -1
+    try:
+        return int(values[0].decode("ascii"))
+    except UnicodeDecodeError, ValueError:
+        return -1
+
+
+async def _error_response(
+    scope: Scope,
+    receive: Receive,
+    send: Send,
+    *,
+    detail: str,
+    status_code: int,
+) -> None:
+    await JSONResponse(
+        {"detail": detail},
+        status_code=status_code,
+        headers=_NO_STORE,
+    )(scope, receive, send)
+
+
+class _BibliographyProcessingBody(BaseModel):
+    """Bound the local transport projection before owner construction."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    repository_id: str = Field(min_length=1, max_length=512)
+    source_path: str = Field(min_length=1, max_length=4_096)
+    source_revision: str | None = Field(default=None, max_length=512)
+    bibliography_base64: str = Field(
+        min_length=4,
+        max_length=_MAX_BIBLIOGRAPHY_BASE64_CHARACTERS,
+        pattern=r"^[A-Za-z0-9+/]*={0,2}$",
+    )
+
+
+class _ResolveBinding(Protocol):
+    """Resolve exact collection membership without opening the PDF."""
+
+    def __call__(self, *, binding_id: str) -> ReferenceDocumentBinding: ...
+
+
+def _event(status: dict[str, object]) -> str:
+    """Format the saved projection as a single SSE snapshot event."""
+    return (
+        f"id: {status['revision']}\nevent: snapshot\n"
+        f"data: {json.dumps(status)}\n\n"
+    )
+
+
+def create_app(
+    *,
+    list_entries: Callable[[], tuple[ReferenceReaderEntry, ...]],
+    resolve_binding: _ResolveBinding,
+    statuses: ProcessingStatusReader,
+    web_dist: Path,
+    bibliography_processor: BibliographyProcessor | None = None,
+    bibliography_request_byte_limit: int = _MAX_BIBLIOGRAPHY_REQUEST_BYTES,
+) -> FastAPI:
+    """Compose a local read-only catalog and live view of saved processing."""
+    if bibliography_request_byte_limit < 1:
+        raise ValueError("bibliography request byte limit must be positive")
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
+    app.add_middleware(
+        _BibliographyRequestSizeLimitMiddleware,
+        maximum=bibliography_request_byte_limit,
+    )
+
+    @app.exception_handler(RequestValidationError)
+    async def sanitized_validation_error(
+        request: Request,
+        error: RequestValidationError,
+    ) -> Response:
+        if request.url.path == _BIBLIOGRAPHY_PREFIX:
+            return JSONResponse(
+                {"detail": "bibliography_invalid"},
+                status_code=422,
+                headers=_NO_STORE,
+            )
+        return await request_validation_exception_handler(request, error)
+
+    def snapshot(binding_id: str) -> dict[str, object]:
+        """Resolve current collection membership before reading job status."""
+        if not _BINDING.fullmatch(binding_id):
+            raise HTTPException(
+                status_code=404, detail="unknown_binding", headers=_NO_STORE
+            )
+        try:
+            binding = resolve_binding(binding_id=binding_id)
+            status = statuses.read(pdf_sha256=binding.document_sha256)
+        except UnknownReference:
+            raise HTTPException(
+                status_code=404, detail="unknown_binding", headers=_NO_STORE
+            ) from None
+        except InvalidProcessingStatus:
+            raise HTTPException(
+                status_code=502,
+                detail="invalid_saved_status",
+                headers=_NO_STORE,
+            ) from None
+        except DocumentReferenceError, OSError, ValueError:
+            raise HTTPException(
+                status_code=503, detail="reader_unavailable", headers=_NO_STORE
+            ) from None
+        return binding_processing_view(binding_id=binding_id, status=status)
+
+    @app.post(_BIBLIOGRAPHY_PREFIX)
+    async def process_bibliography(
+        body: _BibliographyProcessingBody,
+    ) -> Response:
+        """Process one bibliography without applying repository state."""
+        if bibliography_processor is None:
+            raise HTTPException(
+                status_code=503,
+                detail="bibliography_processor_unavailable",
+                headers=_NO_STORE,
+            )
+        try:
+            bibliography_bytes = base64.b64decode(
+                body.bibliography_base64,
+                validate=True,
+            )
+            bibliography_text = bibliography_bytes.decode(
+                "utf-8",
+                errors="strict",
+            )
+            owner_request = BibliographyProcessingRequest(
+                repository_id=body.repository_id,
+                source_path=body.source_path,
+                source_revision=body.source_revision,
+                bibliography_text=bibliography_text,
+            )
+            result = await run_in_threadpool(
+                bibliography_processor.process,
+                request=owner_request,
+            )
+        except binascii.Error, UnicodeDecodeError:
+            raise HTTPException(
+                status_code=422,
+                detail="bibliography_invalid",
+                headers=_NO_STORE,
+            ) from None
+        except ReferenceIOLimitError:
+            raise HTTPException(
+                status_code=422,
+                detail="bibliography_invalid",
+                headers=_NO_STORE,
+            ) from None
+        except BibLaTeXImportError, BibliographyProcessingError:
+            raise HTTPException(
+                status_code=422,
+                detail="bibliography_invalid",
+                headers=_NO_STORE,
+            ) from None
+        except OSError, TypeError, ValueError:
+            raise HTTPException(
+                status_code=503,
+                detail="bibliography_processor_unavailable",
+                headers=_NO_STORE,
+            ) from None
+        if (
+            type(result) is not BibliographyProcessingResult
+            or result.request_id != owner_request.request_id
+        ):
+            raise HTTPException(
+                status_code=503,
+                detail="bibliography_processor_unavailable",
+                headers=_NO_STORE,
+            )
+        return Response(
+            content=result.to_json(),
+            media_type="application/json",
+            headers=_NO_STORE,
+        )
+
+    @app.get(_PREFIX)
+    def list_bindings() -> JSONResponse:
+        """List only the configured collection's reduced display metadata."""
+        try:
+            entries = list_entries()
+        except DocumentReferenceError, OSError, ValueError:
+            raise HTTPException(
+                status_code=503, detail="reader_unavailable", headers=_NO_STORE
+            ) from None
+        return JSONResponse(
+            [asdict(entry) for entry in entries], headers=_NO_STORE
+        )
+
+    @app.get(_PREFIX + "/{binding_id}/processing")
+    def processing(binding_id: str) -> JSONResponse:
+        """Read the saved state without touching the PDF or starting a job."""
+        return JSONResponse(snapshot(binding_id), headers=_NO_STORE)
+
+    @app.get(_PREFIX + "/{binding_id}/processing/events")
+    async def events(binding_id: str, request: Request) -> StreamingResponse:
+        """Stream the latest state, changes, and quiet-period keepalives."""
+        first = await run_in_threadpool(snapshot, binding_id)
+
+        async def stream() -> AsyncIterator[str]:
+            """Send identical snapshots to GET, without guaranteeing replay."""
+            current = first
+            yield _event(current)
+            quiet = 0
+            while not await request.is_disconnected():
+                await asyncio.sleep(0.5)
+                try:
+                    observed = await run_in_threadpool(snapshot, binding_id)
+                except HTTPException:
+                    # The connection is already open. A reconnect gets the
+                    # actual HTTP error rather than stale or fabricated data.
+                    return
+                if observed != current:
+                    current = observed
+                    quiet = 0
+                    yield _event(current)
+                else:
+                    quiet += 1
+                    if quiet == 30:
+                        quiet = 0
+                        yield ": keepalive\n\n"
+
+        return StreamingResponse(
+            stream(),
+            media_type="text/event-stream",
+            headers={**_NO_STORE, "X-Accel-Buffering": "no"},
+        )
+
+    app.mount("/", StaticFiles(directory=web_dist, html=True), name="site")
+    return app

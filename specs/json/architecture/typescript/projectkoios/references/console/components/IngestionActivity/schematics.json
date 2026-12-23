@@ -1,0 +1,34 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.typescript.console.components.ingestion-activity.schematics",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "IngestionActivity — schematics",
+  "sections": [
+    {
+      "title": "Follow one job",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    Binding[Selected binding ID] --> Subscribe[Subscribe to server updates]\n    Subscribe --> Snapshot[Latest saved status]\n    Snapshot --> Display[Show stage and known counts]\n    Subscribe --> Disconnect[Show reconnecting]\n    Disconnect --> Subscribe\n    Binding --> Change[Close old subscription when selection changes]"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Component index](index.md)",
+            "[Implementation design](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

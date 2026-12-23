@@ -1,0 +1,42 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.python.pdf.artifacts.pdf-extraction-artifact-bundle.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "PdfExtractionArtifactBundle — implementation",
+  "sections": [
+    {
+      "title": "Limits and mismatches",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "[`PdfExtractionArtifactBundle`](repo:ingestion-src/pdf/artifacts.py) recalculates the expected paths, payload bytes and order, and bundle ID from the supplied result, settings, and limits. It rejects mismatching values, including an extraction manifest built with different settings. The limits cover the number of pages and payloads, raw JSON size, each page's text size, total output bytes, and path length."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "`PdfExtractionArtifactIncompleteError`: a saved file is missing, extra, duplicated, or out of order.",
+            "`PdfExtractionArtifactMalformedError`: the saved bytes or recorded details do not match the expected PDF or bundle.",
+            "`PdfExtractionArtifactLimitError`: the requested limits are exceeded."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Class index](index.md)",
+            "[Schematics](schematics.md)",
+            "[Reading a saved bundle](../implementation.md#read-back-one-complete-bundle)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

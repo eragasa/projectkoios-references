@@ -9,6 +9,7 @@ from projectkoios.ingestion.reference.page.location.definition import (
     REFERENCE_LOCATOR_CONTRACT_VERSION,
     REFERENCE_LOCATOR_PROCESSOR_NAME,
     REFERENCE_LOCATOR_PROCESSOR_VERSION,
+    ReferencePageTextProjectionVersion,
 )
 from projectkoios.ingestion.reference.page.location.identity import (
     ReferencePageLocatorResultIdentityDerivation,
@@ -18,6 +19,9 @@ from projectkoios.ingestion.reference.page.location.inventory import (
 )
 from projectkoios.ingestion.reference.page.location.limitation import (
     ReferencePageLocationLimitations,
+)
+from projectkoios.ingestion.reference.page.location.lineage import (
+    ReferencePageLocationLineage,
 )
 from projectkoios.ingestion.reference.page.location.status import (
     ReferencePageLocatorStatus,
@@ -32,11 +36,11 @@ class ReferencePageLocatorResult(AbstractDataObjectActionResult):
 
     result_id: str
     locator_id: str
-    reference_evidence_record_id: str
-    transcript_result_id: str
+    lineage: ReferencePageLocationLineage
     page_id: str
     page_index: int
     topic_anchor_identities: ReferenceTopicAnchorIdentityInventory
+    page_text_projection_version: ReferencePageTextProjectionVersion
     page_text_sha256: str
     page_text_utf8_byte_length: int
     matched_topic_anchor_identities: ReferenceTopicAnchorIdentityInventory
@@ -52,11 +56,11 @@ class ReferencePageLocatorResult(AbstractDataObjectActionResult):
     def __post_init__(self) -> None:
         expected = ReferencePageLocatorResultIdentityDerivation(
             locator_id=self.locator_id,
-            reference_evidence_record_id=self.reference_evidence_record_id,
-            transcript_result_id=self.transcript_result_id,
+            lineage=self.lineage,
             page_id=self.page_id,
             page_index=self.page_index,
             topic_anchor_identities=self.topic_anchor_identities,
+            page_text_projection_version=self.page_text_projection_version,
             page_text_sha256=self.page_text_sha256,
             page_text_utf8_byte_length=self.page_text_utf8_byte_length,
             matched_topic_anchor_identities=(

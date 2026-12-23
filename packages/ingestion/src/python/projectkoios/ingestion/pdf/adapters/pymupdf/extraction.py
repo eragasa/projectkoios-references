@@ -22,6 +22,9 @@ from projectkoios.ingestion.models import (
 from projectkoios.ingestion.pdf.adapters.errors import (
     PdfDependencyUnavailableError,
 )
+from projectkoios.ingestion.pdf.adapters.pymupdf.coordinates import (
+    unrotated_cropbox_dimensions,
+)
 from projectkoios.ingestion.pdf.extraction.contracts import (
     DEFAULT_MAXIMUM_PDF_PAGES,
     PdfExtractionConfiguration,
@@ -50,7 +53,7 @@ class PyMuPdfExtractor(FreezableSourceExtractor):
     """Deterministic cold PDF extraction through a lazy optional adapter."""
 
     name = "pymupdf"
-    version = "4"
+    version = "5"
     _block_geometry_actionizer = BlockGeometryActionizer()
     _block_text_actionizer = BlockTextActionizer()
 
@@ -201,11 +204,12 @@ class PyMuPdfExtractor(FreezableSourceExtractor):
         # PyMuPDF's sorting is a reading-order hypothesis. Cold extraction
         # retains its native source sequence; layout is a separate derivation.
         raw = page.get_text("dict", sort=False)
-        # get_text() uses the unrotated cropbox coordinate space. Preserve
-        # content whose backend box escapes that space, but make its geometry
-        # unavailable rather than clamping or synthesizing coordinates.
-        page_width = float(page.cropbox.width)
-        page_height = float(page.cropbox.height)
+        # get_text() uses the unrotated cropbox coordinate space. Reconcile a
+        # contained crop at the same backend precision as block coordinates;
+        # endpoint subtraction can otherwise create a false edge excess for a
+        # full-page raster. Preserve explicit protruding crop dimensions.
+        page_width, page_height = unrotated_cropbox_dimensions(page)
+        rotation_degrees = int(page.rotation)
         blocks: list[ExtractedBlock] = []
         warnings: list[IngestionWarning] = []
         text_character_count = 0
@@ -388,7 +392,7 @@ class PyMuPdfExtractor(FreezableSourceExtractor):
                 extraction_quality=quality,
                 warning_ids=warning_ids,
                 coordinate_system=PYMUPDF_COORDINATE_SYSTEM,
-                rotation_degrees=int(page.rotation),
+                rotation_degrees=rotation_degrees,
             ),
             tuple(warnings),
         )

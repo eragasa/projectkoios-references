@@ -1,0 +1,13 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.bibliography.bibliographyprocessor",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class BibliographyProcessor",
+  "sections": [
+    {"title": "Current contract", "blocks": [{"type": "paragraph", "text": "Nominal runtime-enforced processing boundary consumed by reusable console components. Local and future remote adapters implement the same request/result contract without UI changes."}], "sections": []},
+    {"title": "Source and verification", "blocks": [{"type": "bullet_list", "items": ["`src/python/projectkoios/references/bibliography/processing.py` owns the boundary.", "Python HTTP and TypeScript workspace tests verify injected implementations across their separate adapters."]}], "sections": []},
+    {"title": "Navigation", "blocks": [{"type": "bullet_list", "items": ["[Bibliography module](../index.md)", "[Implementation](../implementation.md)"]}], "sections": []}
+  ]
+}

@@ -15,6 +15,11 @@ from projectkoios.ingestion.layout.render.limits.error import (
     LayoutRenderLimitError,
 )
 from projectkoios.ingestion.layout.validation.value import LayoutValueValidation
+from projectkoios.ingestion.pdf.raster_geometry import (
+    CROP_BOUND_PIXEL_ROUNDING,
+    page_crop_intersection,
+    require_crop_edge_restriction,
+)
 
 LayoutAffineMatrix = tuple[float, float, float, float, float, float]
 LayoutBoundingBox = tuple[float, float, float, float]
@@ -150,11 +155,23 @@ class LayoutPixelMapping(AbstractImmutableDataObject):
                 "render pixel area exceeds implementation maximum"
             )
         cls.validate_quarter_turn(matrix=matrix, rotation=rotation)
-        expected_effective_box = cls.effective_bounds_for(
+        raster_box = cls.effective_bounds_for(
             matrix=matrix,
             image_width=width,
             image_height=height,
         )
+        expected_effective_box = raster_box
+        if rounding == CROP_BOUND_PIXEL_ROUNDING:
+            if requested_box[:2] != (0.0, 0.0):
+                raise ValueError(
+                    "crop-bound layout mapping requires a full page"
+                )
+            expected_effective_box = page_crop_intersection(
+                raster=raster_box, page=requested_box
+            )
+            require_crop_edge_restriction(
+                raster=raster_box, effective=effective_box, matrix=matrix
+            )
         if effective_box != expected_effective_box:
             raise ValueError(
                 "effective source bounds differ from the affine mapping"

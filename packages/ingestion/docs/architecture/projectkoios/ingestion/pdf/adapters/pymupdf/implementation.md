@@ -1,8 +1,12 @@
 # `pdf.adapters.pymupdf` implementation
 
-The target code package has namespace-only `__init__.py` and two concrete
+The target code package has namespace-only `__init__.py` and three concrete
 modules:
 
+- `coordinates.py` derives unrotated crop dimensions shared by extraction and
+  rendering. Contained crop boxes use `page.rect` at block-coordinate backend
+  precision; crop boxes protruding beyond the media box retain their explicit
+  dimensions because `page.rect` is clipped.
 - `extraction.py` defines `PyMuPdfExtractor` and owns raw PyMuPDF extraction,
   page metadata, native block sequence, assets, outlines, backend identity, and
   translation into neutral geometry/text action requests.
@@ -18,8 +22,10 @@ the preserved block and records no bounding box. Unsupported block kinds and
 empty composed text are omitted before geometry actionization. Valid geometry
 is passed through unchanged.
 
-The renderer retains existing neutral preflight and resource-bound ownership;
-its adapter hooks do not duplicate request validation or aggregate policy.
+Extractor behavior/cache version 5 and renderer version 2 bind the shared
+coordinate rule. The renderer retains existing neutral preflight and
+resource-bound ownership; its adapter hooks do not duplicate request validation
+or aggregate policy.
 
 Verification is hermetic by default. Real-corpus replay uses exact local source
 identity only after owner tests pass, and it performs no model call.

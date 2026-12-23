@@ -1,6 +1,6 @@
 # projectkoios-references
 
-This workspace brings together four distinct implementation packages:
+This workspace brings together five distinct implementation packages:
 
 - References at the root owns reference management, citation handling, and
   reference authority contracts.
@@ -9,6 +9,9 @@ This workspace brings together four distinct implementation packages:
 - `packages/search` owns chunk derivation, indexing, ranking, and retrieval.
 - `packages/rendering` owns deterministic downstream presentation adapters for
   semantic documents consumed by WWW and console surfaces.
+- `packages/projectkoios-integration-pybtex/python` owns bounded Pybtex transfer
+  services and no References, Ingestion, Search, Rendering, or document-model
+  authority.
 
 Co-location does not change the authority of a record or permit dependency
 cycles. Keep separate wheels and one root workspace lock. Apply member rules

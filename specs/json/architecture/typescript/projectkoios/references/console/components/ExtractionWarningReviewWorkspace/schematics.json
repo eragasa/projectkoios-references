@@ -1,0 +1,34 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.typescript.console.components.extraction-warning-review-workspace.schematics",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "ExtractionWarningReviewWorkspace — schematics",
+  "sections": [
+    {
+      "title": "Browser-local review flow",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    Queue[Private warning queue] --> Validate[Bounded queue validation]\n    PDF[Operator-selected exact PDF] --> Digest[Browser SHA-256 verification]\n    Validate --> Match{Source blob digest matches}\n    Digest --> Match\n    Match -->|no| Block[Block rendering]\n    Match -->|yes| Viewer[Render selected physical PDF page]\n    Validate --> Warnings[Paginated warning inventory]\n    Warnings --> Viewer\n    Viewer --> Decision[Operator disposition and private note]\n    Decision --> Proposal[Path-free review proposal]\n    Proposal -. not applied .-> Owner[References owner reconciliation]"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Component index](index.md)",
+            "[Implementation design](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

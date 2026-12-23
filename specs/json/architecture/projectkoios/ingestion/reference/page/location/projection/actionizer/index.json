@@ -1,0 +1,25 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.projection.actionizer",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-locator projection actionizer",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`ReferencePageLocatorProjectionActionizer` verifies the exact evidence variant, selects one unique page at the requested physical index, derives the corresponding path-free lineage, and returns one deterministic `ReferencePageLocator`. It performs no matching, evidence conversion, source admission, acceptance, or lifecycle transition."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [{"type": "bullet_list", "items": ["[Projection package](../index.md)", "[Owning package](../../index.md)"]}],
+      "sections": []
+    }
+  ]
+}

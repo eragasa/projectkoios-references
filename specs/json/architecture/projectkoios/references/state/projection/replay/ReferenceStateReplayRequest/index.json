@@ -1,0 +1,39 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.state.projection.replay.request",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class ReferenceStateReplayRequest",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Immutable, slotted `DataObjectActionRequest` for one deterministic state replay. It carries the subject identity, typed state claims, complete declared input identities, and explicit exclusions. Construction enforces type and record bounds and derives `request_id` from canonical represented intent."
+        },
+        {
+          "type": "paragraph",
+          "text": "`from_iterables` is the bounded constructor for callers that do not already hold tuples. It consumes no more than one item beyond each configured record limit before rejecting the input."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Evidence and navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "source: [`request.py`](../../../../../../../../src/python/projectkoios/references/state/projection/replay/request.py)",
+            "tests: [`test__StateProjection.py`](../../../../../../../../tests/test__StateProjection.py)",
+            "[Action-family implementation](../implementation.md)",
+            "[Action-family index](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

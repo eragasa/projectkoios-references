@@ -34,7 +34,7 @@ class ReferencePageLocationActionizer(
         ReferencePageLocatorResult,
     ]
 ):
-    """Match complete token phrases over one exact clean-transcript page."""
+    """Match complete token phrases over one exact evidence page."""
 
     __slots__ = ()
 
@@ -47,19 +47,14 @@ class ReferencePageLocationActionizer(
         if type(request) is not ReferencePageLocationRequest:
             raise TypeError("request must be ReferencePageLocationRequest")
         locator = request.locator
-        page = ReferencePageEvidenceVerifier(
-            record=request.record,
-            transcript=request.transcript,
-        ).page(
+        verifier = ReferencePageEvidenceVerifier(evidence=request.evidence)
+        page = verifier.page(
             page_id=locator.page_id,
             page_index=locator.page_index,
         )
-        if (
-            locator.reference_evidence_record_id != request.record.record_id
-            or locator.transcript_result_id != request.transcript.result_id
-        ):
+        if locator.lineage != verifier.lineage:
             raise ReferenceLocatorVerificationError(
-                "locator does not match supplied evidence"
+                "locator does not match supplied evidence lineage"
             )
         anchor_match = locator.topic_anchor_alternatives.match(page.text)
         encoded = page.text.encode("utf-8")
@@ -71,14 +66,14 @@ class ReferencePageLocationActionizer(
         )
         result_id = ReferencePageLocatorResultIdentityDerivation(
             locator_id=locator.locator_id,
-            reference_evidence_record_id=(locator.reference_evidence_record_id),
-            transcript_result_id=locator.transcript_result_id,
+            lineage=locator.lineage,
             page_id=locator.page_id,
             page_index=locator.page_index,
             topic_anchor_identities=anchor_match.all_identities,
+            page_text_projection_version=page.text_projection_version,
             page_text_sha256=digest,
             page_text_utf8_byte_length=len(encoded),
-            matched_topic_anchor_identities=(anchor_match.matched_identities),
+            matched_topic_anchor_identities=anchor_match.matched_identities,
             unmatched_topic_anchor_identities=(
                 anchor_match.unmatched_identities
             ),
@@ -91,14 +86,14 @@ class ReferencePageLocationActionizer(
         return ReferencePageLocatorResult(
             result_id=result_id,
             locator_id=locator.locator_id,
-            reference_evidence_record_id=(locator.reference_evidence_record_id),
-            transcript_result_id=locator.transcript_result_id,
+            lineage=locator.lineage,
             page_id=locator.page_id,
             page_index=locator.page_index,
             topic_anchor_identities=anchor_match.all_identities,
+            page_text_projection_version=page.text_projection_version,
             page_text_sha256=digest,
             page_text_utf8_byte_length=len(encoded),
-            matched_topic_anchor_identities=(anchor_match.matched_identities),
+            matched_topic_anchor_identities=anchor_match.matched_identities,
             unmatched_topic_anchor_identities=(
                 anchor_match.unmatched_identities
             ),

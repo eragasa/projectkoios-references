@@ -1,0 +1,39 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.state.projection.replay.result",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class ReferenceStateReplayResult",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Immutable, slotted `DataObjectActionResult` binding one exact replay request to one validated `ReferenceStateProjection`. It rejects subject or declared-input mismatches and derives `result_id` from the request and projection identities."
+        },
+        {
+          "type": "paragraph",
+          "text": "The result reports deterministic reduction only. It carries no promotion, rights, scientific, manuscript, contract, or publication decision."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Evidence and navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "source: [`result.py`](../../../../../../../../src/python/projectkoios/references/state/projection/replay/result.py)",
+            "tests: [`test__StateProjection.py`](../../../../../../../../tests/test__StateProjection.py)",
+            "[Action-family implementation](../implementation.md)",
+            "[Action-family index](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

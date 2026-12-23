@@ -11,11 +11,19 @@ from projectkoios.workflow.compilation.cpn_execution_profile import (
 from projectkoios.workflow.compilation.execution_plan import (
     WorkflowExecutionPlanClosure,
 )
+from projectkoios.workflow.compilation.execution_plan_bindings import (
+    WorkflowEffectfulTaskMethodImplementationBinding,
+)
 from projectkoios.workflow.compilation.implementation_selections import (
     WorkflowEffectfulTaskMethodImplementationSelection,
     WorkflowPureTaskImplementationSelection,
 )
 from projectkoios.workflow.compilation.workflow_compiler import WorkflowCompiler
+from projectkoios.workflow.runtime.effectful_task_methods import (
+    admit_effectful_task_method_success,
+    construct_effectful_task_method_intent,
+    validate_effectful_task_method_outcome,
+)
 from projectkoios.workflow.sdk.firing import (
     WorkflowFirerDescriptor,
     WorkflowFiringBounds,
@@ -26,7 +34,15 @@ from projectkoios.workflow.sdk.identities import (
     WorkflowIntegrationIdentity,
 )
 from projectkoios.workflow.sdk.integration import WorkflowIntegrationManifest
-from projectkoios.workflow.sdk.payloads import WorkflowPayloadContract
+from projectkoios.workflow.sdk.lifecycle.effectful import (
+    EffectfulTaskMethodIntent,
+    EffectfulTaskMethodOutcome,
+    EffectfulTaskMethodOutcomeKind,
+)
+from projectkoios.workflow.sdk.payloads import (
+    WorkflowInlinePayload,
+    WorkflowPayloadContract,
+)
 from projectkoios.workflow.sdk.task.boundary.contracts import (
     TaskPayloadResultContract,
     TaskUnitResultContract,
@@ -50,6 +66,9 @@ from projectkoios.workflow.sdk.workflow.identities import (
 
 from .source import (
     SDK_REVISION,
+    BibliographyProcessingRequestReference,
+    BibliographyProcessingResultReference,
+    bibliography_processing_workflow,
     decode_source,
     document_processing_workflow,
     encode_source,
@@ -59,6 +78,71 @@ from .source import (
 )
 
 _VERSION = "0.2.0a1"
+_BIBLIOGRAPHY_OPERATION = "references.process_bibliography"
+
+
+def construct_bibliography_processing_intent(
+    *,
+    binding: WorkflowEffectfulTaskMethodImplementationBinding,
+    occurrence_identifier: str,
+    attempt_identifier: str,
+    attempt_ordinal: int,
+    inputs: tuple[WorkflowInlinePayload, ...],
+) -> EffectfulTaskMethodIntent:
+    """Validate the owner request reference before CPN intent admission."""
+    _require_bibliography_binding(binding)
+    if len(inputs) != 1:
+        raise ValueError(
+            "bibliography processing requires one request reference"
+        )
+    BibliographyProcessingRequestReference.from_payload(inputs[0].payload)
+    return construct_effectful_task_method_intent(
+        binding=binding,
+        occurrence_identifier=occurrence_identifier,
+        attempt_identifier=attempt_identifier,
+        attempt_ordinal=attempt_ordinal,
+        inputs=inputs,
+    )
+
+
+def admit_bibliography_processing_success(
+    *,
+    binding: WorkflowEffectfulTaskMethodImplementationBinding,
+    intent: EffectfulTaskMethodIntent,
+    outcome: EffectfulTaskMethodOutcome,
+) -> WorkflowInlinePayload:
+    """Validate the owner result reference before successful admission."""
+    _require_bibliography_binding(binding)
+    validate_effectful_task_method_outcome(
+        binding=binding,
+        intent=intent,
+        outcome=outcome,
+    )
+    if (
+        outcome.kind is not EffectfulTaskMethodOutcomeKind.SUCCEEDED
+        or len(outcome.outputs) != 1
+    ):
+        raise ValueError(
+            "bibliography processing requires one result reference"
+        )
+    BibliographyProcessingResultReference.from_payload(
+        outcome.outputs[0].payload
+    )
+    admitted = admit_effectful_task_method_success(
+        binding=binding,
+        intent=intent,
+        outcome=outcome,
+    )
+    if admitted is None:
+        raise ValueError("bibliography processing result reference is missing")
+    return admitted
+
+
+def _require_bibliography_binding(
+    binding: WorkflowEffectfulTaskMethodImplementationBinding,
+) -> None:
+    if binding.descriptor.operation_name != _BIBLIOGRAPHY_OPERATION:
+        raise ValueError("binding is not bibliography processing")
 
 
 def _payload_contract(
@@ -343,6 +427,7 @@ def compile_source(
 def main() -> None:
     """Round-trip and compile pure-only and mixed References sources."""
     workflows: tuple[Workflow, ...] = (
+        bibliography_processing_workflow(),
         layout_proposal_workflow(),
         reconciliation_workflow(),
         document_processing_workflow(staged_pdf=synthetic_pdf_reference()),

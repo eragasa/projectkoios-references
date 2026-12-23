@@ -7,6 +7,7 @@ from typing import BinaryIO
 
 from projectkoios.ingestion.models import BoundingBox, SourceDocument
 from projectkoios.ingestion.pdf.models import (
+    PIXEL_ROUNDING_CONVENTION,
     PageRegionSelection,
     PixelToSourceMatrix,
     RegionColorMode,
@@ -46,6 +47,7 @@ class _PdfRegionGeometry:
     page_rotation_degrees: int
     printed_page_label: str | None
     execution_state: object
+    pixel_rounding: str = PIXEL_ROUNDING_CONVENTION
 
 
 @dataclass(frozen=True)
@@ -155,6 +157,7 @@ class PdfRegionRenderer(PageRegionRenderer, ABC):
                     processor_version=self.version,
                     backend_name=self.backend_name,
                     backend_version=backend_version,
+                    pixel_rounding=plan.geometry.pixel_rounding,
                 )
             return tuple(
                 rendered_by_selection[selection] for selection in requested

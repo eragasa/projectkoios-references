@@ -1,0 +1,34 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.python.pdf.artifacts.pdf-extraction-artifact-bundle.schematics",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "PdfExtractionArtifactBundle — schematics",
+  "sections": [
+    {
+      "title": "Check one complete bundle",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    Result[Extraction result] --> FileSet[Expected output paths and bytes]\n    Settings[Extraction settings and limits] --> Validate[Validate bundle]\n    FileSet --> Validate\n    Supplied[Supplied output paths, bytes, and hashes] --> Validate\n    Validate --> Match[Exact complete bundle]\n    Validate --> Reject[Reject missing, changed, or oversized files]"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Class index](index.md)",
+            "[Implementation](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

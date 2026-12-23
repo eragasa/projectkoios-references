@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.schematic",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-location schematic",
+  "sections": [
+    {
+      "title": "Owner relationships",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "classDiagram\n    ReferencePageLocationEvidence <|-- LegacyReferencePageLocationEvidence\n    ReferencePageLocationEvidence <|-- CurrentReferencePageLocationEvidence\n    ReferencePageLocationLineage <|-- LegacyReferencePageLocationLineage\n    ReferencePageLocationLineage <|-- CurrentReferencePageLocationLineage\n    LegacyReferencePageLocationEvidence --> ReferenceEvidenceRecord\n    LegacyReferencePageLocationEvidence --> CleanTranscript\n    CurrentReferencePageLocationEvidence --> PageProjectionPublicationLoadResult\n    CurrentReferencePageLocationEvidence --> SemanticTranscript\n    ReferencePageLocatorProjectionRequest --> ReferencePageLocatorProjectionActionizer\n    ReferencePageLocatorProjectionActionizer --> ReferencePageLocator\n    ReferencePageLocationRequest --> ReferencePageLocationActionizer\n    ReferencePageLocationActionizer --> ReferencePageLocatorResult\n    ReferencePageLocator --> ReferencePageLocationLineage\n    ReferencePageLocatorResult --> ReferencePageLocationLineage"
+        },
+        {
+          "type": "paragraph",
+          "text": "The two exact evidence variants share one Proposed locator contract and one pair of action boundaries. Stored locator and result lineage is path-free. No current-to-legacy evidence conversion exists."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module index](index.md)",
+            "[Implementation](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

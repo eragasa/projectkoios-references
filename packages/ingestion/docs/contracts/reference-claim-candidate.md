@@ -23,12 +23,16 @@ publish the claim.
 Creation requires:
 
 - a complete reusable `ReferenceEvidenceRecord`;
-- a `ReferencePageLocatorResult` with `status=match`;
+- a `ReferencePageLocatorResult` with `status=match` and the exact legacy
+  clean-transcript lineage variant;
 - exact record and transcript identities across both inputs; and
 - a content identity with grammar `research-claim:sha256:<digest>` supplied by
   the claim-owning research system.
 
-A no-match locator cannot produce a candidate.
+A no-match locator cannot produce a candidate. A current semantic-transcript
+locator result is rejected until this separate Proposed claim-candidate
+contract has an owner-approved current-lineage and canonical research-claim
+identity migration.
 
 ## Payload and identity
 

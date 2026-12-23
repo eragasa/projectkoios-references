@@ -39,7 +39,7 @@ recomputed byte-for-byte.
 
 ## Component Architecture
 
-- [Page layout](layout/index.md) establishes conservative page-local order.
+- [Page layout](../../../../../../../docs/architecture/python/projectkoios/ingestion/layout/contracts/DeterministicLayoutProcessor/index.md) establishes conservative page-local order.
 - OCR reconciliation preserves native and OCR streams separately.
 - Article structure proposes headings, hierarchy, bibliography observations,
   and appendices from exact layout evidence.

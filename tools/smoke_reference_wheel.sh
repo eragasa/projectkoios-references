@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify References with the exact Mothership source selected by the workspace.
+# Verify References and Pybtex integration with the exact selected Mothership.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -34,12 +34,15 @@ test "$(git -C "$scratch/mothership" rev-parse HEAD)" = "$core_revision"
 
 # Default builds create sdists and build their wheels from those archives.
 uv build --quiet --no-sources --out-dir "$scratch/wheels"
+uv build --quiet --no-sources \
+  --package projectkoios-integration-pybtex \
+  --out-dir "$scratch/wheels"
 (
   cd "$scratch/mothership"
   uv build --quiet --no-sources --out-dir "$scratch/wheels"
 )
-test "$(find "$scratch/wheels" -maxdepth 1 -name '*.whl' | wc -l | tr -d ' ')" = 2
-test "$(find "$scratch/wheels" -maxdepth 1 -name '*.tar.gz' | wc -l | tr -d ' ')" = 2
+test "$(find "$scratch/wheels" -maxdepth 1 -name '*.whl' | wc -l | tr -d ' ')" = 3
+test "$(find "$scratch/wheels" -maxdepth 1 -name '*.tar.gz' | wc -l | tr -d ' ')" = 3
 
 uv venv --python 3.14 --quiet "$scratch/consumer"
 consumer="$scratch/consumer/bin/python"
@@ -60,6 +63,7 @@ from projectkoios.docs.renderers.latex import LatexDocumentRenderer
 from projectkoios.docs.renderers.markdown import MarkdownDocumentRenderer
 from projectkoios.docs.semantic.document import SemanticDocument
 from projectkoios.docs.semantic.transcript import SemanticTranscript
+from projectkoios.integration.pybtex import PybtexParser, pybtex_identity
 from projectkoios.references import catalog
 
 core_url: str = os.environ["CORE_URL"]
@@ -67,16 +71,29 @@ core_revision: str = os.environ["CORE_REVISION"]
 core_requirement: str = f"projectkoios @ git+{core_url}@{core_revision}"
 assert len(core_revision) == 40
 actual_wheels: set[str] = {path.name for path in Path("wheels").glob("*.whl")}
-assert len(actual_wheels) == 2
-for package in ("projectkoios", "projectkoios-references"):
+assert len(actual_wheels) == 3
+for package in (
+    "projectkoios",
+    "projectkoios-integration-pybtex",
+    "projectkoios-references",
+):
     value = distribution(package)
     origin = json.loads(value.read_text("direct_url.json") or "{}")
     assert origin["url"].rsplit("/", 1)[-1] in actual_wheels, package
 
 core = distribution("projectkoios")
 assert core.version == "0.2.1"
-requirements = distribution("projectkoios-references").requires or ()
-assert core_requirement in requirements
+references_requirements = distribution("projectkoios-references").requires or ()
+integration_requirements = distribution(
+    "projectkoios-integration-pybtex"
+).requires or ()
+assert core_requirement in references_requirements
+assert "projectkoios-integration-pybtex==0.0.0" in references_requirements
+assert core_requirement in integration_requirements
+assert "pybtex>=0.25" in integration_requirements
+assert pybtex_identity().startswith("pybtex@")
+parsed = PybtexParser().parse("@book{wheel, title={Wheel provenance}}")
+assert parsed.entries[0].citekey == "wheel"
 assert SemanticDocument.PROFILE_ID == "projectkoios.docs.semantic-document:v1"
 assert SemanticTranscript.PROFILE_ID == "projectkoios.docs.semantic-transcript:v1"
 assert MarkdownDocumentRenderer.__module__ == (
@@ -93,7 +110,7 @@ result = catalog.ReferenceDocumentReadRequest.from_json(request.to_json())
 assert result == request
 assert result.request_id == request.request_id
 print(
-    "References and Mothership wheels imported and round-tripped from exact "
-    f"Mothership source {core_revision}."
+    "References, Pybtex integration, and Mothership wheels imported and "
+    f"round-tripped from exact Mothership source {core_revision}."
 )
 PY

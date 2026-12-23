@@ -332,7 +332,7 @@ def test__renderer__stable_identity_and_configuration() -> None:
         400,
     )
     assert first.processor_name == "pymupdf-region-renderer"
-    assert first.processor_version == "1"
+    assert first.processor_version == "2"
     assert first.backend_name == "pymupdf"
     assert first.backend_version == pymupdf.__version__
 

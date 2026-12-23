@@ -1,0 +1,1 @@
+"""Architecture semantic-document vocabulary."""

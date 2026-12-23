@@ -1,0 +1,52 @@
+{
+  "name": "@projectkoios/references-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist/library"
+  ],
+  "exports": {
+    "./console/*": {
+      "types": "./dist/library/projectkoios/references/console/*.d.ts",
+      "default": "./dist/library/projectkoios/references/console/*.js"
+    }
+  },
+  "workspaces": [
+    "apps/reference-console"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "build": "npm run build:library && npm --workspace @projectkoios/reference-console run build",
+    "build:library": "tsc -p tsconfig.build.json",
+    "dependencies": "depcruise --config dependency-cruiser.cjs src apps/reference-console/src",
+    "lint": "eslint src tests && npm --workspace @projectkoios/reference-console run lint",
+    "test": "vitest run --config vitest.config.ts && npm --workspace @projectkoios/reference-console run test",
+    "test:coverage": "vitest run --coverage --config vitest.config.ts && npm --workspace @projectkoios/reference-console run test:coverage",
+    "test:e2e": "npm run build && playwright test --config playwright.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm --workspace @projectkoios/reference-console run typecheck",
+    "audit": "npm audit --audit-level=high"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@earendil-works/pi-coding-agent": "1.8.0",
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "4.1.12",
+    "dependency-cruiser": "18.9.0",
+    "eslint": "10.16.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "4.1.12"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "protobufjs": true
+  },
+  "peerDependencies": {
+    "react": ">=19 <20"
+  }
+}

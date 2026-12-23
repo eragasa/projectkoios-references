@@ -7,6 +7,11 @@ from enum import StrEnum
 
 from projectkoios.ingestion.identity import stable_id
 from projectkoios.ingestion.models import BoundingBox, SourceDocument
+from projectkoios.ingestion.pdf.raster_geometry import (
+    CROP_BOUND_PIXEL_ROUNDING,
+    raster_source_bounds,
+    require_crop_edge_restriction,
+)
 from projectkoios.ingestion.sha256.fingerprinter import SHA256Fingerprinter
 from projectkoios.ingestion.sha256.hash import SHA256Hash
 from projectkoios.ingestion.sha256.verifier import SHA256Verifier
@@ -207,6 +212,15 @@ class RenderedRegion:
     backend_version: str
     configuration_digest: str
 
+    @property
+    def raster_source_bounding_box(self) -> BoundingBox:
+        """Map the entire PNG footprint, including fractional edge pixels."""
+        return raster_source_bounds(
+            matrix=self.pixel_to_source_matrix,
+            width_pixels=self.width_pixels,
+            height_pixels=self.height_pixels,
+        )
+
     @classmethod
     def create(
         cls,
@@ -227,6 +241,7 @@ class RenderedRegion:
         processor_version: str,
         backend_name: str,
         backend_version: str,
+        pixel_rounding: str = PIXEL_ROUNDING_CONVENTION,
     ) -> RenderedRegion:
         if not isinstance(content, bytes):
             raise TypeError("rendered region content must be immutable bytes")
@@ -244,6 +259,7 @@ class RenderedRegion:
             source_bounding_box=bounding_box,
             effective_source_bounding_box=effective_box,
             pixel_to_source_matrix=transform,
+            pixel_rounding=pixel_rounding,
             page_rotation_degrees=page_rotation_degrees,
             resolution_dpi=configuration.resolution_dpi,
             color_mode=configuration.color_mode,
@@ -264,7 +280,7 @@ class RenderedRegion:
             source_bounding_box=bounding_box,
             effective_source_bounding_box=effective_box,
             pixel_to_source_matrix=transform,
-            pixel_rounding=PIXEL_ROUNDING_CONVENTION,
+            pixel_rounding=pixel_rounding,
             page_rotation_degrees=page_rotation_degrees,
             selection_was_full_page=selection_was_full_page,
             coordinate_system=PYMUPDF_COORDINATE_SYSTEM,
@@ -319,7 +335,10 @@ class RenderedRegion:
             "pixel_to_source_matrix",
             pixel_to_source_matrix,
         )
-        if self.pixel_rounding != PIXEL_ROUNDING_CONVENTION:
+        if self.pixel_rounding not in (
+            PIXEL_ROUNDING_CONVENTION,
+            CROP_BOUND_PIXEL_ROUNDING,
+        ):
             raise ValueError("rendered region pixel rounding is unsupported")
         if (
             isinstance(self.page_rotation_degrees, bool)
@@ -373,12 +392,15 @@ class RenderedRegion:
                 raise ValueError(
                     f"rendered region {name} must be a positive integer"
                 )
-        expected_effective_box = _effective_box_from_transform(
-            pixel_to_source_matrix,
-            self.width_pixels,
-            self.height_pixels,
-        )
-        if effective_source_bounding_box != expected_effective_box:
+        raster_box = self.raster_source_bounding_box
+        if self.pixel_rounding == CROP_BOUND_PIXEL_ROUNDING:
+            _validated_bounding_box(effective_source_bounding_box)
+            require_crop_edge_restriction(
+                raster=raster_box,
+                effective=effective_source_bounding_box,
+                matrix=pixel_to_source_matrix,
+            )
+        elif effective_source_bounding_box != raster_box:
             raise ValueError(
                 "effective source box does not match pixel transform"
             )
@@ -419,6 +441,7 @@ class RenderedRegion:
             source_bounding_box=source_bounding_box,
             effective_source_bounding_box=effective_source_bounding_box,
             pixel_to_source_matrix=pixel_to_source_matrix,
+            pixel_rounding=self.pixel_rounding,
             page_rotation_degrees=self.page_rotation_degrees,
             resolution_dpi=self.resolution_dpi,
             color_mode=self.color_mode,
@@ -578,26 +601,6 @@ def _validated_finite_coordinates(
     return tuple(normalized)
 
 
-def _effective_box_from_transform(
-    transform: PixelToSourceMatrix,
-    width_pixels: int,
-    height_pixels: int,
-) -> BoundingBox:
-    a, b, c, d, e, f = transform
-    corners = (
-        (e, f),
-        (width_pixels * a + e, width_pixels * b + f),
-        (height_pixels * c + e, height_pixels * d + f),
-        (
-            width_pixels * a + height_pixels * c + e,
-            width_pixels * b + height_pixels * d + f,
-        ),
-    )
-    xs = tuple(point[0] for point in corners)
-    ys = tuple(point[1] for point in corners)
-    return (min(xs), min(ys), max(xs), max(ys))
-
-
 def _rendered_region_id(
     *,
     source_id: str,
@@ -607,6 +610,7 @@ def _rendered_region_id(
     source_bounding_box: BoundingBox,
     effective_source_bounding_box: BoundingBox,
     pixel_to_source_matrix: PixelToSourceMatrix,
+    pixel_rounding: str,
     page_rotation_degrees: int,
     resolution_dpi: int,
     color_mode: RegionColorMode,
@@ -626,7 +630,7 @@ def _rendered_region_id(
         source_bounding_box,
         effective_source_bounding_box,
         pixel_to_source_matrix,
-        PIXEL_ROUNDING_CONVENTION,
+        pixel_rounding,
         page_rotation_degrees,
         PYMUPDF_COORDINATE_SYSTEM,
         resolution_dpi,

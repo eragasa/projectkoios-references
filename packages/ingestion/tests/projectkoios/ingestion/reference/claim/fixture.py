@@ -12,6 +12,9 @@ from projectkoios.ingestion.reference.evidence.record import (
 from projectkoios.ingestion.reference.page.location.anchor import (
     ReferenceTopicAnchor,
 )
+from projectkoios.ingestion.reference.page.location.evidence import (
+    LegacyReferencePageLocationEvidence,
+)
 from projectkoios.ingestion.reference.page.location.inventory import (
     ReferenceTopicAnchorInventory,
 )
@@ -61,10 +64,13 @@ class ReferenceClaimCandidateFixture:
             request=projection_request
         )
         transcript = projection_request.clean_transcript
+        evidence = LegacyReferencePageLocationEvidence(
+            record=record,
+            transcript=transcript,
+        )
         locator = ReferencePageLocatorProjectionActionizer().action(
             request=ReferencePageLocatorProjectionRequest(
-                record=record,
-                transcript=transcript,
+                evidence=evidence,
                 page_index=0,
                 topic_anchor_alternatives=ReferenceTopicAnchorInventory(
                     *(
@@ -76,8 +82,7 @@ class ReferenceClaimCandidateFixture:
         )
         result = ReferencePageLocationActionizer().action(
             request=ReferencePageLocationRequest(
-                record=record,
-                transcript=transcript,
+                evidence=evidence,
                 locator=locator,
             )
         )

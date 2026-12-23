@@ -6,9 +6,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from projectkoios.references import candidate_bibliography as contract
-from projectkoios.references.biblatex import load_bibliography
-from projectkoios.references.candidate_bibliography import (
+from projectkoios.references.bibliography import candidate as contract
+from projectkoios.references.bibliography.biblatex import load_bibliography
+from projectkoios.references.bibliography.candidate import (
     CandidateBibliographyExporter,
     CandidateBibliographyExportError,
     CandidateBibliographyExportRequest,

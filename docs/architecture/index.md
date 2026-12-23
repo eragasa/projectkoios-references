@@ -1,8 +1,19 @@
+<!-- Generated from specs/json/architecture/index.json. -->
+
 # References component architecture
 
-This navigator covers architecture pages migrated with current implementation
-vertical slices. It does not claim repository-wide documentation coverage.
-Cross-repository product architecture remains owned by `projectkoios`.
+> **GENERATED MARKDOWN.**
+> [`specs/json/architecture/index.json`](../../specs/json/architecture/index.json) is authoritative.
+> Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/index.json --write`; do not edit it independently.
+
+- Architecture ID: `projectkoios.references.architecture.index`
+- Architecture version: `0.1.0`
+- Status: **Draft**
+- Source SHA-256: `60967db1a3c815edbf4df8e2929b1347883237a7a4db6007ef2ff87c54163755`
+
+## Coverage
+
+This navigator covers architecture pages migrated with current implementation slices. It does not claim repository-wide documentation coverage. Cross-repository product architecture remains owned by `projectkoios`.
 
 ## Documented packages
 
@@ -28,23 +39,25 @@ The packaged `scripts` package remains outside the migrated slice.
 - [`projectkoios.references.citation.key`](projectkoios/references/citation/key/index.md)
 - [`projectkoios.references.adapters.filesystem.linux`](projectkoios/references/adapters/filesystem/linux/index.md)
 - [`projectkoios.references.adapters.filesystem.macos`](projectkoios/references/adapters/filesystem/macos/index.md)
-- [`projectkoios.references.state_projection_replay`](projectkoios/references/state_projection_replay/index.md)
-- [`projectkoios.references.adapters.bibliography.pybtex_metadata_reader`](projectkoios/references/adapters/bibliography/pybtex_metadata_reader/index.md)
-- [`projectkoios.references.adapters.filesystem.sha256_pdf_object_store`](projectkoios/references/adapters/filesystem/sha256_pdf_object_store/index.md)
+- [`projectkoios.references.state.projection.replay`](projectkoios/references/state/projection/replay/index.md)
+- [`projectkoios.references.adapters.filesystem.local_pdf_object_store`](projectkoios/references/adapters/filesystem/local_pdf_object_store/index.md)
 - [`projectkoios.references.adapters.sql.sqlite.document_reference_schema`](projectkoios/references/adapters/sql/sqlite/document_reference_schema/index.md)
 - [`projectkoios.references.adapters.sql.sqlite.document_reference_store`](projectkoios/references/adapters/sql/sqlite/document_reference_store/index.md)
+- [`projectkoios.ingestion.reference.page.location`](projectkoios/ingestion/reference/page/location/index.md)
+- [Ingestion table rules at the PDF crop boundary](python/projectkoios/ingestion/tables/crop_rules/index.md)
+- [Ingestion PDF raster footprints and source page bounds](python/projectkoios/ingestion/pdf/raster_geometry/index.md)
+- [Ingestion PDF byte extraction](python/projectkoios/ingestion/pdf/artifacts/index.md)
+- [Ingestion deterministic layout processor](python/projectkoios/ingestion/layout/contracts/DeterministicLayoutProcessor/index.md)
+- [Local PDF processing jobs](python/projectkoios/ingestion/processing/index.md)
+- [References console](python/projectkoios/references/console/index.md)
+- [References console browser](typescript/projectkoios/references/console/index.md)
 
-The Courses slice uses the four-view convention for every package, cohesive
-public module, and public contract class: overview, schematics, numerics, and
-scientific authority. Coverage is derived from the source tree rather than a
-manually maintained page count.
+The Courses slice uses overview, schematics, numerics, and scientific authority views for every package, cohesive public module, and public contract class. Coverage is derived from the source tree rather than a manually maintained page count.
 
 ## Remaining unmigrated modules
 
 - `projectkoios.references.acquisition`
 - `projectkoios.references.assets`
-- `projectkoios.references.biblatex`
-- `projectkoios.references.candidate_bibliography`
 - `projectkoios.references.citation`
 - `projectkoios.references.coverage`
 - `projectkoios.references.enrichment`
@@ -53,6 +66,7 @@ manually maintained page count.
 - `projectkoios.references.io_limits`
 - `projectkoios.references.models`
 - `projectkoios.references.naming`
+- `projectkoios.references.openalex`
 - `projectkoios.references.pdf_corpus`
 - `projectkoios.references.provided_intake`
 - `projectkoios.references.reading_artifacts`
@@ -63,6 +77,4 @@ manually maintained page count.
 - `scripts.koios_ref`
 - `scripts.verify_taxonomy_milestone`
 
-[`test__ArchitectureDocumentation.py`](../../tests/test__ArchitectureDocumentation.py)
-validates only this touched slice, including exact coverage, links,
-reachability, and Mermaid presence.
+[`test__ArchitectureDocumentation.py`](../../tests/test__ArchitectureDocumentation.py) validates the touched slices for coverage, links, reachability, and Mermaid presence.

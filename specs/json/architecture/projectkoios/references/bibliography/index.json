@@ -1,0 +1,84 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.bibliography",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "References bibliography",
+  "sections": [
+    {
+      "title": "Current responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "References owns exact BibLaTeX source observation, noncanonical candidate projection, bounded processing diagnostics, stable processing identities, private rendering and export, and citation-to-observation binding. Third-party parsing and rendering are delegated to `projectkoios.integration.pybtex`."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Public classes",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[`BibLaTeXImportError`](BibLaTeXImportError/index.md)",
+            "[`BibLaTeXUnavailableError`](BibLaTeXUnavailableError/index.md)",
+            "[`BibliographyCandidateStatus`](BibliographyCandidateStatus/index.md)",
+            "[`BibliographyContentObservation`](BibliographyContentObservation/index.md)",
+            "[`BibliographyDiagnosticCode`](BibliographyDiagnosticCode/index.md)",
+            "[`BibliographyDiagnosticSeverity`](BibliographyDiagnosticSeverity/index.md)",
+            "[`BibliographyImport`](BibliographyImport/index.md)",
+            "[`BibliographyProcessingDiagnostic`](BibliographyProcessingDiagnostic/index.md)",
+            "[`BibliographyProcessingEntry`](BibliographyProcessingEntry/index.md)",
+            "[`BibliographyProcessingError`](BibliographyProcessingError/index.md)",
+            "[`BibliographyProcessingRequest`](BibliographyProcessingRequest/index.md)",
+            "[`BibliographyProcessingResult`](BibliographyProcessingResult/index.md)",
+            "[`BibliographyProcessor`](BibliographyProcessor/index.md)",
+            "[`CandidateBibliographyExporter`](CandidateBibliographyExporter/index.md)",
+            "[`CandidateBibliographyExportError`](CandidateBibliographyExportError/index.md)",
+            "[`CandidateBibliographyExportProvenance`](CandidateBibliographyExportProvenance/index.md)",
+            "[`CandidateBibliographyExportRequest`](CandidateBibliographyExportRequest/index.md)",
+            "[`CandidateBibliographyExportResult`](CandidateBibliographyExportResult/index.md)",
+            "[`CandidateBibliographyExportStatus`](CandidateBibliographyExportStatus/index.md)",
+            "[`CandidateBibliographyRenderedEntry`](CandidateBibliographyRenderedEntry/index.md)",
+            "[`CandidateBibliographyRenderer`](CandidateBibliographyRenderer/index.md)",
+            "[`CandidateBibliographyRenderError`](CandidateBibliographyRenderError/index.md)",
+            "[`CandidateBibliographyRenderRequest`](CandidateBibliographyRenderRequest/index.md)",
+            "[`CandidateBibliographyRenderResult`](CandidateBibliographyRenderResult/index.md)",
+            "[`CandidateBibliographySourceDeclaration`](CandidateBibliographySourceDeclaration/index.md)",
+            "[`CitationBibliographyObservationBinding`](CitationBibliographyObservationBinding/index.md)",
+            "[`ReferencesBibliographyProcessor`](ReferencesBibliographyProcessor/index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Authority boundary",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Imports and content processing retain exact source bytes and produce observations, noncanonical candidates, stable identities, and bounded review diagnostics. `BibliographyProcessor` is the injected console boundary; its repository identifier, path, and revision are operator-asserted context, not verified repository provenance. The local adapter composes the same owner behavior without filesystem or catalog mutation. Rendering and export remain private drafting operations. Exact bindings associate citation targets with source observations. None of these operations accepts a reference, grants rights, or authorizes publication."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation and evidence",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematic](schematic.md)",
+            "[Implementation](implementation.md)",
+            "source: [`bibliography/`](../../../../../src/python/projectkoios/references/bibliography)",
+            "tests: [`test__BibLaTeXImport.py`](../../../../../tests/test__BibLaTeXImport.py), [`test__BibliographyProcessing.py`](../../../../../tests/package/projectkoios/references/bibliography/test__BibliographyProcessing.py), [`test__CandidateBibliographyExport.py`](../../../../../tests/test__CandidateBibliographyExport.py), and [`test__CitationBibliographyBinding.py`](../../../../../tests/test__CitationBibliographyBinding.py)",
+            "[Package index](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

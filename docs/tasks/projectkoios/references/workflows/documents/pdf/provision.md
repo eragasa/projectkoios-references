@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.references.workflows.documents.pdf.provision`
 - Document version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `532135440197d5f5b5d27b37f45868f8a628ae6bd3ebfaee01506896a942866a`
+- Source SHA-256: `0370fb775ea00abae7fd6d7480d660cb32fc4821e6a3c65da4c93afef366d11f`
 
 ## Purpose
 
@@ -25,15 +25,15 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
-| `reference-pdf-provision-contract` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/README.md | `ad359b44ca5792dc8320d1c7e4b0b008cf74daa31b1f31e1be958194261c382e` | 6356 |
+| `reference-pdf-provision-contract` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/README.md | `b6cc801bd7fcbb73cecce6e7a506ca969226f38584cb86c4d79f35023f9a3807` | 6355 |
 | `canonical-retained-records` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/contracts.py | `fc122589ab43bb91ea5e230be36925d044af5b7b424bacb95e7b48ba07249a98` | 32702 |
 | `workflow-effectful-declaration` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/descriptor.py | `bd850e4a3fd1c750927d1533039a890c968282e711bc7d65a314e5bffe46224c` | 9260 |
-| `exact-owner-backend` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/backend.py | `c58af568a051462543aae1b66ed611722026fca4875bdb672dfdef191ec71997` | 2481 |
+| `exact-owner-backend` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/backend.py | `b7f18cbcdde9b4e82b28d42361941173272294c9b5ea4a1a58ffd6677e342135` | 2469 |
 | `owner-host-operation` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/host.py | `8fab68ce88f20d63b9cef37f958eaf16c86c4410c038b31c8cc707345b2869a6` | 28202 |
 | `query-only-owner-observer` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/observation.py | `6994b42095f65863ff85fd2283e35404bbbfa01c1b2e1636598dc72163611f8c` | 8914 |
 | `durable-attempt-store` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/persistence.py | `d8c016063014535ccc988dcaa6e73a2b934a93ae3a067309c73a64d5c10d949c` | 26394 |
 | `closed-owner-state-semantics` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/semantics.py | `f05910c7c8a5ca0fc35e05bdda2a8b4ef88adb6a08771d012ed7fd8868375c35` | 15507 |
-| `authoritative-consumer-pins` | pyproject.toml | `74cc8ee9ba2fd4f591f5b6bb7554bc4860f46175ed4c7da9d5d8ac2d1d232d61` | 2005 |
+| `authoritative-consumer-pins` | pyproject.toml | `80e1ee56a1d8348e5671a53f8eab611429ac72d2407af0ecead69440823b0d42` | 2302 |
 
 ## Tasks
 

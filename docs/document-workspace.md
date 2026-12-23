@@ -1,9 +1,10 @@
 # Document workspace validation
 
 This is a local migration candidate, not a routing or deployment decision.
-References, Ingestion, Search, and Rendering share one `uv.lock` and one
-reviewable change. Their source contracts, historical identities, and installed
-wheels remain distinct. Ingestion does not produce Search chunks; Search may
+References, Ingestion, Search, Rendering, and the optional Pybtex integration
+share one `uv.lock` and one reviewable change. Their source contracts,
+historical identities, and installed wheels remain distinct. Ingestion does not
+produce Search chunks; Search may
 consume explicit Ingestion evidence and References authority contracts.
 Rendering derives escaped HTML from closed Mothership semantic documents for
 later WWW and console adapters without owning semantic state or publication.
@@ -23,6 +24,7 @@ they are not release or acceptance records.
 | Ingestion | `5f705e339f3b09d34a6675e87c04a72dddb78bbd` | `78de47e7aaf47418dc2d149228d14c8863452a241e804eb3fb9334a619de10be` |
 | Search | `fcd9e8fb5f0c6c031c3f45dfc8fd43389b5a58b9` | `d4ff7b71f9e551d9715335575165f9c11958b66c79a10a626ef37af76f59faf4` |
 | Rendering | New workspace member | Not an imported overlay |
+| Pybtex integration | Local bounded integration package | Not an imported owner overlay |
 
 Member fixtures remain byte-exact with their existing attribution. No private
 roots, managed corpus, caches, generated model outputs, or frozen prototype
@@ -42,8 +44,23 @@ uv sync --locked --all-packages --all-extras
 (cd packages/ingestion && ../../.venv/bin/python -m pytest -q -m 'not private_integration')
 (cd packages/search && ../../.venv/bin/python -m pytest -q)
 (cd packages/rendering && ../../.venv/bin/python -m pytest -q)
+(cd packages/projectkoios-integration-pybtex/python && ../../../.venv/bin/python -m pytest -q)
 bash tools/smoke_document_workspace_wheels.sh
 ```
+
+The same gate runs the private TypeScript workspace's type, lint, dependency,
+unit, component, production-build, and high-severity audit checks. Run the
+separate real-Chrome audit with:
+
+```bash
+bash tools/check_document_workspace_browser.sh
+```
+
+That audit preserves the actual loopback FastAPI and independent-worker
+boundary, uses an isolated synthetic PDF fixture, and checks SSE reconnection,
+collection isolation, the five active package roots, and automated
+accessibility rules. It neither starts Pi nor contacts a model provider. See
+the [console developer guide](developer/reference-console-tooling.md).
 
 The experimental Workflow consumer checker and focused tests exercise the
 optional exact-source Workflow and SDK pins without making either distribution
@@ -53,12 +70,13 @@ are scoped correctly. Use the
 workspace interpreter with `python -m mypy` from each package root so local
 mypy plugins resolve without developer-checkout paths. The wheel smoke reads
 the exact Mothership dependency and Workflow source revisions from the root
-metadata, fetches those revisions into disposable checkouts, and builds seven
+metadata, fetches those revisions into disposable checkouts, and builds eight
 distributions: Mothership, Workflow SDK, Workflow service, References,
-Ingestion, Search, and Rendering. It installs only those locally built Project
-Koios wheels, then resolves ordinary third-party dependencies and runs
-`pip check`. It also checks installed-file ownership: Ingestion, Search, and
-Rendering carry `py.typed` in subpackages they own, not at
+Ingestion, Search, Rendering, and the Pybtex integration. It installs only those
+locally built Project Koios wheels, then resolves ordinary third-party
+dependencies and runs `pip check`. It also checks installed-file ownership:
+Ingestion, Search, Rendering, and the Pybtex integration carry `py.typed` in
+subpackages they own, not at
 `projectkoios/py.typed`, where it would overwrite core's marker and could be
 removed when a workspace wheel is uninstalled.
 
@@ -72,7 +90,7 @@ the earlier golden fixtures to admit a new extraction behavior.
 
 ## Main-branch gate
 
-Run the four package suites and exact-source seven-wheel installation from the
+Run the five package suites and exact-source eight-wheel installation from the
 same workspace snapshot using the root lock and reviewed source revisions. The
 root [CI workflow](../.github/workflows/ci.yml) runs
 `tools/check_document_workspace.sh` and the standalone References-wheel smoke

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.projection",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-locator projection",
+  "sections": [
+    {
+      "title": "Responsibility",
+      "blocks": [{"type": "paragraph", "text": "This package owns the immutable projection request and actionizer that verify one closed exact evidence variant, select one unique physical page index, derive path-free lineage, and create one deterministic locator without matching or authority transitions."}],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [{"type": "bullet_list", "items": ["[Request](request/index.md)", "[Actionizer](actionizer/index.md)", "[Owning package](../index.md)"]}],
+      "sections": []
+    }
+  ]
+}

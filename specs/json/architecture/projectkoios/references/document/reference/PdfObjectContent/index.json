@@ -1,0 +1,20 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.pdf-object-content",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "PdfObjectContent",
+  "sections": [
+    {
+      "title": "Verified PDF bytes",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`PdfObjectContent` contains immutable bytes, their exact SHA-256, and a derived byte count. Construction checks the PDF header, bounded length, and digest. This is a byte-identity check, not proof that the PDF parses or is admissible for a particular collection. See [Document references](../index.md)."
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

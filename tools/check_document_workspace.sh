@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 root=$PWD
-uv sync --locked --all-packages --all-extras
+uv sync --locked --all-packages --all-extras --group reference-console
 python="$root/.venv/bin/python"
 
 "$python" -m ruff check .
@@ -22,6 +22,7 @@ for family in Architecture Policy Tasks; do
 done
 "$python" -m experimental.references_workflow.check
 "$python" -m pytest -q
+"$python" -m pytest -q python/apps/reference-console/tests
 "$python" -m pytest -q \
   experimental/references_workflow/tests \
   experimental/references_workflow/python/tests
@@ -47,6 +48,25 @@ done
   "$python" -m ruff format --check .
   "$python" -m mypy src/python tests
   "$python" -m pytest -q
+)
+
+(
+  cd packages/projectkoios-integration-pybtex/python
+  "$python" -m ruff check .
+  "$python" -m ruff format --check .
+  "$python" -m mypy src
+  "$python" -m pytest -q
+)
+
+(
+  cd typescript
+  npm ci
+  npm run typecheck
+  npm run lint
+  npm run dependencies
+  npm test
+  npm run build
+  npm run audit
 )
 
 bash tools/smoke_document_workspace_wheels.sh

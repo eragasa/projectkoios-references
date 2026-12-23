@@ -1,0 +1,55 @@
+"""Semantic inline mathematics."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import ClassVar
+
+from .math_notation import MathNotation
+from .record import AbcSemanticRecord
+from .source_reference import SourceReference
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class InlineMath(AbcSemanticRecord):
+    """Retain one reviewed inline mathematical expression."""
+
+    JSON_TYPE: ClassVar[str] = "inline_math"
+
+    expression: str = field(
+        metadata={"json_schema": {"minLength": 1, "maxLength": 65_536}}
+    )
+    notation: MathNotation
+    profile_id: str = field(
+        metadata={"json_schema": {"minLength": 1, "maxLength": 512}}
+    )
+    source_references: tuple[SourceReference, ...] = field(
+        default=(),
+        metadata={"json_schema": {"maxItems": 256}},
+    )
+
+    @classmethod
+    def record_type(cls) -> str:
+        return cls.JSON_TYPE
+
+    def __post_init__(self) -> None:
+        self._validate_text(
+            self.expression,
+            name="expression",
+            maximum=65_536,
+        )
+        if type(self.notation) is not MathNotation:
+            raise TypeError("notation must be MathNotation")
+        self._validate_text(self.profile_id, name="profile_id", maximum=512)
+        self._validate_tuple(
+            self.source_references,
+            name="source_references",
+            maximum=256,
+        )
+        if any(
+            type(reference) is not SourceReference
+            for reference in self.source_references
+        ):
+            raise TypeError(
+                "source_references must contain SourceReference values"
+            )

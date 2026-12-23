@@ -1,0 +1,64 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.state.projection.replay",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference state projection replay",
+  "sections": [
+    {
+      "title": "Current responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "This semantic action family owns deterministic reduction of a bounded set of typed state claims. Its public flow is `ReferenceStateReplayRequest → ReferenceStateReplayer → ReferenceStateReplayResult`. Request, action, and result each have one owner module beneath `projectkoios.references.state.projection.replay`."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Public classes",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[`ReferenceStateReplayRequest`](ReferenceStateReplayRequest/index.md)",
+            "[`ReferenceStateReplayer`](ReferenceStateReplayer/index.md)",
+            "[`ReferenceStateReplayResult`](ReferenceStateReplayResult/index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Authority boundary",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Replay groups exact observations and decisions without selecting a preferred source. It cannot promote identity, decide rights, accept scientific support, authorize manuscript use, accept a contract, or authorize publication."
+        },
+        {
+          "type": "paragraph",
+          "text": "The legacy `replay_reference_state` function remains an owner-level convenience entry point in `state_projection.py`. It bounds iterable inputs, constructs the semantic request, invokes the replayer, and returns only the projection. The removed flat `state_projection_replay.py` module has no compatibility facade."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation and evidence",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematic](schematic.md)",
+            "[Implementation](implementation.md)",
+            "source: [`state/projection/replay`](../../../../../../../src/python/projectkoios/references/state/projection/replay/)",
+            "tests: [`test__StateProjection.py`](../../../../../../../tests/test__StateProjection.py)",
+            "[Package index](../../../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

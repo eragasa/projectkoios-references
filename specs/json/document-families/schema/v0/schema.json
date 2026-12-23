@@ -16,6 +16,17 @@
     "schema_version": {
       "const": 1
     },
+    "link_roots": {
+      "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]{0,63}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+      }
+    },
     "families": {
       "type": "array",
       "minItems": 1,

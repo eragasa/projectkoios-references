@@ -1,6 +1,7 @@
 """Verification for payload-free reference claim-candidate projection."""
 
 from dataclasses import fields, replace
+from pathlib import Path
 
 import pytest
 from projectkoios.ingestion.reference.claim.error import (
@@ -17,6 +18,9 @@ from projectkoios.ingestion.reference.claim.projection.request import (
 )
 from projectkoios.ingestion.reference.claim.status import (
     ReferenceClaimCandidateStatus,
+)
+from projectkoios.ingestion.reference.page.location.evidence import (
+    LegacyReferencePageLocationEvidence,
 )
 from projectkoios.ingestion.reference.page.location.matching.actionizer import (
     ReferencePageLocationActionizer,
@@ -39,6 +43,9 @@ from tests.projectkoios.ingestion.reference.claim.fixture import (
 )
 from tests.projectkoios.ingestion.reference.evidence.fixture.record import (
     ReferenceEvidenceRecordFixture,
+)
+from tests.projectkoios.ingestion.reference.page.location.current_fixture import (  # noqa: E501
+    CurrentReferencePageLocationFixture,
 )
 from tests.projectkoios.ingestion.reference.page.location.fixture import (
     ReferencePageLocationFixture,
@@ -65,11 +72,11 @@ def test__reference_claim_candidate__binds_exact_payload_free_evidence(
     )
     assert candidate.candidate_id == (
         "reference-claim-candidate:sha256:"
-        "798ca82241a9a61470bd585458736a5e5f7330e59ab89e6db04dba9933608c58"
+        "1057b529bc184f602eddd7361219fad39b591540ac9047413dbc38b3b2322fc4"
     )
     assert result.result_id == (
         "reference-page-locator-result:sha256:"
-        "7f449974972e56701a4e4e6d9039116300e8b9dcb3e0eb7a144206affeef9d35"
+        "62905424d70e4efaa6643b71d5ea67da49414592000f0d5061c0bef476805f7e"
     )
     assert candidate.claim_identity == _CLAIM_ID
     assert candidate.reference_evidence_record_id == record.record_id
@@ -97,10 +104,13 @@ def test__reference_claim_candidate__preserves_historical_identity(
     reference_page_location_fixture: ReferencePageLocationFixture,
 ) -> None:
     record, transcript = reference_page_location_fixture.evidence()
+    evidence = LegacyReferencePageLocationEvidence(
+        record=record,
+        transcript=transcript,
+    )
     locator = ReferencePageLocatorProjectionActionizer().action(
         request=ReferencePageLocatorProjectionRequest(
-            record=record,
-            transcript=transcript,
+            evidence=evidence,
             page_index=0,
             topic_anchor_alternatives=(
                 reference_page_location_fixture.anchors("effective mass")
@@ -109,8 +119,7 @@ def test__reference_claim_candidate__preserves_historical_identity(
     )
     result = ReferencePageLocationActionizer().action(
         request=ReferencePageLocationRequest(
-            record=record,
-            transcript=transcript,
+            evidence=evidence,
             locator=locator,
         )
     )
@@ -125,8 +134,47 @@ def test__reference_claim_candidate__preserves_historical_identity(
 
     assert candidate.candidate_id == (
         "reference-claim-candidate:sha256:"
-        "9dd1e00170caa02b1ecf071294239bb4af3f4d0fae5ba14aed8d94aff1df5950"
+        "bebc283e501933e50f0688abf474b602704a433b44dce8410f5e5853b218272c"
     )
+
+
+def test__reference_claim_candidate__rejects_current_locator_lineage(
+    tmp_path: Path,
+    reference_page_location_fixture: ReferencePageLocationFixture,
+) -> None:
+    pytest.importorskip("pymupdf")
+    record, _ = reference_page_location_fixture.evidence()
+    evidence = CurrentReferencePageLocationFixture().evidence(
+        root=tmp_path,
+        pages=(("Current page evidence",),),
+    )
+    locator = ReferencePageLocatorProjectionActionizer().action(
+        request=ReferencePageLocatorProjectionRequest(
+            evidence=evidence,
+            page_index=0,
+            topic_anchor_alternatives=(
+                reference_page_location_fixture.anchors("page evidence")
+            ),
+        )
+    )
+    result = ReferencePageLocationActionizer().action(
+        request=ReferencePageLocationRequest(
+            evidence=evidence,
+            locator=locator,
+        )
+    )
+
+    with pytest.raises(
+        ReferenceClaimCandidateVerificationError,
+        match="requires legacy locator lineage",
+    ):
+        ReferenceClaimCandidateProjectionActionizer().action(
+            request=ReferenceClaimCandidateProjectionRequest(
+                record=record,
+                locator_result=result,
+                claim_identity=_CLAIM_ID,
+            )
+        )
 
 
 def test__reference_claim_candidate__requires_typed_request() -> None:

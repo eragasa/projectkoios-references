@@ -18,7 +18,35 @@ MIGRATED_MODULES = {
         "AssetApplicationOperationRequest",
         "AssetApplicationOperationResult",
     },
-    "bibliography": {"CitationBibliographyObservationBinding"},
+    "bibliography": {
+        "BibLaTeXImportError",
+        "BibLaTeXUnavailableError",
+        "BibliographyCandidateStatus",
+        "BibliographyContentObservation",
+        "BibliographyDiagnosticCode",
+        "BibliographyDiagnosticSeverity",
+        "BibliographyImport",
+        "BibliographyProcessingDiagnostic",
+        "BibliographyProcessingEntry",
+        "BibliographyProcessingError",
+        "BibliographyProcessingRequest",
+        "BibliographyProcessingResult",
+        "BibliographyProcessor",
+        "CandidateBibliographyExporter",
+        "CandidateBibliographyExportError",
+        "CandidateBibliographyExportProvenance",
+        "CandidateBibliographyExportRequest",
+        "CandidateBibliographyExportResult",
+        "CandidateBibliographyExportStatus",
+        "CandidateBibliographyRenderedEntry",
+        "CandidateBibliographyRenderer",
+        "CandidateBibliographyRenderError",
+        "CandidateBibliographyRenderRequest",
+        "CandidateBibliographyRenderResult",
+        "CandidateBibliographySourceDeclaration",
+        "CitationBibliographyObservationBinding",
+        "ReferencesBibliographyProcessor",
+    },
     "catalog": {
         "CandidateConflictError",
         "CatalogConflictError",
@@ -96,7 +124,7 @@ MIGRATED_MODULES = {
         "CitationIdentityProjectionStatus",
         "CitationIdentityProjector",
     },
-    "state_projection_replay": {
+    "state/projection/replay": {
         "ReferenceStateReplayer",
         "ReferenceStateReplayRequest",
         "ReferenceStateReplayResult",
@@ -106,7 +134,7 @@ MIGRATED_MODULES = {
         "AbstractRebuildReplayDataObject",
         "AbstractSameStoreReplayDataObject",
         "BibliographyMetadataError",
-        "BibliographyMetadataReader",
+        "BibtexReferenceDisplayMetadataBuilder",
         "BindPdfToReference",
         "BindPdfToReferenceRequest",
         "BindPdfToReferenceResult",
@@ -122,7 +150,9 @@ MIGRATED_MODULES = {
         "ListMissingPdfReferencesResult",
         "MissingPdfReference",
         "MissingPdfReferencesRepository",
-        "PdfObjectReceiver",
+        "PdfObjectContent",
+        "PdfObjectReader",
+        "PdfObjectWriter",
         "PdfReceiptDisposition",
         "PdfReceiptRepository",
         "PdfRequirement",
@@ -138,6 +168,7 @@ MIGRATED_MODULES = {
         "ReferenceCollectionMembership",
         "ReferenceCollectionRepository",
         "ReferenceDisplayMetadata",
+        "ReferenceDisplayMetadataBuilder",
         "ReferenceDocumentBinding",
         "ReferenceDocumentBindingConflict",
         "ReferenceDocumentBindingRepository",
@@ -210,11 +241,8 @@ MIGRATED_MODULES = {
     },
 }
 MIGRATED_FILE_MODULES = {
-    "adapters/bibliography/pybtex_metadata_reader": {
-        "PybtexBibliographyMetadataReader",
-    },
-    "adapters/filesystem/sha256_pdf_object_store": {
-        "Sha256PdfObjectStore",
+    "adapters/filesystem/local_pdf_object_store": {
+        "LocalPdfObjectStore",
     },
     "adapters/sql/sqlite/document_reference_schema": {
         "DocumentReferenceSchema",
@@ -245,8 +273,6 @@ COURSES_ARCHITECTURE = ARCHITECTURE / "projectkoios" / "references" / "courses"
 EXPECTED_REMAINING_MODULES = {
     "projectkoios.references.acquisition",
     "projectkoios.references.assets",
-    "projectkoios.references.biblatex",
-    "projectkoios.references.candidate_bibliography",
     "projectkoios.references.citation",
     "projectkoios.references.coverage",
     "projectkoios.references.enrichment",
@@ -255,6 +281,7 @@ EXPECTED_REMAINING_MODULES = {
     "projectkoios.references.io_limits",
     "projectkoios.references.models",
     "projectkoios.references.naming",
+    "projectkoios.references.openalex",
     "projectkoios.references.pdf_corpus",
     "projectkoios.references.provided_intake",
     "projectkoios.references.reading_artifacts",
@@ -316,6 +343,41 @@ PARTIAL_MODULE_CLASSES = {
 }
 
 
+INGESTION_ARCHITECTURE = ARCHITECTURE / "python/projectkoios/ingestion"
+NAMED_INGESTION_ARCHITECTURE = (
+    "layout/contracts/DeterministicLayoutProcessor",
+    "pdf/artifacts",
+    "pdf/artifacts/PdfExtractionArtifactBundle",
+)
+INGESTION_REFERENCE_PAGE_LOCATION_ARCHITECTURE = (
+    "anchor/index.md",
+    "definition/index.md",
+    "error/index.md",
+    "evidence/index.md",
+    "identity/index.md",
+    "inventory/index.md",
+    "implementation.md",
+    "index.md",
+    "limitation/index.md",
+    "limits/definition/index.md",
+    "limits/error/index.md",
+    "limits/index.md",
+    "lineage/index.md",
+    "locator/index.md",
+    "matching/actionizer/index.md",
+    "matching/index.md",
+    "matching/request/index.md",
+    "projection/actionizer/index.md",
+    "projection/index.md",
+    "projection/request/index.md",
+    "result/index.md",
+    "schematic.md",
+    "status/index.md",
+    "structural-path-map.md",
+    "verification/index.md",
+)
+
+
 # Build exact expectations rather than accepting arbitrary Markdown additions;
 # this makes missing, stale, and orphaned architecture pages review-visible.
 def _expected_documents() -> set[Path]:
@@ -355,6 +417,32 @@ def _expected_documents() -> set[Path]:
         expected.update(directory / name for name in NODE_DOCUMENTS)
     expected.add(RENDERING_CLASS_DIRECTORY / "index.md")
     expected.update(COURSES_ARCHITECTURE.rglob("*.md"))
+    expected.update(
+        INGESTION_ARCHITECTURE / module / name
+        for module in (
+            "tables/crop_rules",
+            "pdf/raster_geometry",
+            "processing",
+            *NAMED_INGESTION_ARCHITECTURE,
+        )
+        for name in ("index.md", "schematics.md", "implementation.md")
+    )
+    expected.update(
+        ARCHITECTURE / "projectkoios/ingestion/reference/page/location" / name
+        for name in INGESTION_REFERENCE_PAGE_LOCATION_ARCHITECTURE
+    )
+    expected.update(
+        ARCHITECTURE / module / name
+        for module in (
+            "python/projectkoios/references/console",
+            "python/projectkoios/references/reader/service/ReferenceReaderService",
+            "typescript/projectkoios/references/console",
+            "typescript/projectkoios/references/console/components/BibliographyWorkspace",
+            "typescript/projectkoios/references/console/components/ExtractionWarningReviewWorkspace",
+            "typescript/projectkoios/references/console/components/IngestionActivity",
+        )
+        for name in ("index.md", "schematics.md", "implementation.md")
+    )
     return expected
 
 
@@ -531,6 +619,31 @@ def test__architecture_docs__cover_exact_touched_vertical_slices() -> None:
     assert (source_root / "bibliography" / "base.py").is_file()
     assert not _contains_python_source(source_root / "path_safety")
     assert not _contains_python_source(source_root / "ingestion_evidence.py")
+    assert not _contains_python_source(
+        source_root / "state_projection_replay.py"
+    )
+    state_replay = source_root / "state" / "projection" / "replay"
+    assert {
+        path.name: _public_classes(path)
+        for path in state_replay.glob("*.py")
+        if path.name != "__init__.py"
+    } == {
+        "action.py": {"ReferenceStateReplayer"},
+        "request.py": {"ReferenceStateReplayRequest"},
+        "result.py": {"ReferenceStateReplayResult"},
+    }
+    for initializer in (
+        source_root / "state" / "__init__.py",
+        source_root / "state" / "projection" / "__init__.py",
+        state_replay / "__init__.py",
+    ):
+        tree = ast.parse(initializer.read_text(encoding="utf-8"))
+        assert all(
+            isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+            for node in tree.body
+        ), initializer
     for hierarchy in (
         source_root / "citation" / "key",
         source_root / "filesystem",
@@ -586,6 +699,10 @@ def test__architecture_docs__cover_exact_touched_vertical_slices() -> None:
         )
         for name in ("schematic.md", "implementation.md")
     }
+    mermaid_documents.update(
+        INGESTION_ARCHITECTURE / module / "schematics.md"
+        for module in NAMED_INGESTION_ARCHITECTURE
+    )
     for path in mermaid_documents:
         assert _MERMAID.search(path.read_text(encoding="utf-8")), path
 
@@ -605,7 +722,9 @@ def test__architecture_docs__report_remaining_modules_without_completion() -> (
         "projectkoios.references." + name.replace("/", ".")
         for name in MIGRATED_MODULES
     }
-    migrated.add("projectkoios.references.courses")
+    migrated.update(
+        {"projectkoios.references.courses", "projectkoios.references.reader"}
+    )
     remaining = {
         module
         for module in all_modules

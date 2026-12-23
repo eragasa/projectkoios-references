@@ -1,0 +1,25 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.definition",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-location definition",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`definition.py` owns the Proposed locator contract version, processor name/version, and the closed `ReferencePageTextProjectionVersion`. The legacy value identifies exact clean-transcript page text. The current value identifies generated-title-excluding, newline-joined semantic page text verified against Page Projection."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [{"type": "bullet_list", "items": ["[Owning package](../index.md)"]}],
+      "sections": []
+    }
+  ]
+}

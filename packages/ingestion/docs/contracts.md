@@ -249,10 +249,14 @@ relational candidates remain ambiguous with a linked warning. Equation-shaped
 text lacking complete positive-area source geometry is retained only through a
 source-backed warning and is not silently rendered as another region.
 
-Configuration hard-bounds pages, all input/text blocks, aggregate source spans
-and text, candidate count/text, inline candidates per block, warnings, retained
-result size, aggregate rendered PNG bytes/pixels, render padding, and the
-ambiguity threshold. Limits and settings enter input and result identity. Result
+Configuration limits pages, blocks, spans, text, candidates, inline matches per
+block, warnings, retained result size, render size and padding, and the
+ambiguity threshold. One PDF can produce up to 512 equation candidates by
+default, and configuration cannot raise that cap. The batch detector and
+transcript replay renderer allow the same number of selections. Pixel,
+PNG-byte, and result-size limits still apply independently. Limits and settings
+enter input and result identity; save new outputs separately rather than
+overwriting results from the earlier defaults. Result
 validation rechecks exact text/offsets, labels, detector evidence, source reading
 order, immediate context, warnings,
 render provenance/rotation/containment, processor/configuration links, stable
@@ -267,7 +271,7 @@ acceptance. It writes no files and stores no derived result.
 
 ## Equation retrieval projection
 
-Equation-retrieval contract version 1.0 is a compact derived projection over one exact `EquationDetectionResult`. `EquationRetrievalArtifact` binds the source ID and content hash, document ID, detection result and processor/configuration identities, and an ordered tuple of at most 256 unique `EquationRetrievalRecord` values.
+Equation-retrieval contract version 1.0 is a compact derived projection over one exact `EquationDetectionResult`. `EquationRetrievalArtifact` binds the source ID and content hash, document ID, detection result and processor/configuration identities, and an ordered tuple of at most 512 unique `EquationRetrievalRecord` values.
 
 Each record retains its candidate ID, display/inline kind, proposed/ambiguous status, detector confidence, physical page index and printed label, exact source block and spans, unchanged native equation text and source label, immediate preceding/following block IDs and unchanged text when available, rendered-region ID/checksum and source geometry, and warning links. `retrieval_text` labels and concatenates only these exact strings for downstream indexing. `transcription_status` is necessarily `native_text_only`; this projection cannot represent inferred or corrected LaTeX or MathML.
 
@@ -304,8 +308,12 @@ rectangle-edge segments from PDF drawing commands. Every segment retains exact
 source/blob/page identity, orientation, endpoints, stroke width, a drawing-item
 locator, stable ID, and inspector/backend provenance. Unsupported or non-axis-
 aligned drawing items are not converted into rules; their page-local count is
-retained explicitly. The inspector is an adapter, not an OS sandbox, and native
-backend memory remains a deployment/source-admission responsibility.
+retained explicitly. Axis-aligned segments are restricted to the unrotated
+source crop before creating evidence. The
+[crop-boundary contract](../../../docs/architecture/python/projectkoios/ingestion/tables/crop_rules/index.md)
+defines retained, clipped, and excluded rules. The inspector is an adapter,
+not an OS sandbox, and native backend memory remains a deployment/source-admission
+responsibility.
 
 Detection groups repeated source-block row positions and column anchors,
 requires configurable minimum row and column support, incorporates nearby
@@ -795,7 +803,7 @@ confined canonical POSIX relative path, media type, byte length, SHA-256, and
 immutable content. The API never writes files; application publication remains
 external. `build_pdf_extraction_artifacts` provides the same owner-built
 payloads for a compatible cached result. See
-[`pdf-byte-extraction.md`](pdf-byte-extraction.md).
+[PDF byte extraction](../../../docs/architecture/python/projectkoios/ingestion/pdf/artifacts/index.md).
 
 ## `PageRegionSelection` and `RenderedRegion`
 
@@ -823,9 +831,9 @@ Each immutable `RenderedRegion` directly carries PNG bytes and records:
 - zero-based physical page and optional printed page label;
 - the exact requested source bounding box and whether full-page selection
   produced it;
-- the effective source footprint after outward pixel-grid rounding, page
-  rotation, and scaling, plus the page rotation and affine mapping from PNG
-  pixel-edge coordinates to unrotated source points;
+- the effective source footprint within the crop and the affine mapping
+  from PNG pixel-edge coordinates to unrotated source points; the full
+  rounded raster footprint can be derived from that mapping;
 - the declared unrotated crop-box coordinate system and pixel-rounding
   convention;
 - DPI, color mode, and opaque alpha behavior;
@@ -843,9 +851,14 @@ PyMuPDF page rotation changes display orientation and therefore output pixel
 orientation, but the requested and effective source boxes remain in the
 declared unrotated coordinate system. For the recorded affine `(a, b, c, d, e,
 f)`, a PNG pixel-edge coordinate `(x, y)` maps to source point
-`(x*a + y*c + e, x*b + y*d + f)`. The effective box encloses the four mapped
-PNG boundary corners; it may extend beyond the requested box because scaled
-display coordinates are rounded outward to integer pixel boundaries. Rendering writes no files and performs no OCR, region detection, layout
+`(x*a + y*c + e, x*b + y*d + f)`. The envelope of all four mapped PNG
+boundary corners can extend beyond the requested clip and even past a
+fractional page edge. Only the portion within the verified crop is effective
+source coverage. When page clipping changes the effective box, the record
+uses the distinct crop-bound mapping convention; the affine, pixel dimensions,
+and PNG bytes remain exact. See
+[PDF raster footprints and source page bounds](../../../docs/architecture/python/projectkoios/ingestion/pdf/raster_geometry/index.md).
+Rendering writes no files and performs no OCR, region detection, layout
 analysis, semantic interpretation, storage publication, or model calls.
 
 ## OCR requests and results
@@ -1019,10 +1032,13 @@ records those engine identities and ordered semantic-language/resource-name/
 SHA-256 bindings. The effective processor version additionally incorporates the
 complete `TesseractAdapterConfiguration` digest: timeout, stdout/stderr capture
 bounds,
-traineddata bounds, page segmentation mode, and optional engine mode. Only
-OCR-producing page-segmentation modes that do not require an implicit OSD
-resource are accepted. Thus engine, resource, mapping, and adapter-setting
-changes alter the OCR cache key.
+traineddata bounds, page segmentation mode, and optional engine mode.
+Orientation-aware OCR-producing modes 1 and 12 require an explicit
+`TesseractOrientationResourceBinding` for `osd.traineddata`; modes cannot obtain
+OSD data implicitly from the host installation. The bounded OSD SHA-256 is
+retained in backend identity, staged separately, and excluded from the semantic
+`-l` language list. Thus engine, language resource, orientation resource,
+mapping, and adapter-setting changes alter the OCR cache key.
 Before OCR invocation, the executable is rehashed and each traineddata file is
 copied into a private temporary snapshot while its hash is recomputed; a changed
 executable or resource fails closed.

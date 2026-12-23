@@ -1,0 +1,43 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.typescript.console.components.bibliography-workspace.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "BibliographyWorkspace — implementation design",
+  "sections": [
+    {
+      "title": "Component boundary",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Reusable code lives in `typescript/src/projectkoios/references/console/`. `BibliographyWorkspace` depends only on the injected `BibliographyProcessor` interface. `HttpBibliographyProcessor` is a replaceable adapter that validates the core typed result, including tuple envelopes, before the component receives it. Tests inject deterministic processors and exercise public labels, roles, candidate status, and failures."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Authority",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The workspace displays the submitted-content digest, explicitly asserted repository context, noncanonical candidate records, every DOI, ISBN, URL, and e-print considered by diagnostics, and bounded diagnostics. It preserves accepted UTF-8 bytes including a leading BOM. It exposes no repository-verification, acceptance, catalog import, or apply action. A future API adapter may replace the local transport without changing component behavior or moving References authority into the browser."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Component index](index.md)",
+            "[Schematics](schematics.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

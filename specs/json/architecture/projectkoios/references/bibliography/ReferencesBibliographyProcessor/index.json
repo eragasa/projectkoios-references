@@ -1,0 +1,13 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.bibliography.referencesbibliographyprocessor",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class ReferencesBibliographyProcessor",
+  "sections": [
+    {"title": "Current contract", "blocks": [{"type": "paragraph", "text": "Local processor adapter composing References' exact-byte observation and noncanonical candidate projection without catalog mutation."}], "sections": []},
+    {"title": "Source and verification", "blocks": [{"type": "bullet_list", "items": ["`src/python/projectkoios/references/bibliography/processing.py` owns the implementation.", "Unit, HTTP, and browser tests verify deterministic projection and catalog non-mutation."]}], "sections": []},
+    {"title": "Navigation", "blocks": [{"type": "bullet_list", "items": ["[Bibliography module](../index.md)", "[Implementation](../implementation.md)"]}], "sections": []}
+  ]
+}

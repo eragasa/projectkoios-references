@@ -1,6 +1,8 @@
 # projectkoios-ingestion
 
-`projectkoios-ingestion` is the document-ingestion package for Project Koios.
+`projectkoios-ingestion` is the document-ingestion distribution for Project
+Koios. Its implementation is maintained in this `packages/ingestion` workspace
+member while retaining a distinct wheel and `projectkoios.ingestion` namespace.
 It extracts content from source documents and produces structured evidence for
 later analysis. Derived results retain links to the source bytes, page, and
 region from which they were obtained, allowing processing steps to be reproduced
@@ -8,7 +10,7 @@ and audited.
 
 ## Scope
 
-The repository contains:
+This workspace member contains:
 
 - PDF extraction and extraction-artifact generation;
 - page-layout and article-structure analysis;
@@ -20,8 +22,9 @@ The repository contains:
 
 The package defines document-processing contracts but does not provide search
 storage, vector databases, bibliography management, citation policy, rights
-clearance, or publication workflows. Cross-repository responsibilities are
-listed in `projectkoios/maps/repositories.md`.
+clearance, or publication workflows. Cross-repository responsibilities remain
+documented in `projectkoios-bootstrap/maps/repositories.md`; this package does
+not define routing policy.
 
 ## Requirements
 
@@ -33,10 +36,10 @@ are external programs or services and must be configured separately when used.
 
 ## Installation
 
-Install the development environment with `uv`:
+Install the shared development environment from the workspace root:
 
 ```bash
-uv sync --extra dev
+uv sync --locked --all-packages --all-extras
 ```
 
 Available extras are:
@@ -89,14 +92,22 @@ isolation in addition to the limits implemented here.
 
 ## Development
 
-Run the standard checks from the repository root:
+Run member checks from `packages/ingestion` with the root workspace
+interpreter and lock:
 
 ```bash
-uv run ruff check .
-uv run mypy src/python
-uv run python -m pytest -q
-uv build
+../../.venv/bin/python -m ruff check .
+../../.venv/bin/python -m mypy \
+  src/python tests/test__SemanticTranscriptConsumer.py
+../../.venv/bin/python -m pytest -q -m 'not private_integration'
+(cd ../.. && uv build --package projectkoios-ingestion)
 ```
+
+The root `tools/check_document_workspace.sh` composes this member gate with the
+other four Python distributions, Workflow consumer checks, the private
+TypeScript gate, and exact-source wheel smoke. Formatting coverage remains the
+reviewed partial baseline described in the continuous-integration guide; do not
+silently reformat unrelated source.
 
 The continuous-integration environment is described in
 [`docs/ci.md`](docs/ci.md).
@@ -117,7 +128,7 @@ interchange boundary rather than the canonical Koios evidence contract.
 - [Current ingestion architecture](docs/architecture/projectkoios/ingestion/index.md)
 - [Contract catalog](docs/contracts/README.md)
 - [Paper-reading readiness observation](docs/contracts/reading-readiness.md)
-- [PDF byte extraction](docs/pdf-byte-extraction.md)
+- [PDF byte extraction](../../docs/architecture/python/projectkoios/ingestion/pdf/artifacts/index.md)
 - [Native-text corpus preparation](docs/native-text-corpus.md)
 - [Tesseract configuration](docs/tesseract.md)
 - [Pix2tex configuration](docs/pix2tex.md)

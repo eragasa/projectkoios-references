@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from projectkoios.references.biblatex import (
+from projectkoios.references.bibliography.biblatex import (
     load_bibliography as _load_bibliography,
 )
 from projectkoios.references.filesystem.root.preflight.storage import (

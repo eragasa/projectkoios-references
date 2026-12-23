@@ -1,0 +1,20 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.limits",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-location limits",
+  "sections": [
+    {
+      "title": "Responsibility",
+      "blocks": [{"type": "paragraph", "text": "This package owns the closed locator resource bounds and their typed failure. Bounds cover page characters, anchor count, anchor text characters, and normalized tokens before matching or identity derivation."}],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [{"type": "bullet_list", "items": ["[Definitions](definition/index.md)", "[Error](error/index.md)", "[Owning package](../index.md)"]}],
+      "sections": []
+    }
+  ]
+}

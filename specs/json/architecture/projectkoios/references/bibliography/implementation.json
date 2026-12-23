@@ -1,0 +1,46 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.bibliography.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "References bibliography implementation",
+  "sections": [
+    {
+      "title": "Implementation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`load_bibliography()` authorizes and reads one bounded local source. `observe_bibliography_bytes()` separates exact-byte owner behavior from local filesystem access. The shared `projectkoios.integration.pybtex` parser converts text into immutable, vendor-neutral bibliography values. References then creates source observations and proposed candidates without transferring acceptance authority."
+        },
+        {
+          "type": "paragraph",
+          "text": "`ReferencesBibliographyProcessor` composes exact-byte observation behind the nominal `BibliographyProcessor` boundary and returns core-serialized `BaseTypedRecord` request, entry, diagnostic, and result records. Repository identifier, source path, and source revision are explicitly asserted context and are not repository-provenance evidence. Entry projections expose every DOI, ISBN, URL, and e-print value considered by identifier diagnostics. Closed `StrWireEnum` values keep candidate status and diagnostics bounded. Stable request and result identities are hashes of the core typed mapping strategy, and result construction verifies request correlation. The result deliberately omits admission and application state."
+        },
+        {
+          "type": "paragraph",
+          "text": "Candidate rendering parses one exact source observation through the same shared integration, applies the References-owned rendering contract, and emits private, noncanonical drafting bytes. Candidate export unions exact rendered entries and preserves provenance. Citation bindings connect exact target entries to source observations without accepting or publishing a reference."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    B[Exact bibliography bytes] --> P[Shared Pybtex integration]\n    P --> V[Vendor-neutral bibliography]\n    V --> O[References observations]\n    V --> C[Noncanonical candidates]\n    O --> BP[Injected bibliography processor]\n    C --> BP\n    BP --> PR[Core-serialized result and diagnostics]\n    O --> R[Candidate renderer]\n    R --> X[Private candidate export]\n    E[Citation target entry] --> CB[Exact observation binding]\n    O --> CB"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module index](index.md)",
+            "[Schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

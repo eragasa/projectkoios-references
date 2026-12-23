@@ -18,7 +18,7 @@ operator's semantic naming correction was recorded at Bootstrap commit
 - Operation: `projectkoios.references.document.reference.intake.provide-pdf@1`
 - Implementation:
   `projectkoios.references.workflows.documents.pdf.provision.sqlite-sha256@1`
-- Backend: `Sha256PdfObjectStore` and `SqliteDocumentReferenceStore`
+- Backend: `LocalPdfObjectStore` and `SqliteDocumentReferenceStore`
 - Owner action: `ProvideReferencePdf.provide()`
 - Test documents: synthetic local `%PDF-` fixtures only
 

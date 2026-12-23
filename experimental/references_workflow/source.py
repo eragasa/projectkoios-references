@@ -1,7 +1,10 @@
 """Non-executing References authoring experiment for Workflow d4d9739."""
 
+import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from hashlib import sha256
+from typing import Self
 
 from projectkoios.petrinet.cpn.arc.name import CpnArcName
 from projectkoios.petrinet.cpn.binding.variable.name import (
@@ -72,6 +75,74 @@ RECONCILIATION_ACTION_ID = (
     "projectkoios.references.collections.reconciliation.operation@1"
 )
 _CONTROL = CpnColorName("control")
+_BIBLIOGRAPHY_REQUEST_REFERENCE = re.compile(
+    r"bibliography-processing-request:sha256:[0-9a-f]{64}"
+)
+_BIBLIOGRAPHY_RESULT_REFERENCE = re.compile(
+    r"bibliography-processing-result:sha256:[0-9a-f]{64}"
+)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class BibliographyProcessingRequestReference:
+    """Carry only one content-addressed owner request identity."""
+
+    request_id: str
+
+    def __post_init__(self) -> None:
+        if _BIBLIOGRAPHY_REQUEST_REFERENCE.fullmatch(self.request_id) is None:
+            raise ValueError("bibliography request reference is invalid")
+
+    def to_payload(self) -> bytes:
+        """Serialize the exact one-field request-reference schema."""
+        return TypedJsonMappingSerializer().serialize(
+            {"request_id": self.request_id}
+        )
+
+    @classmethod
+    def from_payload(cls, payload: bytes) -> Self:
+        """Reject raw content, locations, credentials, and capabilities."""
+        values = TypedJsonMappingDeserializer().deserialize(payload)
+        if not isinstance(values, Mapping) or set(values) != {"request_id"}:
+            raise ValueError("bibliography request reference fields differ")
+        request_id = values["request_id"]
+        if type(request_id) is not str:
+            raise TypeError("bibliography request reference must be text")
+        reference = cls(request_id=request_id)
+        if reference.to_payload() != payload:
+            raise ValueError("bibliography request reference is not canonical")
+        return reference
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class BibliographyProcessingResultReference:
+    """Carry only one content-addressed owner result identity."""
+
+    result_id: str
+
+    def __post_init__(self) -> None:
+        if _BIBLIOGRAPHY_RESULT_REFERENCE.fullmatch(self.result_id) is None:
+            raise ValueError("bibliography result reference is invalid")
+
+    def to_payload(self) -> bytes:
+        """Serialize the exact one-field result-reference schema."""
+        return TypedJsonMappingSerializer().serialize(
+            {"result_id": self.result_id}
+        )
+
+    @classmethod
+    def from_payload(cls, payload: bytes) -> Self:
+        """Reject every value outside the result content identity."""
+        values = TypedJsonMappingDeserializer().deserialize(payload)
+        if not isinstance(values, Mapping) or set(values) != {"result_id"}:
+            raise ValueError("bibliography result reference fields differ")
+        result_id = values["result_id"]
+        if type(result_id) is not str:
+            raise TypeError("bibliography result reference must be text")
+        reference = cls(result_id=result_id)
+        if reference.to_payload() != payload:
+            raise ValueError("bibliography result reference is not canonical")
+        return reference
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -81,6 +152,7 @@ class DocumentStatePort:
     name: str
     owner: str
     schema: str
+    maximum_owner_byte_length: int = 4096
 
     @property
     def color(self) -> CpnColorName:
@@ -100,7 +172,7 @@ class DocumentStatePort:
                 "canonical-json"
             ),
             media_type="application/json",
-            maximum_owner_byte_length=4096,
+            maximum_owner_byte_length=self.maximum_owner_byte_length,
             contract_version=_VERSION,
         )
 
@@ -119,6 +191,22 @@ LAYOUT = DocumentStatePort(
     name="layout-proposal",
     owner="ingestion",
     schema="pilot.ingestion.layout-proposal.v1",
+)
+BIBLIOGRAPHY_SOURCE = DocumentStatePort(
+    name="bibliography-source-reference",
+    owner="references",
+    schema=(
+        "projectkoios.references.bibliography-processing-request-reference.v1"
+    ),
+    maximum_owner_byte_length=256,
+)
+BIBLIOGRAPHY_RESULT = DocumentStatePort(
+    name="processed-bibliography-reference",
+    owner="references",
+    schema=(
+        "projectkoios.references.bibliography-processing-result-reference.v1"
+    ),
+    maximum_owner_byte_length=256,
 )
 _RECONCILIATION_INTENT = DocumentStatePort(
     name="reconciliation-intent",
@@ -410,6 +498,29 @@ def document_processing_workflow(
             TaskExport(
                 source=_exit("layout", "result"), target=_exit(None, "result")
             ),
+        ),
+    )
+
+
+def bibliography_processing_workflow() -> Workflow:
+    """Declare bibliography processing as one bounded owner effect.
+
+    The CPN ports declare distinct content-addressed request/result-reference
+    schemas. The pilot's owner admission functions validate those exact JSON
+    envelopes before intent or successful-result admission. Bibliography bytes,
+    repository capabilities, processor instances, and console transport remain
+    outside Workflow tokens.
+    """
+    return _stage(
+        task_type=Workflow,
+        name="process-bibliography",
+        source=BIBLIOGRAPHY_SOURCE,
+        outcome=BIBLIOGRAPHY_RESULT,
+        route=TaskMethodRouteKind.EFFECTFUL,
+        objective=(
+            "Process one exact bibliography with asserted repository context "
+            "into a deterministic "
+            "non-authoritative result reference."
         ),
     )
 

@@ -7,10 +7,10 @@ making Web or API reproduce persistence joins.
 
 Callers provide two explicit local-root capabilities:
 
-- a database root plus bounded `.sqlite3` leaf name and a vendor-neutral
-  `BibliographyMetadataReader` for `SqliteDocumentReferenceStore`;
+- a database root plus bounded `.sqlite3` leaf name and a
+  `ReferenceDisplayMetadataBuilder` for `SqliteDocumentReferenceStore`;
 - a PDF-object root plus an explicit `max_pdf_bytes` cap, never greater than
-  100,000,000 bytes, for `Sha256PdfObjectStore`.
+  100,000,000 bytes, for `LocalPdfObjectStore`.
 
 No operation mutates the schema-5 catalog. The new store is parallel storage
 until a separately authorized cutover.
@@ -33,8 +33,9 @@ import.
 `ListMissingPdfReferencesResult` with source/revision provenance, aggregate
 counts, and at most 10,000 privacy-reduced rows containing citekey, entry type,
 nullable title, bounded authors, nullable year, and requirement. The injected
-reader derives these fields from the exact stored BibTeX entry. The current
-PyBTeX adapter does not escape parser-owned objects or raw BibTeX through the
+builder derives these fields from the exact stored BibTeX entry. The concrete
+BibTeX builder consumes immutable transfer values from the optional Pybtex
+integration and does not expose parser-owned objects or raw BibTeX through the
 owner result.
 
 A missing PDF is derived, never stored:
@@ -98,8 +99,8 @@ switched over by this operation.
 
 `list_collection_binding_metadata(collection_id=...)` pairs the same exact
 bindings with `ReferenceDisplayMetadata` from their stored BibTeX entries.
-Both are read in one SQLite snapshot. The injected bibliography reader
-supplies the entry type, title, ordered authors, and year; the store rejects
+Both are read in one SQLite snapshot. The injected metadata builder supplies
+the entry type, title, ordered authors, and year; the store rejects
 mismatched citekeys and caps total BibTeX input at 50,000,000 UTF-8 bytes.
 A failed projection returns no partial catalog. It opens no PDFs and invents
 no filenames or authority statuses. An unbound PDF requirement remains in

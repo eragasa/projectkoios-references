@@ -11,7 +11,7 @@ from projectkoios.base import (
 )
 from projectkoios.references.acquisition import AcquisitionManifest
 from projectkoios.references.assets import AssetDiscoveryPlan
-from projectkoios.references.biblatex import (
+from projectkoios.references.bibliography.biblatex import (
     biblatex_parser_identity,
     load_bibliography,
 )

@@ -91,4 +91,4 @@ class DeterministicProcessor(PdfProcessor):
 Current implementation references:
 
 - [v0 ingestion architecture](../../v0/architecture.md)
-- [v0 deterministic layout processor](../../v0/deterministic/layout/index.md)
+- [v0 deterministic layout processor](../../../../../../../docs/architecture/python/projectkoios/ingestion/layout/contracts/DeterministicLayoutProcessor/index.md)

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Ingestion reference page location",
+  "sections": [
+    {
+      "title": "Current responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "This package owns bounded mechanical page navigation over one exact ingestion evidence page. The Proposed locator accepts one closed evidence variant: exact current Page Projection publication plus its semantic transcript, or the maintained legacy reference-evidence record plus clean transcript. It emits path-free non-authorizing locator and match records and never fabricates one variant from the other."
+        },
+        {
+          "type": "paragraph",
+          "text": "Current evidence is replayed through `SemanticTranscriptCreator`, page text uses the versioned current semantic projection, and locator/result identities include a closed lineage discriminator. References retains source authorization and locator acceptance authority."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Modules",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[`definition`](definition/index.md) owns contract, processor, and page-text projection versions.",
+            "[`evidence`](evidence/index.md) owns the closed exact input evidence variants.",
+            "[`lineage`](lineage/index.md) owns path-free stored lineage variants.",
+            "[`identity`](identity/index.md) owns variant-discriminated locator and result identities.",
+            "[`locator`](locator/index.md) and [`result`](result/index.md) own payload-free records.",
+            "[`projection`](projection/index.md) verifies evidence and creates a locator.",
+            "[`matching`](matching/index.md) matches bounded whole-token anchors.",
+            "[`verification`](verification/index.md) verifies lineage and derives exact page text.",
+            "[`limitation`](limitation/index.md), [`limits`](limits/index.md), [`error`](error/index.md), and [`status`](status/index.md) own closed limitations, bounds, failures, and status.",
+            "[`anchor`](anchor/index.md) and [`inventory`](inventory/index.md) own normalized topic anchors and their inventories."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematic](schematic.md)",
+            "[Implementation](implementation.md)",
+            "[Structural path map](structural-path-map.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

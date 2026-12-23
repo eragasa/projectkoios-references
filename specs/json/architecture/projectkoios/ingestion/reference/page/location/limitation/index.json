@@ -1,0 +1,25 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.limitation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-location limitations",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`limitation.py` owns the canonical complete limitation inventory. Every result remains automated and unreviewed, page-navigation-only, and explicitly not source authorization, source equivalence, citation acceptance, claim support, proofreading, structure acceptance, rights clearance, scientific validation, or publication suitability. The complete ordered inventory enters result identity material."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [{"type": "bullet_list", "items": ["[Owning package](../index.md)"]}],
+      "sections": []
+    }
+  ]
+}

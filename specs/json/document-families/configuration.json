@@ -1,6 +1,9 @@
 {
   "$schema": "https://projectkoios.com/specs/json/document-families/schema/v0/schema.json",
   "schema_version": 1,
+  "link_roots": {
+    "ingestion-src": "packages/ingestion/src/python/projectkoios/ingestion"
+  },
   "families": [
     {
       "name": "Architecture",

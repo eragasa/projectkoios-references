@@ -9,8 +9,13 @@ retain their Python imports and individual wheel distributions:
 | `projectkoios-ingestion` | [`packages/ingestion`](packages/ingestion) | Source ingestion and document evidence |
 | `projectkoios-search` | [`packages/search`](packages/search) | Chunking, indexing, ranking, and retrieval |
 | `projectkoios-rendering` | [`packages/rendering`](packages/rendering) | Safe deterministic HTML for WWW and console adapters |
+| `projectkoios-integration-pybtex` | [`packages/projectkoios-integration-pybtex/python`](packages/projectkoios-integration-pybtex/python) | Bounded Pybtex parsing and rendering without domain authority |
 
 See [workspace validation and source provenance](docs/document-workspace.md).
+The [local References console](docs/userguide/components/reference-console.md)
+shows saved processing for an exact PDF binding. Its private browser toolchain,
+package boundaries, Pi-harness compatibility check, and real-Chrome audit are
+documented in the [console developer guide](docs/developer/reference-console-tooling.md).
 The candidate does not change canonical repository routing or retire external
 repositories, API configuration, historical evidence, or v1 registry reads.
 
@@ -252,9 +257,13 @@ receiving inferred authority. Authorized
 roots are resolved and identity-bound once; traversal, root replacement, and
 symlink files or directories fail closed before bytes are read, hashed, copied,
 or reported. Confined writes use no-follow directory descriptors and atomic
-same-directory publication. Provider responses are cached locally under
-`.koios/` when requested. The immutable provider observation and cache boundary
-is documented in
+same-directory publication. Crossref provider responses are cached locally
+under `.koios/` when requested. The separate OpenAlex works-search provider
+performs one bounded, read-only request to a fixed endpoint, supports anonymous
+first-page use and an optional bearer API key, returns only typed untrusted
+provider observations plus credential-free retrieval provenance, and has no
+cache, catalog mutation, or promotion path. The immutable provider boundaries
+are documented in
 [`docs/reference-metadata-providers.md`](docs/reference-metadata-providers.md).
 
 Recurring lawful acquisition uses a separate version-4 manifest under the

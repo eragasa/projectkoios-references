@@ -2,7 +2,7 @@
 
 Use Python 3.14 with the [document workspace checks](../../../docs/document-workspace.md)
 and root `uv.lock`. The Ingestion wheel requires core Git commit
-`5c4c30dc9032fb8b45da07e7d2a7ba2800d4810e`, not a moving branch.
+`e04fd9a715f3cd8546186fec7fb07bbda41238b1`, not a moving branch.
 
 The former standalone workflow under this member's `.github/` is inactive in
 this workspace. It records the owner checks used before migration:

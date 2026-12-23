@@ -1,0 +1,1 @@
+"""Derived document rendering boundaries."""

@@ -6,6 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 
 import pytest
+from projectkoios.serialization.mapping_json import TypedJsonMappingSerializer
 from projectkoios.tasks.base import Task as MothershipTask
 from projectkoios.workflow.compilation.execution_plan import (
     WorkflowExecutionPlan,
@@ -32,13 +33,20 @@ from projectkoios.workflow.sdk.task.composition.records import TaskExitReference
 from projectkoios.workflow.sdk.task.source import Task, Workflow
 
 from experimental.references_workflow.check import (
+    admit_bibliography_processing_success,
     compile_source,
+    construct_bibliography_processing_intent,
     effectful_selection,
     effectful_selections,
 )
 from experimental.references_workflow.source import (
+    BIBLIOGRAPHY_RESULT,
+    BIBLIOGRAPHY_SOURCE,
     EXTRACTION,
     SDK_REVISION,
+    BibliographyProcessingRequestReference,
+    BibliographyProcessingResultReference,
+    bibliography_processing_workflow,
     decode_source,
     document_processing_workflow,
     encode_source,
@@ -182,6 +190,233 @@ class TestReferencesWorkflowPilot:
             match="direct connection payload contracts differ",
         ):
             document_processing_workflow(layout_input=wrong)
+
+    def test__bibliography_processing__round_trips_bounded_owner_refs(
+        self,
+    ) -> None:
+        """Keep bibliography bytes and execution capabilities outside tokens."""
+        workflow = bibliography_processing_workflow()
+        encoded = encode_source(workflow=workflow)
+        decoded = decode_source(content=encoded)
+        closure = compile_source(workflow=workflow)
+        plan = _root_plan(closure=closure)
+
+        assert encode_source(workflow=decoded) == encoded
+        assert decoded == workflow
+        request_reference = BibliographyProcessingRequestReference(
+            request_id=("bibliography-processing-request:sha256:" + "a" * 64)
+        )
+        result_reference = BibliographyProcessingResultReference(
+            result_id=("bibliography-processing-result:sha256:" + "b" * 64)
+        )
+        assert (
+            BibliographyProcessingRequestReference.from_payload(
+                request_reference.to_payload()
+            )
+            == request_reference
+        )
+        assert (
+            BibliographyProcessingResultReference.from_payload(
+                result_reference.to_payload()
+            )
+            == result_reference
+        )
+        assert BIBLIOGRAPHY_SOURCE.owner == "references"
+        assert BIBLIOGRAPHY_SOURCE.contract().maximum_owner_byte_length == 256
+        assert len(request_reference.to_payload()) <= 256
+        assert BIBLIOGRAPHY_RESULT.owner == "references"
+        assert BIBLIOGRAPHY_RESULT.contract().maximum_owner_byte_length == 256
+        assert len(result_reference.to_payload()) <= 256
+        assert len(plan.effectful_task_method_bindings) == 1
+        binding = plan.effectful_task_method_bindings[0]
+        assert binding.task_path == ("process-bibliography",)
+        assert binding.descriptor.input_contracts[0].schema_identity.value == (
+            "projectkoios.references."
+            "bibliography-processing-request-reference.v1"
+        )
+        assert binding.descriptor.output_contracts[0].schema_identity.value == (
+            "projectkoios.references."
+            "bibliography-processing-result-reference.v1"
+        )
+        input_payload = _payload(
+            contract=binding.descriptor.input_contracts[0],
+            content=request_reference.to_payload(),
+        )
+        intent = construct_bibliography_processing_intent(
+            binding=binding,
+            occurrence_identifier="bibliography-run:occurrence-1",
+            attempt_identifier="bibliography-run:attempt-1",
+            attempt_ordinal=0,
+            inputs=(input_payload,),
+        )
+        output_payload = _payload(
+            contract=binding.descriptor.output_contracts[0],
+            content=result_reference.to_payload(),
+        )
+        outcome = EffectfulTaskMethodOutcome(
+            intent_content_identity=intent.content_identity,
+            occurrence_identifier=intent.occurrence_identifier,
+            attempt_identifier=intent.attempt_identifier,
+            kind=EffectfulTaskMethodOutcomeKind.SUCCEEDED,
+            outputs=(output_payload,),
+            error_code=None,
+            error_payload=None,
+            reason_codes=(),
+            evidence=(),
+        )
+        assert (
+            admit_bibliography_processing_success(
+                binding=binding,
+                intent=intent,
+                outcome=outcome,
+            )
+            == output_payload
+        )
+
+    @pytest.mark.parametrize(
+        "forbidden",
+        (
+            {"bibliography_text": "@misc{Raw}"},
+            {"source_path": "bibliography/references.bib"},
+            {"source_url": "https://example.invalid/references.bib"},
+            {"credential": "secret-token"},
+            {"pdf_bytes": "%PDF-1.7"},
+            {"capability": "filesystem-reader"},
+        ),
+        ids=(
+            "bibliography-bytes",
+            "path",
+            "url",
+            "credential",
+            "pdf",
+            "capability",
+        ),
+    )
+    def test__bibliography_processing__rejects_nonreference_payloads(
+        self,
+        forbidden: dict[str, str],
+    ) -> None:
+        """Reject forbidden bytes through executable owner admission paths."""
+        binding = _effectful_binding(
+            closure=compile_source(workflow=bibliography_processing_workflow())
+        )
+        content = TypedJsonMappingSerializer().serialize(forbidden)
+        invalid_input = _payload(
+            contract=binding.descriptor.input_contracts[0],
+            content=content,
+        )
+        with pytest.raises(ValueError, match="reference fields differ"):
+            construct_bibliography_processing_intent(
+                binding=binding,
+                occurrence_identifier="bibliography-run:occurrence-1",
+                attempt_identifier="bibliography-run:attempt-1",
+                attempt_ordinal=0,
+                inputs=(invalid_input,),
+            )
+
+        request_reference = BibliographyProcessingRequestReference(
+            request_id=("bibliography-processing-request:sha256:" + "a" * 64)
+        )
+        valid_input = _payload(
+            contract=binding.descriptor.input_contracts[0],
+            content=request_reference.to_payload(),
+        )
+        intent = construct_bibliography_processing_intent(
+            binding=binding,
+            occurrence_identifier="bibliography-run:occurrence-1",
+            attempt_identifier="bibliography-run:attempt-1",
+            attempt_ordinal=0,
+            inputs=(valid_input,),
+        )
+        invalid_output = _payload(
+            contract=binding.descriptor.output_contracts[0],
+            content=content,
+        )
+        outcome = EffectfulTaskMethodOutcome(
+            intent_content_identity=intent.content_identity,
+            occurrence_identifier=intent.occurrence_identifier,
+            attempt_identifier=intent.attempt_identifier,
+            kind=EffectfulTaskMethodOutcomeKind.SUCCEEDED,
+            outputs=(invalid_output,),
+            error_code=None,
+            error_payload=None,
+            reason_codes=(),
+            evidence=(),
+        )
+        with pytest.raises(ValueError, match="reference fields differ"):
+            admit_bibliography_processing_success(
+                binding=binding,
+                intent=intent,
+                outcome=outcome,
+            )
+
+    def test__bibliography_processing__rejects_noncanonical_references(
+        self,
+    ) -> None:
+        """Require the declared canonical JSON representation at admission."""
+        binding = _effectful_binding(
+            closure=compile_source(workflow=bibliography_processing_workflow())
+        )
+        request_reference = BibliographyProcessingRequestReference(
+            request_id=("bibliography-processing-request:sha256:" + "a" * 64)
+        )
+        compact_request = (
+            '{"request_id":"' + request_reference.request_id + '"}'
+        ).encode()
+        with pytest.raises(ValueError, match="not canonical"):
+            construct_bibliography_processing_intent(
+                binding=binding,
+                occurrence_identifier="bibliography-run:occurrence-1",
+                attempt_identifier="bibliography-run:attempt-1",
+                attempt_ordinal=0,
+                inputs=(
+                    _payload(
+                        contract=binding.descriptor.input_contracts[0],
+                        content=compact_request,
+                    ),
+                ),
+            )
+
+        intent = construct_bibliography_processing_intent(
+            binding=binding,
+            occurrence_identifier="bibliography-run:occurrence-1",
+            attempt_identifier="bibliography-run:attempt-1",
+            attempt_ordinal=0,
+            inputs=(
+                _payload(
+                    contract=binding.descriptor.input_contracts[0],
+                    content=request_reference.to_payload(),
+                ),
+            ),
+        )
+        result_reference = BibliographyProcessingResultReference(
+            result_id=("bibliography-processing-result:sha256:" + "b" * 64)
+        )
+        compact_result = (
+            '{"result_id":"' + result_reference.result_id + '"}'
+        ).encode()
+        outcome = EffectfulTaskMethodOutcome(
+            intent_content_identity=intent.content_identity,
+            occurrence_identifier=intent.occurrence_identifier,
+            attempt_identifier=intent.attempt_identifier,
+            kind=EffectfulTaskMethodOutcomeKind.SUCCEEDED,
+            outputs=(
+                _payload(
+                    contract=binding.descriptor.output_contracts[0],
+                    content=compact_result,
+                ),
+            ),
+            error_code=None,
+            error_payload=None,
+            reason_codes=(),
+            evidence=(),
+        )
+        with pytest.raises(ValueError, match="not canonical"):
+            admit_bibliography_processing_success(
+                binding=binding,
+                intent=intent,
+                outcome=outcome,
+            )
 
     def test__compile__accepts_the_isolated_pure_layout_route(self) -> None:
         """Compile a pure-only source without an effectful inventory."""

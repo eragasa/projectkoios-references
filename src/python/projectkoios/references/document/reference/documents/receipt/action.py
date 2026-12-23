@@ -1,13 +1,14 @@
 """PDF receipt owner action."""
 
+from hashlib import sha256
+from io import BytesIO
 from typing import BinaryIO, final
 
+from ..pdf.writer import PdfObjectWriter
 from .disposition import (
     PdfReceiptDisposition,
 )
-from .receiver import (
-    PdfObjectReceiver,
-)
+from .errors import InvalidPdfUpload
 from .repository import (
     PdfReceiptRepository,
 )
@@ -28,17 +29,56 @@ class ReceivePdf:
     def __init__(
         self,
         *,
-        objects: PdfObjectReceiver,
+        objects: PdfObjectWriter,
         repository: PdfReceiptRepository,
     ) -> None:
         self._objects = objects
         self._repository = repository
 
+    def receive_verified_bytes(
+        self,
+        *,
+        request: ReceivePdfRequest,
+        content: bytes,
+        expected_sha256: str,
+    ) -> ReceivePdfResult:
+        """Verify immutable staged bytes before publishing a PDF receipt.
+
+        Parameters
+        ----------
+        request
+            Provenance with an independently known, required byte count.
+        content
+            Immutable staged PDF bytes.
+        expected_sha256
+            Independently known lowercase SHA-256 of the PDF.
+
+        Returns
+        -------
+        ReceivePdfResult
+            Receipt of the exact verified PDF, without a citation binding.
+
+        Raises
+        ------
+        InvalidPdfUpload
+            The bytes do not match the required count or digest.
+        """
+        if type(content) is not bytes:
+            raise InvalidPdfUpload("staged PDF content must be immutable bytes")
+        if len(content) != request.declared_byte_size:
+            raise InvalidPdfUpload("staged PDF byte count does not match")
+        if (
+            type(expected_sha256) is not str
+            or sha256(content).hexdigest() != expected_sha256
+        ):
+            raise InvalidPdfUpload("staged PDF SHA-256 does not match")
+        return self.receive(request=request, stream=BytesIO(content))
+
     def receive(
         self, *, request: ReceivePdfRequest, stream: BinaryIO
     ) -> ReceivePdfResult:
-        document = self._objects.receive(
-            stream=stream, declared_byte_size=request.declared_byte_size
+        document = self._objects.put(
+            stream=stream, expected_byte_size=request.declared_byte_size
         )
         effect = self._repository.record_pdf_receipt(
             document=document, source_link=request.source_link

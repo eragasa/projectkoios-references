@@ -1,0 +1,42 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.typescript.console",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "References website — TypeScript",
+  "sections": [
+    {
+      "title": "Proposed design",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The React app is a private TypeScript workspace package at `typescript/apps/reference-console/`. Reusable browser code lives under `typescript/src/projectkoios/references/console/` and tests for that code under `typescript/tests/`. The app assembles the exported modules, owns its build and browser tests, and is served by the Python app in this repository. `BibliographyWorkspace` invokes an injected processor and displays deterministic submitted-content identity, operator-asserted repository context, noncanonical entries, and bounded diagnostics. `ExtractionWarningReviewWorkspace` validates a private warning queue, verifies the exact operator-selected PDF in the browser, renders selected physical pages, and exports unapplied operator review proposals. The app also displays ingestion progress. It does not admit references, apply bibliography changes or warning dispositions, choose which PDF matches a citation, request OCR, or decide whether a source supports a claim."
+        },
+        {
+          "type": "paragraph",
+          "text": "The future Pi panel sits next to the reader. It uses the existing Pi harness and the server's permitted tools, rather than a second browser agent runtime."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematics](schematics.md)",
+            "[Implementation design](implementation.md)",
+            "[Bibliography workspace](components/BibliographyWorkspace/index.md)",
+            "[Extraction warning review workspace](components/ExtractionWarningReviewWorkspace/index.md)",
+            "[Ingestion activity panel](components/IngestionActivity/index.md)",
+            "[Python server and services](../../../../python/projectkoios/references/console/index.md)",
+            "[Delivery plan](../../../../../tasks/reference-console.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

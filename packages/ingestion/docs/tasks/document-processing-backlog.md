@@ -216,8 +216,9 @@ there is no implicit backend-language conversion. Pre-execution identity
 contains hashes of the bounded normalized `tesseract --version` report and
 executable, ordered language/resource mapping, exact traineddata SHA-256 values,
 and an effective processor version covering timeout, capture/resource limits,
-page segmentation mode, and optional
-engine mode.
+page segmentation mode, and optional engine mode. Orientation-aware modes 1 and
+12 additionally require a separately staged, SHA-256-bound `osd.traineddata`
+resource that is not presented as a semantic language.
 
 Each selected PNG and the exact requested traineddata bytes are staged in a
 private temporary directory. Every selection gets an isolated process session,
@@ -234,8 +235,9 @@ Native text remains separate and derived OCR storage is still deferred.
 
 **Validation:** hermetic executable-double tests cover engine/resource/cache
 identity, all output modes, selection order, blank success, partial output,
-missing executable/resource/language mapping, timeout, malformed output, and
-capture/aggregate limits. The maintained wholly synthetic PNG fixture is
+missing executable/resource/language mapping, explicit orientation-resource
+identity and failure, timeout, malformed output, and capture/aggregate limits.
+The maintained wholly synthetic PNG fixture is
 regenerated and verified by `scripts/ocr_fixture.py`; an environment-configured
 real-engine smoke test remains optional.
 

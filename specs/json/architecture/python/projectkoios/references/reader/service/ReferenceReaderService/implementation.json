@@ -1,0 +1,33 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.python.reader.service.reference-reader-service.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "ReferenceReaderService — implementation design",
+  "sections": [
+    {
+      "title": "Source and checks",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Implemented source: `src/python/projectkoios/references/reader/service.py`. `list_bindings()` uses the existing collection metadata query and returns only reduced display fields. `resolve_binding()` admits only an exact binding ID inside the configured collection. `read_pdf()` delegates to the `PdfObjectReader.read()` port and returns `PdfObjectContent`, whose construction establishes the PDF header, byte bound, and SHA-256 match. Unknown bindings, missing objects, content conflicts, and unavailable storage use distinct existing domain failures. The HTTP layer will handle response types and permissions; the service does not import FastAPI."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Class index](index.md)",
+            "[Schematics](schematics.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

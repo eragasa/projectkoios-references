@@ -9,11 +9,11 @@
 - Architecture ID: `projectkoios.references.architecture.sqlite-document-reference-store`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `8c8d8f962ca51270d9962b1da87d29ef5d255500526d15616d656f7d36bb99b2`
+- Source SHA-256: `2a07469b4662a66a68145d5778bb1c29f929f04b121828b89ff2273404c666a6`
 
 ## Current responsibility
 
-`SqliteDocumentReferenceStore` implements the owner repository with an explicit local database-root capability and bounded database leaf name. It initializes or verifies `DocumentReferenceSchema`, performs exact idempotent registration, derives missing PDFs through an injected vendor-neutral bibliography metadata reader, retains receipt observations, and uses `BEGIN IMMEDIATE` for conflict-safe one-to-one binding.
+`SqliteDocumentReferenceStore` implements the owner repository with an explicit local database-root capability and bounded database leaf name. It initializes or verifies `DocumentReferenceSchema`, performs exact idempotent registration, derives missing PDFs through an injected `ReferenceDisplayMetadataBuilder`, retains receipt observations, and uses `BEGIN IMMEDIATE` for conflict-safe one-to-one binding.
 
 The adapter does not open or write the schema-5 catalog and contains no import of the 107 monograph records.
 

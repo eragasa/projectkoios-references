@@ -1,0 +1,1377 @@
+{
+  "$defs": {
+    "Bibliography": {
+      "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/$defs/BibliographyEntry"
+              },
+              "maxItems": 100000,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "bibliography"
+        }
+      },
+      "required": [
+        "type",
+        "entries"
+      ],
+      "type": "object"
+    },
+    "BibliographyEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "citekey": {
+          "maxLength": 512,
+          "pattern": "^[^\\s,{}()=]+$",
+          "type": "string"
+        },
+        "entry_type": {
+          "enum": [
+            "article",
+            "artwork",
+            "audio",
+            "bibnote",
+            "book",
+            "bookinbook",
+            "booklet",
+            "collection",
+            "commentary",
+            "conference",
+            "customa",
+            "customb",
+            "customc",
+            "customd",
+            "custome",
+            "customf",
+            "dataset",
+            "image",
+            "inbook",
+            "incollection",
+            "inproceedings",
+            "inreference",
+            "jurisdiction",
+            "legal",
+            "legislation",
+            "letter",
+            "manual",
+            "mastersthesis",
+            "misc",
+            "movie",
+            "music",
+            "mvbook",
+            "mvcollection",
+            "mvproceedings",
+            "mvreference",
+            "online",
+            "patent",
+            "performance",
+            "periodical",
+            "phdthesis",
+            "proceedings",
+            "reference",
+            "report",
+            "review",
+            "set",
+            "software",
+            "standard",
+            "suppbook",
+            "suppcollection",
+            "suppperiodical",
+            "techreport",
+            "thesis",
+            "unpublished",
+            "video",
+            "xdata"
+          ],
+          "type": "string"
+        },
+        "fields": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/$defs/BibliographyField"
+              },
+              "maxItems": 4096,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "type": {
+          "const": "bibliography_entry"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "citekey",
+        "entry_type",
+        "fields"
+      ],
+      "type": "object"
+    },
+    "BibliographyField": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 128,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        },
+        "type": {
+          "const": "bibliography_field"
+        },
+        "value": {
+          "maxLength": 1000000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "name",
+        "value"
+      ],
+      "type": "object"
+    },
+    "BulletedList": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/$defs/Paragraph"
+              },
+              "maxItems": 4096,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "bulleted_list"
+        }
+      },
+      "required": [
+        "type",
+        "items"
+      ],
+      "type": "object"
+    },
+    "Citation": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/$defs/CitationItem"
+              },
+              "maxItems": 128,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "source_references": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/$defs/SourceReference"
+              },
+              "maxItems": 256,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "citation"
+        }
+      },
+      "required": [
+        "type",
+        "items",
+        "source_references"
+      ],
+      "type": "object"
+    },
+    "CitationItem": {
+      "additionalProperties": false,
+      "properties": {
+        "locator": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/CitationLocator"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prefix": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "oneOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reference_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "suffix": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "oneOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "const": "citation_item"
+        }
+      },
+      "required": [
+        "type",
+        "reference_id",
+        "locator",
+        "prefix",
+        "suffix"
+      ],
+      "type": "object"
+    },
+    "CitationLocator": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "type": {
+          "const": "citation_locator"
+        },
+        "value": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "kind",
+        "value"
+      ],
+      "type": "object"
+    },
+    "CodeBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "maxLength": 128,
+          "oneOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_+.-]*$"
+        },
+        "source": {
+          "maxLength": 1000000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "type": {
+          "const": "code_block"
+        }
+      },
+      "required": [
+        "type",
+        "source",
+        "language"
+      ],
+      "type": "object"
+    },
+    "DevelopmentTask": {
+      "additionalProperties": false,
+      "properties": {
+        "acceptance": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "maxLength": 16384,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 4096,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "changes": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "maxLength": 16384,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 4096,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "estimated_size": {
+          "oneOf": [
+            {
+              "enum": [
+                "small",
+                "medium",
+                "large"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inputs": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "maxLength": 16384,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 4096,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "non_goals": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "maxLength": 16384,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 4096,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "objective": {
+          "maxLength": 16384,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "outputs": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "maxLength": 16384,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 4096,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "source_bindings": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/$defs/TaskSourceBinding"
+              },
+              "maxItems": 4096,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "task_id": {
+          "maxLength": 256,
+          "pattern": "^(?!.*-[0-9]+$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "type": {
+          "const": "development_task"
+        },
+        "value": {
+          "maxLength": 256,
+          "oneOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "pattern": "^(?!.*-[0-9]+$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        }
+      },
+      "required": [
+        "type",
+        "task_id",
+        "title",
+        "objective",
+        "inputs",
+        "outputs",
+        "changes",
+        "acceptance",
+        "non_goals",
+        "value",
+        "estimated_size",
+        "source_bindings"
+      ],
+      "type": "object"
+    },
+    "Diagram": {
+      "additionalProperties": false,
+      "properties": {
+        "notation": {
+          "enum": [
+            "mermaid"
+          ],
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 1000000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "type": {
+          "const": "diagram"
+        }
+      },
+      "required": [
+        "type",
+        "source",
+        "notation"
+      ],
+      "type": "object"
+    },
+    "DisplayMath": {
+      "additionalProperties": false,
+      "properties": {
+        "expression": {
+          "maxLength": 262144,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 512,
+          "minLength": 1,
+          "oneOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notation": {
+          "enum": [
+            "latex"
+          ],
+          "type": "string"
+        },
+        "profile_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "source_references": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/$defs/SourceReference"
+              },
+              "maxItems": 256,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "display_math"
+        }
+      },
+      "required": [
+        "type",
+        "expression",
+        "notation",
+        "profile_id",
+        "label",
+        "source_references"
+      ],
+      "type": "object"
+    },
+    "DocumentSection": {
+      "additionalProperties": false,
+      "properties": {
+        "bibliography": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Bibliography"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/Paragraph"
+                  },
+                  {
+                    "$ref": "#/$defs/DisplayMath"
+                  },
+                  {
+                    "$ref": "#/$defs/Proof"
+                  },
+                  {
+                    "$ref": "#/$defs/BulletedList"
+                  },
+                  {
+                    "$ref": "#/$defs/NumberedList"
+                  },
+                  {
+                    "$ref": "#/$defs/Table"
+                  },
+                  {
+                    "$ref": "#/$defs/CodeBlock"
+                  },
+                  {
+                    "$ref": "#/$defs/Diagram"
+                  },
+                  {
+                    "$ref": "#/$defs/DocumentSection"
+                  },
+                  {
+                    "$ref": "#/$defs/TaskSourceMaterial"
+                  },
+                  {
+                    "$ref": "#/$defs/DevelopmentTask"
+                  },
+                  {
+                    "$ref": "#/$defs/TaskDecompositionEdge"
+                  },
+                  {
+                    "$ref": "#/$defs/TaskDependencyEdge"
+                  }
+                ]
+              },
+              "maxItems": 16384,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "source_references": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/$defs/SourceReference"
+              },
+              "maxItems": 256,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "title": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "type": {
+          "const": "document_section"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "title",
+        "bibliography",
+        "content",
+        "source_references"
+      ],
+      "type": "object"
+    },
+    "InlineMath": {
+      "additionalProperties": false,
+      "properties": {
+        "expression": {
+          "maxLength": 65536,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "notation": {
+          "enum": [
+            "latex"
+          ],
+          "type": "string"
+        },
+        "profile_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "source_references": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/$defs/SourceReference"
+              },
+              "maxItems": 256,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "inline_math"
+        }
+      },
+      "required": [
+        "type",
+        "expression",
+        "notation",
+        "profile_id",
+        "source_references"
+      ],
+      "type": "object"
+    },
+    "NumberedList": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/$defs/Paragraph"
+              },
+              "maxItems": 4096,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "numbered_list"
+        }
+      },
+      "required": [
+        "type",
+        "items"
+      ],
+      "type": "object"
+    },
+    "Paragraph": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/Text"
+                  },
+                  {
+                    "$ref": "#/$defs/InlineMath"
+                  },
+                  {
+                    "$ref": "#/$defs/Citation"
+                  }
+                ]
+              },
+              "maxItems": 16384,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "source_references": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/$defs/SourceReference"
+              },
+              "maxItems": 256,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "paragraph"
+        }
+      },
+      "required": [
+        "type",
+        "content",
+        "source_references"
+      ],
+      "type": "object"
+    },
+    "PolicyDocument": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "policy_version": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "profile_id": {
+          "const": "projectkoios.docs.policy:v1"
+        },
+        "sections": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/$defs/DocumentSection"
+              },
+              "maxItems": 4096,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "Draft",
+            "Proposed",
+            "Accepted",
+            "Superseded"
+          ],
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile_id",
+        "id",
+        "title",
+        "sections",
+        "policy_version",
+        "status"
+      ],
+      "type": "object"
+    },
+    "Proof": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/Paragraph"
+                  },
+                  {
+                    "$ref": "#/$defs/DisplayMath"
+                  }
+                ]
+              },
+              "maxItems": 16384,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "source_references": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/$defs/SourceReference"
+              },
+              "maxItems": 256,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "title": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "oneOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "const": "proof"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "title",
+        "content",
+        "source_references"
+      ],
+      "type": "object"
+    },
+    "SourceReference": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "span_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "type": {
+          "const": "source_reference"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "span_id"
+      ],
+      "type": "object"
+    },
+    "Table": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "maxLength": 4096,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 256,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "rows": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/$defs/TableRow"
+              },
+              "maxItems": 100000,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "table"
+        }
+      },
+      "required": [
+        "type",
+        "columns",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "TableRow": {
+      "additionalProperties": false,
+      "properties": {
+        "cells": {
+          "additionalProperties": false,
+          "properties": {
+            "__projectkoios_type__": {
+              "const": "tuple"
+            },
+            "items": {
+              "items": {
+                "maxLength": 65536,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 256,
+              "type": "array"
+            }
+          },
+          "required": [
+            "__projectkoios_type__",
+            "items"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "table_row"
+        }
+      },
+      "required": [
+        "type",
+        "cells"
+      ],
+      "type": "object"
+    },
+    "TaskDecompositionEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "child_task_id": {
+          "maxLength": 256,
+          "pattern": "^(?!.*-[0-9]+$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "contribution": {
+          "maxLength": 16384,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "parent_task_id": {
+          "maxLength": 256,
+          "pattern": "^(?!.*-[0-9]+$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "type": {
+          "const": "task_decomposition_edge"
+        }
+      },
+      "required": [
+        "type",
+        "parent_task_id",
+        "child_task_id",
+        "contribution"
+      ],
+      "type": "object"
+    },
+    "TaskDependencyEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "dependent_input": {
+          "maxLength": 16384,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "dependent_task_id": {
+          "maxLength": 256,
+          "pattern": "^(?!.*-[0-9]+$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "prerequisite_output": {
+          "maxLength": 16384,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "prerequisite_task_id": {
+          "maxLength": 256,
+          "pattern": "^(?!.*-[0-9]+$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "rationale": {
+          "maxLength": 16384,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "type": {
+          "const": "task_dependency_edge"
+        }
+      },
+      "required": [
+        "type",
+        "prerequisite_task_id",
+        "prerequisite_output",
+        "dependent_task_id",
+        "dependent_input",
+        "rationale"
+      ],
+      "type": "object"
+    },
+    "TaskSourceBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "maxLength": 256,
+          "pattern": "^(?!.*-[0-9]+$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "source_label": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "type": {
+          "const": "task_source_binding"
+        }
+      },
+      "required": [
+        "type",
+        "source_id",
+        "source_label"
+      ],
+      "type": "object"
+    },
+    "TaskSourceMaterial": {
+      "additionalProperties": false,
+      "properties": {
+        "byte_count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "repository_path": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "requirements_source"
+          ],
+          "type": "string"
+        },
+        "sha256": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "source_id": {
+          "maxLength": 256,
+          "pattern": "^(?!.*-[0-9]+$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "type": {
+          "const": "task_source_material"
+        }
+      },
+      "required": [
+        "type",
+        "source_id",
+        "role",
+        "repository_path",
+        "sha256",
+        "byte_count"
+      ],
+      "type": "object"
+    },
+    "Text": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "text"
+        },
+        "value": {
+          "maxLength": 1000000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://projectkoios.com/specs/json/policy/schema/v1/schema.json",
+  "$ref": "#/$defs/PolicyDocument",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PolicyDocument"
+}

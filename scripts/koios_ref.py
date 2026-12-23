@@ -31,7 +31,7 @@ from projectkoios.references.assets import (
     AssetDiscoveryPlanner,
     SearchRoot,
 )
-from projectkoios.references.biblatex import load_bibliography
+from projectkoios.references.bibliography.biblatex import load_bibliography
 from projectkoios.references.catalog import ReferenceCatalog
 from projectkoios.references.citation.closure import CitationScanMode
 from projectkoios.references.citation.draft import (

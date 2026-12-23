@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and co-install the exact seven-distribution document workspace chain.
+# Build and co-install the exact eight-distribution document workspace chain.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 scratch=$(mktemp -d)
@@ -58,8 +58,8 @@ uv build --all-packages --no-sources --quiet --out-dir "$scratch/wheels"
   uv build --all-packages --no-sources --quiet --out-dir "$scratch/wheels"
 )
 
-test "$(find "$scratch/wheels" -maxdepth 1 -name '*.whl' | wc -l | tr -d ' ')" = 7
-test "$(find "$scratch/wheels" -maxdepth 1 -name '*.tar.gz' | wc -l | tr -d ' ')" = 7
+test "$(find "$scratch/wheels" -maxdepth 1 -name '*.whl' | wc -l | tr -d ' ')" = 8
+test "$(find "$scratch/wheels" -maxdepth 1 -name '*.tar.gz' | wc -l | tr -d ' ')" = 8
 
 uv venv --python 3.14 --quiet "$scratch/consumer"
 consumer="$scratch/consumer/bin/python"
@@ -89,6 +89,10 @@ from projectkoios.docs.semantic.document import SemanticDocument
 from projectkoios.docs.semantic.text import Text
 from projectkoios.docs.semantic.transcript import SemanticTranscript
 from projectkoios.ingestion.pdf import models
+from projectkoios.integration.pybtex import PybtexParser
+from projectkoios.references.adapters.filesystem.local_pdf_object_store import (
+    LocalPdfObjectStore,
+)
 from projectkoios.references.adapters.sql.sqlite.document_reference_store import (
     SqliteDocumentReferenceStore,
 )
@@ -109,9 +113,15 @@ core_requirement: str = f"projectkoios @ git+{core_url}@{core_revision}"
 assert len(core_revision) == 40
 assert len(workflow_revision) == 40
 assert importlib.util.find_spec("projectkoios.chunking") is None
+assert LocalPdfObjectStore.__module__ == (
+    "projectkoios.references.adapters.filesystem.local_pdf_object_store"
+)
 assert hasattr(SqliteDocumentReferenceStore, "list_collection_binding_metadata")
 assert models.__name__ == "projectkoios.ingestion.pdf.models"
 assert CodeSearchChunk.__module__ == "projectkoios.search.code_search_chunk"
+assert tuple(
+    PybtexParser().parse("@misc{Smoke, title={Smoke}}")
+) == ("Smoke",)
 assert issubclass(Task, MothershipTask)
 assert Workflow.__bases__ == (Task,)
 assert WorkflowCompiler.__module__ == (
@@ -155,6 +165,7 @@ expected_versions: dict[str, str] = {
     "projectkoios-ingestion": "0.0.0",
     "projectkoios-search": "0.0.0",
     "projectkoios-rendering": "0.1.0",
+    "projectkoios-integration-pybtex": "0.0.0",
 }
 actual_wheels: set[str] = {path.name for path in Path("wheels").glob("*.whl")}
 assert len(actual_wheels) == len(expected_versions), actual_wheels
@@ -184,13 +195,28 @@ workspace_roots: dict[str, set[str]] = {
     "projectkoios-ingestion": {"ingestion", "llm"},
     "projectkoios-search": {"indexing", "search"},
     "projectkoios-rendering": {"rendering"},
+    "projectkoios-integration-pybtex": {"integration"},
+}
+typed_markers: dict[str, set[str]] = {
+    "projectkoios-references": {"projectkoios/references/py.typed"},
+    "projectkoios-ingestion": {
+        "projectkoios/ingestion/py.typed",
+        "projectkoios/llm/py.typed",
+    },
+    "projectkoios-search": {
+        "projectkoios/indexing/py.typed",
+        "projectkoios/search/py.typed",
+    },
+    "projectkoios-rendering": {"projectkoios/rendering/py.typed"},
+    "projectkoios-integration-pybtex": {
+        "projectkoios/integration/pybtex/py.typed"
+    },
 }
 for package, roots in workspace_roots.items():
     files = package_files(value=distribution(package))
     actual = {path.split("/")[1] for path in files}
     assert actual == roots, (package, actual)
-    for root in roots:
-        assert f"projectkoios/{root}/py.typed" in files, (package, root)
+    assert typed_markers[package] <= files, (package, typed_markers[package])
 
 sdk_files = package_files(value=distribution("projectkoios-workflow-sdk"))
 assert "projectkoios/petrinet/cpn/py.typed" in sdk_files
@@ -212,8 +238,12 @@ for package in (
     "projectkoios-references",
     "projectkoios-ingestion",
     "projectkoios-rendering",
+    "projectkoios-integration-pybtex",
 ):
     assert core_requirement in requirements[package], package
+assert "projectkoios-integration-pybtex==0.0.0" in requirements[
+    "projectkoios-references"
+]
 assert {
     "projectkoios==0.2.1",
     "projectkoios-ingestion==0.0.0",
@@ -221,7 +251,7 @@ assert {
 } <= requirements["projectkoios-search"]
 assert distribution("pymongo").version == "4.10.1"
 print(
-    "Seven exact-source wheels preserve file ownership and co-install at "
+    "Eight exact-source wheels preserve file ownership and co-install at "
     f"Mothership {core_revision[:8]} and Workflow {workflow_revision[:8]}."
 )
 PY

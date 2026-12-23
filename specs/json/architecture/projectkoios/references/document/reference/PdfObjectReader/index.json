@@ -1,0 +1,20 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.pdf-object-reader",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "PdfObjectReader",
+  "sections": [
+    {
+      "title": "Read port",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The read port returns [verified PDF bytes](../PdfObjectContent/index.md) by exact SHA-256. The existing SHA-256 store resolves only its addressed `.pdf` object under its authorized local root and enforces the lower of the store limit and 50,000,000 buffered bytes. It does not change the streamed receipt interface or authorize a user to open any binding. See [Document references](../index.md)."
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

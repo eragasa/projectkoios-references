@@ -1,0 +1,45 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.structural-path-map",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-location structural path map",
+  "sections": [
+    {
+      "title": "Owners",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": ["Concern", "Owner"],
+          "rows": [
+            ["contract, processor, and page-text projection versions", "`reference/page/location/definition.py`"],
+            ["closed exact input evidence variants", "`reference/page/location/evidence.py`"],
+            ["closed path-free stored lineage variants", "`reference/page/location/lineage.py`"],
+            ["resource limits", "`reference/page/location/limits/definition.py`"],
+            ["locator failures", "`reference/page/location/error.py` and `limits/error.py`"],
+            ["status", "`reference/page/location/status.py`"],
+            ["tokenization and anchor values", "`reference/page/location/anchor.py` and `inventory.py`"],
+            ["locator/result identity derivation", "`reference/page/location/identity.py`"],
+            ["mandatory result limitations", "`reference/page/location/limitation.py`"],
+            ["exact evidence and page verification", "`reference/page/location/verification.py`"],
+            ["locator and result records", "`reference/page/location/locator.py` and `result.py`"],
+            ["projection request and action", "`reference/page/location/projection/`"],
+            ["matching request and action", "`reference/page/location/matching/`"],
+            ["tests", "`tests/projectkoios/ingestion/reference/page/location/`"]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The deleted root `reference_locator.py` and procedural validation facade remain absent. Current evidence is not converted into legacy evidence. The downstream claim-candidate projection imports the result, status, and exact legacy lineage leaf directly and rejects current lineage."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [{"type": "bullet_list", "items": ["[Owning package](index.md)"]}],
+      "sections": []
+    }
+  ]
+}

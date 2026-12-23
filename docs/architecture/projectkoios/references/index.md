@@ -19,14 +19,16 @@ manuscript use, rights clearance, or publication acceptance.
 
 ## Parallel document/reference adapters
 
-- [`pybtex_metadata_reader`](adapters/bibliography/pybtex_metadata_reader/index.md)
-  — PyBTeX implementation of the vendor-neutral display-metadata boundary.
+The optional `projectkoios-integration-pybtex` distribution is the sole Pybtex
+owner. References maps its immutable transfer values through the documented
+bibliography and document/reference boundaries.
+
 - [`document_reference_schema`](adapters/sql/sqlite/document_reference_schema/index.md)
   — executable empty SQLite schema.
 - [`document_reference_store`](adapters/sql/sqlite/document_reference_store/index.md)
   — idempotent collection, receipt, missing-query, and binding persistence.
-- [`sha256_pdf_object_store`](adapters/filesystem/sha256_pdf_object_store/index.md)
-  — bounded no-replace content-addressed PDF receipt.
+- [`local_pdf_object_store`](adapters/filesystem/local_pdf_object_store/index.md)
+  — bounded no-replace content-addressed PDF reads and writes.
 
 The focused operator contract remains in
 [`document-reference-operations.md`](../../../document-reference-operations.md).

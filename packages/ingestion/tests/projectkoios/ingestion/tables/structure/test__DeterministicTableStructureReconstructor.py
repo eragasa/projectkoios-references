@@ -316,19 +316,19 @@ def test__table_structure__retains_golden_identity_and_serialization() -> None:
 
     assert result.request_id == (
         "table-structure-input:sha256:"
-        "62b5c344de78a62f879eb2e96560d5eeafb3377938da48a083bacc3d80905e25"
+        "acede8d1f0b9d83a4fe8b04df3030af2ac10cae8bc9580711779b1447765d439"
     )
     assert result.result_id == (
         "table-structure-result:sha256:"
-        "4ba738e8fb3a56b4b6d299805f5447ca747821593987ae416536878f3c8d29c1"
+        "0441999032e7b3ef19079cf96219446a6f24a4900170cc913b5ffc54cae77af2"
     )
     assert tuple(item.structure_id for item in result.structures) == (
         "table-structure:sha256:"
-        "d7a255bde57caa74e5ad34eb197fa5ca3fec2f00d1146921e7af8fd2a565b983",
+        "da61742eb59825276336aea8d55cb13af33e3fb84831631f2c3cfc9ee06e09ac",
     )
     assert SHA256Verifier.verify(
         content=CanonicalJsonSerializer.serialize_text(result).encode(),
-        expected="c197689edf506ed989a40ccc7d908d33887f871e41b88ed1099be58c77c3f182",
+        expected="7f2e5bd484a883e0f909e9976f1c5dc55d4cd05f0ad81345526ebcff6ef6b3aa",
     )
 
 

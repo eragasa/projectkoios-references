@@ -26,6 +26,9 @@ from projectkoios.ingestion.reference.claim.status import (
 from projectkoios.ingestion.reference.evidence.error import (
     ReferenceEvidenceVerificationError,
 )
+from projectkoios.ingestion.reference.page.location.lineage import (
+    LegacyReferencePageLocationLineage,
+)
 from projectkoios.ingestion.reference.page.location.status import (
     ReferencePageLocatorStatus,
 )
@@ -63,10 +66,14 @@ class ReferenceClaimCandidateProjectionActionizer(
             raise ReferenceClaimCandidateVerificationError(
                 "a claim candidate requires a positive page match"
             )
+        lineage = locator_result.lineage
+        if type(lineage) is not LegacyReferencePageLocationLineage:
+            raise ReferenceClaimCandidateVerificationError(
+                "claim-candidate projection requires legacy locator lineage"
+            )
         if (
-            locator_result.reference_evidence_record_id != record.record_id
-            or locator_result.transcript_result_id
-            != record.transcript.result_id
+            lineage.reference_evidence_record_id != record.record_id
+            or lineage.transcript_result_id != record.transcript.result_id
         ):
             raise ReferenceClaimCandidateVerificationError(
                 "locator result does not match reference-evidence lineage"
@@ -78,7 +85,7 @@ class ReferenceClaimCandidateProjectionActionizer(
             locator_result_id=locator_result.result_id,
             source_blob_id=record.source.blob_id,
             source_content_sha256=record.source.content_sha256,
-            transcript_result_id=locator_result.transcript_result_id,
+            transcript_result_id=lineage.transcript_result_id,
             page_id=locator_result.page_id,
             page_index=locator_result.page_index,
             page_text_sha256=locator_result.page_text_sha256,
@@ -100,7 +107,7 @@ class ReferenceClaimCandidateProjectionActionizer(
             locator_result_id=locator_result.result_id,
             source_blob_id=record.source.blob_id,
             source_content_sha256=record.source.content_sha256,
-            transcript_result_id=locator_result.transcript_result_id,
+            transcript_result_id=lineage.transcript_result_id,
             page_id=locator_result.page_id,
             page_index=locator_result.page_index,
             page_text_sha256=locator_result.page_text_sha256,

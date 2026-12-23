@@ -1,0 +1,30 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.evidence",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-location evidence",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`evidence.py` owns the closed exact input union. `LegacyReferencePageLocationEvidence` binds one exact reusable `ReferenceEvidenceRecord` and `CleanTranscript`. `CurrentReferencePageLocationEvidence` binds one exact `PageProjectionPublicationLoadResult` and core `SemanticTranscript`. Constructors require exact owner types and never convert between variants."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": ["[Owning package](../index.md)"]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

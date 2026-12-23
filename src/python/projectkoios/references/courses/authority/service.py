@@ -13,7 +13,7 @@ from projectkoios.base import (
     DataObjectActionRequest,
     DataObjectActionResult,
 )
-from projectkoios.references.candidate_bibliography import (
+from projectkoios.references.bibliography.candidate import (
     CandidateBibliographyRenderResult,
 )
 from projectkoios.references.catalog import ReferenceCatalog

@@ -1,0 +1,184 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
+  "schema_version": 1,
+  "document_id": "projectkoios.tasks.references.semantic-document-prototype",
+  "document_version": "0.1.0",
+  "status": "Draft",
+  "title": "Manage the local semantic-document prototype",
+  "purpose": "Keep the non-shipping document prototype reviewable in this repository while Markdown remains the practical authoring format. Mature deterministic document records, bibliography aggregation, rendering, and repository-owned validation without claiming shared-core migration or publication authority.",
+  "source_materials": [
+    {
+      "source_id": "prototype-readme",
+      "role": "requirements_source",
+      "repository_path": "experimental/projectkoios/docs/README.md",
+      "sha256": "f60c3e870b3a6fe3c02f5f3c26877bb863508f7b69f6ab9125fc9ea18c6c7e4d",
+      "byte_count": 2274
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "manage-semantic-documents",
+      "title": "Manage the local semantic-document prototype",
+      "objective": "Coordinate the bounded prototype work while preserving plain Markdown authoring and non-shipping ownership.",
+      "inputs": [
+        "The local copied projectkoios.docs package and its experimental semantic records."
+      ],
+      "outputs": [
+        "A verified local document-management slice."
+      ],
+      "changes": [
+        "Track the content vocabulary, bibliography aggregation, and Markdown rendering as separately reviewable child tasks."
+      ],
+      "acceptance": [
+        "Every child task satisfies its local checks without publishing or migrating the prototype."
+      ],
+      "non_goals": [
+        "Migrating the prototype to projectkoios core.",
+        "Publishing a second projectkoios.docs owner.",
+        "Assembling multiple papers into a manuscript.",
+        "Defining a custom Markdown citation or footnote grammar."
+      ],
+      "value": "document-management",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "prototype-readme",
+          "source_label": "Current local prototype scope and ownership boundary"
+        }
+      ]
+    },
+    {
+      "task_id": "expand-content-vocabulary",
+      "title": "Expand the typed section content vocabulary",
+      "objective": "Represent the current repository's common document blocks without embedding rendering behavior.",
+      "inputs": [
+        "The copied paragraph, list, table, code, diagram, mathematics, proof, and section concepts."
+      ],
+      "outputs": [
+        "A closed bounded section-content vocabulary."
+      ],
+      "changes": [
+        "Add typed lists, tables, code blocks, diagrams, proofs, recursive sections, and optional local bibliographies."
+      ],
+      "acceptance": [
+        "The records round-trip through Project Koios serialization and generated JSON Schema.",
+        "No semantic content record owns Markdown, LaTeX, or web rendering."
+      ],
+      "non_goals": [
+        "Parsing arbitrary Markdown into a lossless semantic tree."
+      ],
+      "value": "semantic-contract",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "prototype-readme",
+          "source_label": "Declared semantic-record scope"
+        }
+      ]
+    },
+    {
+      "task_id": "aggregate-bibliographies",
+      "title": "Aggregate section bibliographies",
+      "objective": "Collect stable reference identities recursively without mutating source sections.",
+      "inputs": [
+        "The content vocabulary.",
+        "Documents whose sections may carry local bibliographies."
+      ],
+      "outputs": [
+        "One deterministic document-level bibliography inventory."
+      ],
+      "changes": [
+        "Deduplicate reference identities in first-document order while preserving the local section bibliographies."
+      ],
+      "acceptance": [
+        "Nested-section references are collected exactly once in stable order."
+      ],
+      "non_goals": [
+        "Resolving bibliography metadata conflicts across multiple papers.",
+        "Building a manuscript from multiple documents."
+      ],
+      "value": "reference-integrity",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "prototype-readme",
+          "source_label": "Bibliography ownership and rendering separation"
+        }
+      ]
+    },
+    {
+      "task_id": "render-markdown",
+      "title": "Render typed documents to Markdown",
+      "objective": "Derive deterministic Markdown while keeping canonical serialization and rendering separate.",
+      "inputs": [
+        "The content vocabulary.",
+        "The aggregated bibliography inventory."
+      ],
+      "outputs": [
+        "A deterministic Markdown document renderer.",
+        "A concrete core bibliography renderer with a candidate-bibliography specialization."
+      ],
+      "changes": [
+        "Render recursive sections, prose, mathematics, proofs, lists, tables, code, diagrams, tasks, citations, and bibliography footnotes.",
+        "Render semantic bibliographies as deterministic BibLaTeX without moving rendering methods onto authoritative values."
+      ],
+      "acceptance": [
+        "Renderer tests cover citation keys, locators, mathematics, and bibliography definitions.",
+        "CandidateBibliographyRenderer extends BibliographyRenderer and rejects ordinary Bibliography values.",
+        "Documents and bibliographies retain canonical serialization without owning presentation methods."
+      ],
+      "non_goals": [
+        "Implementing a custom Markdown authoring parser.",
+        "Rendering KaTeX directly from Python."
+      ],
+      "value": "rendering",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "prototype-readme",
+          "source_label": "Rendering boundary and Markdown authoring policy"
+        }
+      ]
+    }
+  ],
+  "decomposition_edges": [
+    {
+      "parent_task_id": "manage-semantic-documents",
+      "child_task_id": "expand-content-vocabulary",
+      "contribution": "Defines the semantic records managed by the prototype."
+    },
+    {
+      "parent_task_id": "manage-semantic-documents",
+      "child_task_id": "aggregate-bibliographies",
+      "contribution": "Provides document-local reference aggregation."
+    },
+    {
+      "parent_task_id": "manage-semantic-documents",
+      "child_task_id": "render-markdown",
+      "contribution": "Produces the practical repository authoring and review representation."
+    }
+  ],
+  "dependency_edges": [
+    {
+      "prerequisite_task_id": "expand-content-vocabulary",
+      "prerequisite_output": "A closed bounded section-content vocabulary.",
+      "dependent_task_id": "aggregate-bibliographies",
+      "dependent_input": "The content vocabulary.",
+      "rationale": "Bibliography aggregation traverses the recursive section vocabulary."
+    },
+    {
+      "prerequisite_task_id": "expand-content-vocabulary",
+      "prerequisite_output": "A closed bounded section-content vocabulary.",
+      "dependent_task_id": "render-markdown",
+      "dependent_input": "The content vocabulary.",
+      "rationale": "The renderer dispatches over the closed section-content vocabulary."
+    },
+    {
+      "prerequisite_task_id": "aggregate-bibliographies",
+      "prerequisite_output": "One deterministic document-level bibliography inventory.",
+      "dependent_task_id": "render-markdown",
+      "dependent_input": "The aggregated bibliography inventory.",
+      "rationale": "The Markdown renderer emits one stable footnote-definition inventory."
+    }
+  ]
+}

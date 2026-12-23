@@ -16,7 +16,7 @@ from projectkoios.base import (
     DataObjectActionResult,
     DataObjectModel,
 )
-from projectkoios.references.candidate_bibliography import (
+from projectkoios.references.bibliography.candidate import (
     CandidateBibliographyRenderedEntry,
     CandidateBibliographyRenderResult,
 )

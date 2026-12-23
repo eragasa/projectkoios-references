@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-from projectkoios.references.adapters.filesystem import (
-    sha256_pdf_object_store,
-)
+from projectkoios.references.adapters.filesystem import local_pdf_object_store
 from projectkoios.references.adapters.sql.sqlite import (
     document_reference_store,
 )
@@ -42,7 +40,7 @@ class SqliteSha256ReferenceDocumentProvisionBackend:
             raise TypeError("object_root must be an exact AuthorizedRoot")
         if type(repository) is not SqliteDocumentReferenceStore:
             raise TypeError("repository must be the exact SQLite backend")
-        objects = sha256_pdf_object_store.Sha256PdfObjectStore(
+        objects = local_pdf_object_store.LocalPdfObjectStore(
             root=object_root,
             max_pdf_bytes=max_pdf_bytes,
         )

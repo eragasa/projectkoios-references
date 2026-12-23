@@ -11,6 +11,7 @@ from projectkoios.ingestion import (
     DeterministicFigureCandidateDetector,
     DeterministicLayoutProcessor,
     DeterministicTableCandidateDetector,
+    EquationDetectionConfiguration,
     EquationDetectionResult,
     ExtractedBlock,
     ExtractedDocument,
@@ -81,7 +82,28 @@ pytest.importorskip("pymupdf")
 
 
 @cache
-def _pipeline(fixture_name: str):
+def _pipeline(
+    fixture_name: str,
+    *,
+    equation_configuration: EquationDetectionConfiguration | None = None,
+) -> tuple[
+    bytes, StructuredTranscriptionRequest, StructuredTranscriptionResult
+]:
+    """Build the real pipeline for a fixed PDF fixture.
+
+    Parameters
+    ----------
+    fixture_name
+        Basename of the checked-in PDF fixture.
+    equation_configuration
+        Explicit settings for replaying a historical run, or the current
+        defaults when omitted.
+
+    Returns
+    -------
+    tuple
+        Source bytes, the exact composer request, and the composer result.
+    """
     fixture = Path(__file__).parent / "fixtures" / "pdf" / f"{fixture_name}.pdf"
     payload = fixture.read_bytes()
     source = SourceDocument.from_bytes(
@@ -97,8 +119,12 @@ def _pipeline(fixture_name: str):
             document=document, layouts=layouts
         )
     )
+    configuration = equation_configuration or EquationDetectionConfiguration()
     equations = DeterministicEquationCandidateDetector(
-        region_renderer=PyMuPdfRegionRenderer()
+        configuration=configuration,
+        region_renderer=PyMuPdfRegionRenderer(
+            max_selections=configuration.max_candidates
+        ),
     ).detect(document, BytesIO(payload))
     table_detection = DeterministicTableCandidateDetector(
         region_renderer=PyMuPdfRegionRenderer(
@@ -319,13 +345,13 @@ def test__structured_transcription__derives_compact_artifact_inventory() -> (
             0,
         ),
         "equations": (
-            "transcription-input-artifact-inventory:sha256:1649a798027e1738178789ae7dcc03ec13bf0250a605f99abe31b8300b75724a",
+            "transcription-input-artifact-inventory:sha256:9ca69eb624e132a039083f8a0fa60f4c69f96c5d556b7111e72fb462999b06d6",
             2070,
             0,
             2070,
         ),
         "tables": (
-            "transcription-input-artifact-inventory:sha256:9a39733c16069714edd4f7c0a1494b67943b74578d5080c9f28f46237a895a18",
+            "transcription-input-artifact-inventory:sha256:d9d144840e64e470fe30240331d9a9c21447de8d718afb08c01b742b86730913",
             9101,
             0,
             9101,
@@ -338,8 +364,14 @@ def test__structured_transcription__derives_compact_artifact_inventory() -> (
         ),
     }
     inventories = {}
+    historical_equation_configuration = EquationDetectionConfiguration(
+        max_candidates=256
+    )
     for fixture_name, expected_values in expected.items():
-        _payload, request, _result = _pipeline(fixture_name)
+        _payload, request, _result = _pipeline(
+            fixture_name,
+            equation_configuration=historical_equation_configuration,
+        )
         inventory = TranscriptionInputArtifactInventory.derive(
             request.equation_detection_result,
             request.table_structure_result,
@@ -556,7 +588,12 @@ def test__structured_transcription__uses_action_family_base_objects() -> None:
 def test__structured_transcription__preserves_golden_identity_and_bytes() -> (
     None
 ):
-    _payload, request, result = _pipeline("born-digital-text")
+    _payload, request, result = _pipeline(
+        "born-digital-text",
+        equation_configuration=EquationDetectionConfiguration(
+            max_candidates=256
+        ),
+    )
 
     assert request.input_id == (
         "structured-transcription-input:sha256:"

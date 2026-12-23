@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.python.reader.service.reference-reader-service",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "ReferenceReaderService",
+  "sections": [
+    {
+      "title": "What callers get",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A Python caller lists a configured collection's bound references and opens a PDF by its exact binding ID. A list entry has the binding ID, citation key, entry type, title, authors, and year. It does not carry raw BibTeX, a filesystem path, or any approval or processing status."
+        },
+        {
+          "type": "paragraph",
+          "text": "Opening a PDF requires an existing binding in the same collection and a readable stored object whose bytes match that binding. The service does not search by filename or create an alias from the citation key. Unknown bindings, missing objects, invalid bytes, and unavailable storage remain different outcomes. It does not grant permission to send the file to a remote service."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematics](schematics.md)",
+            "[Implementation design](implementation.md)",
+            "[Python website design](../../../console/index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

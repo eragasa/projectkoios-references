@@ -17,14 +17,11 @@ from projectkoios.ingestion.cli import (
 from projectkoios.ingestion.equation_retrieval import (
     EquationRetrievalArtifact,
 )
-from projectkoios.ingestion.equations.detection import (
-    DeterministicEquationCandidateDetector,
-    EquationDetectionResult,
+from projectkoios.ingestion.equations.detection import EquationDetectionResult
+from projectkoios.ingestion.equations.pdf_detector import (
+    create_pdf_equation_detector,
 )
 from projectkoios.ingestion.json.canonical import CanonicalJsonSerializer
-from projectkoios.ingestion.pdf.adapters.pymupdf.rendering import (
-    PyMuPdfRegionRenderer,
-)
 from projectkoios.ingestion.pdf.batch.item import PdfBatchItem
 from projectkoios.ingestion.pdf.batch.json import PdfBatchPlanJsonContract
 from projectkoios.ingestion.pdf.batch.plan import PdfBatchPlan
@@ -243,9 +240,7 @@ def _derive(
     replayed_extraction = CanonicalJsonSerializer.project_object(extraction)
     if existing_extraction.get("document") != replayed_extraction["document"]:
         raise ValueError("raw extraction document changed after preflight")
-    detection = DeterministicEquationCandidateDetector(
-        region_renderer=PyMuPdfRegionRenderer()
-    ).detect(
+    detection = create_pdf_equation_detector().detect(
         extraction.document,
         BytesIO(payload),
     )

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.bibliography.bibliographyprocessingresult",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class BibliographyProcessingResult",
+  "sections": [
+    {"title": "Current contract", "blocks": [{"type": "paragraph", "text": "Core-serialized immutable result carrying correlated submitted-content identity, operator-asserted repository context, noncanonical entry projections, and bounded diagnostics. It does not verify repository provenance or apply or admit bibliography state."}], "sections": []},
+    {"title": "Source and verification", "blocks": [{"type": "bullet_list", "items": ["`src/python/projectkoios/references/bibliography/processing.py` owns the implementation.", "`tests/package/projectkoios/references/bibliography/test__BibliographyProcessing.py` verifies canonical round trips, request correlation, and result identity."]}], "sections": []},
+    {"title": "Navigation", "blocks": [{"type": "bullet_list", "items": ["[Bibliography module](../index.md)", "[Implementation](../implementation.md)"]}], "sections": []}
+  ]
+}

@@ -43,7 +43,7 @@ _FILE_FLAGS = (
     os.O_RDONLY | getattr(os, "O_CLOEXEC", 0) | getattr(os, "O_NOFOLLOW", 0)
 )
 _MAX_STREAMED_FILE_BYTES = 4_000_000_000
-_DEFAULT_READ_MAX_BYTES = 50_000_000
+MAX_BUFFERED_READ_BYTES = 50_000_000
 
 
 @final
@@ -269,7 +269,7 @@ class RootObservation:
         self,
         relative: str | PurePosixPath,
         *,
-        max_bytes: int = _DEFAULT_READ_MAX_BYTES,
+        max_bytes: int = MAX_BUFFERED_READ_BYTES,
     ) -> bytes:
         """Read one regular file through no-follow directory descriptors."""
         safe = validation.validate_relative_path(relative)
@@ -293,7 +293,7 @@ class RootObservation:
                 )
             if (
                 type(max_bytes) is not int
-                or not 0 <= max_bytes <= _DEFAULT_READ_MAX_BYTES
+                or not 0 <= max_bytes <= MAX_BUFFERED_READ_BYTES
             ):
                 raise ValueError(
                     "max_bytes must be a nonnegative integer within the "
@@ -342,7 +342,7 @@ class RootObservation:
         relative: str | PurePosixPath,
         *,
         encoding: str = "utf-8",
-        max_bytes: int = _DEFAULT_READ_MAX_BYTES,
+        max_bytes: int = MAX_BUFFERED_READ_BYTES,
     ) -> str:
         """Read and decode one confined regular file."""
         return self.read_bytes(relative, max_bytes=max_bytes).decode(encoding)

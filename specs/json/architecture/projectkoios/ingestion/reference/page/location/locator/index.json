@@ -1,0 +1,25 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.locator",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page locator",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`locator.py` owns the immutable request locator. It contains one path-free closed lineage variant, exact page identity/index, bounded semantic topic-anchor inventory, contract version, and its derived locator identity. It contains no evidence object, page text, path, credential, claim, acceptance, or publication state."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [{"type": "bullet_list", "items": ["[Owning package](../index.md)"]}],
+      "sections": []
+    }
+  ]
+}

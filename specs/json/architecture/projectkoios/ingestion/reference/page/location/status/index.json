@@ -1,0 +1,20 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.status",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-locator status",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [{"type": "paragraph", "text": "`status.py` owns the closed mechanical `match` and `no_match` result statuses. Status is derived only from whether the bounded matched anchor-identity inventory is nonempty and carries no acceptance or support authority."}],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [{"type": "bullet_list", "items": ["[Owning package](../index.md)"]}],
+      "sections": []
+    }
+  ]
+}
