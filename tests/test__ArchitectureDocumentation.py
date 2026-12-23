@@ -349,6 +349,33 @@ NAMED_INGESTION_ARCHITECTURE = (
     "pdf/artifacts",
     "pdf/artifacts/PdfExtractionArtifactBundle",
 )
+INGESTION_REFERENCE_PAGE_LOCATION_ARCHITECTURE = (
+    "anchor/index.md",
+    "definition/index.md",
+    "error/index.md",
+    "evidence/index.md",
+    "identity/index.md",
+    "inventory/index.md",
+    "implementation.md",
+    "index.md",
+    "limitation/index.md",
+    "limits/definition/index.md",
+    "limits/error/index.md",
+    "limits/index.md",
+    "lineage/index.md",
+    "locator/index.md",
+    "matching/actionizer/index.md",
+    "matching/index.md",
+    "matching/request/index.md",
+    "projection/actionizer/index.md",
+    "projection/index.md",
+    "projection/request/index.md",
+    "result/index.md",
+    "schematic.md",
+    "status/index.md",
+    "structural-path-map.md",
+    "verification/index.md",
+)
 
 
 # Build exact expectations rather than accepting arbitrary Markdown additions;
@@ -399,6 +426,10 @@ def _expected_documents() -> set[Path]:
             *NAMED_INGESTION_ARCHITECTURE,
         )
         for name in ("index.md", "schematics.md", "implementation.md")
+    )
+    expected.update(
+        ARCHITECTURE / "projectkoios/ingestion/reference/page/location" / name
+        for name in INGESTION_REFERENCE_PAGE_LOCATION_ARCHITECTURE
     )
     expected.update(
         ARCHITECTURE / module / name

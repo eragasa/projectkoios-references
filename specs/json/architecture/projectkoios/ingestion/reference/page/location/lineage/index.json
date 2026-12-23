@@ -1,0 +1,37 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.lineage",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-location lineage",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`lineage.py` owns the closed path-free stored union and discriminator. Legacy lineage retains exact reference-evidence and clean-transcript identities. Current lineage retains immutable receipt, publication, payload, source, Page Projection, enrichment, semantic transcript, and semantic document identities and digests. Operational load identity and the raw title are not stored as fields; the retained semantic identities transitively bind the opaque title used for that exact transcript. Every field is validated before it enters locator or result identity material."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Authority",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Lineage proves deterministic input correlation only. It does not grant source authorization, equivalence, rights, citation, scientific, structural, or publication authority."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {"type": "bullet_list", "items": ["[Owning package](../index.md)"]}
+      ],
+      "sections": []
+    }
+  ]
+}

@@ -58,6 +58,7 @@
             "[`projectkoios.references.adapters.filesystem.local_pdf_object_store`](projectkoios/references/adapters/filesystem/local_pdf_object_store/index.md)",
             "[`projectkoios.references.adapters.sql.sqlite.document_reference_schema`](projectkoios/references/adapters/sql/sqlite/document_reference_schema/index.md)",
             "[`projectkoios.references.adapters.sql.sqlite.document_reference_store`](projectkoios/references/adapters/sql/sqlite/document_reference_store/index.md)",
+            "[`projectkoios.ingestion.reference.page.location`](projectkoios/ingestion/reference/page/location/index.md)",
             "[Ingestion table rules at the PDF crop boundary](python/projectkoios/ingestion/tables/crop_rules/index.md)",
             "[Ingestion PDF raster footprints and source page bounds](python/projectkoios/ingestion/pdf/raster_geometry/index.md)",
             "[Ingestion PDF byte extraction](python/projectkoios/ingestion/pdf/artifacts/index.md)",

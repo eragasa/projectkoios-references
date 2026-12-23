@@ -9,10 +9,15 @@ class ReferencePageLocationLimitation(StrEnum):
     """One explicit limitation on mechanical page-location evidence."""
 
     AUTOMATED_UNREVIEWED = "automated_unreviewed"
+    NOT_CITATION_ACCEPTANCE = "not_citation_acceptance"
     NOT_CLAIM_SUPPORT = "not_claim_support"
     NOT_HUMAN_PROOFREAD = "not_human_proofread"
     NOT_PUBLICATION_SUITABLE = "not_publication_suitable"
+    NOT_RIGHTS_CLEARED = "not_rights_cleared"
     NOT_SCIENTIFICALLY_VALIDATED = "not_scientifically_validated"
+    NOT_SOURCE_AUTHORIZATION = "not_source_authorization"
+    NOT_SOURCE_EQUIVALENCE = "not_source_equivalence"
+    NOT_STRUCTURE_ACCEPTANCE = "not_structure_acceptance"
     PAGE_NAVIGATION_ONLY = "page_navigation_only"
 
 
@@ -28,10 +33,15 @@ class ReferencePageLocationLimitations:
             "_items",
             (
                 ReferencePageLocationLimitation.AUTOMATED_UNREVIEWED,
+                ReferencePageLocationLimitation.NOT_CITATION_ACCEPTANCE,
                 ReferencePageLocationLimitation.NOT_CLAIM_SUPPORT,
                 ReferencePageLocationLimitation.NOT_HUMAN_PROOFREAD,
                 ReferencePageLocationLimitation.NOT_PUBLICATION_SUITABLE,
+                ReferencePageLocationLimitation.NOT_RIGHTS_CLEARED,
                 ReferencePageLocationLimitation.NOT_SCIENTIFICALLY_VALIDATED,
+                ReferencePageLocationLimitation.NOT_SOURCE_AUTHORIZATION,
+                ReferencePageLocationLimitation.NOT_SOURCE_EQUIVALENCE,
+                ReferencePageLocationLimitation.NOT_STRUCTURE_ACCEPTANCE,
                 ReferencePageLocationLimitation.PAGE_NAVIGATION_ONLY,
             ),
         )

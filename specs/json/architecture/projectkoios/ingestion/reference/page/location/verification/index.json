@@ -1,0 +1,29 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.verification",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-location verification",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`ReferencePageEvidenceVerifier` verifies one exact closed evidence variant. Legacy verification requires reusable reference evidence and complete clean-transcript lineage agreement. Current verification recreates the expected semantic transcript from the exact immutable publication and opaque supplied title and requires complete equality."
+        },
+        {
+          "type": "paragraph",
+          "text": "For current evidence it selects exactly one physical Page Projection index and matching semantic section identity, excludes the generated section title, requires ordered creator-supported `Paragraph(Text)` content, joins values with one newline and no trailing separator, and requires equality with Page Projection block text. It enforces the locator page bound before returning transient in-memory page text."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [{"type": "bullet_list", "items": ["[Owning package](../index.md)"]}],
+      "sections": []
+    }
+  ]
+}

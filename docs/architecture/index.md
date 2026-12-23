@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.index`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `e81220c83901e0a1e6d326ec8a5bf5ce124c6e8c27bd5387a36d9ef630a5c48c`
+- Source SHA-256: `09e2826af52b307b21333c838e6abdbf222caafa94e5848b1baf15d45b827426`
 
 ## Coverage
 
@@ -43,6 +43,7 @@ The packaged `scripts` package remains outside the migrated slice.
 - [`projectkoios.references.adapters.filesystem.local_pdf_object_store`](projectkoios/references/adapters/filesystem/local_pdf_object_store/index.md)
 - [`projectkoios.references.adapters.sql.sqlite.document_reference_schema`](projectkoios/references/adapters/sql/sqlite/document_reference_schema/index.md)
 - [`projectkoios.references.adapters.sql.sqlite.document_reference_store`](projectkoios/references/adapters/sql/sqlite/document_reference_store/index.md)
+- [`projectkoios.ingestion.reference.page.location`](projectkoios/ingestion/reference/page/location/index.md)
 - [Ingestion table rules at the PDF crop boundary](python/projectkoios/ingestion/tables/crop_rules/index.md)
 - [Ingestion PDF raster footprints and source page bounds](python/projectkoios/ingestion/pdf/raster_geometry/index.md)
 - [Ingestion PDF byte extraction](python/projectkoios/ingestion/pdf/artifacts/index.md)

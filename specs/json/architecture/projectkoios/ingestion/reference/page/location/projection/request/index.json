@@ -1,0 +1,25 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.projection.request",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-locator projection request",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`ReferencePageLocatorProjectionRequest` binds exactly one closed current or legacy evidence variant, one nonnegative physical page index, and one bounded `ReferenceTopicAnchorInventory`. It rejects nullable or mixed lineage state and accepts no path, byte payload, source-version assertion, claim, or acceptance state."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [{"type": "bullet_list", "items": ["[Projection package](../index.md)", "[Owning package](../../index.md)"]}],
+      "sections": []
+    }
+  ]
+}

@@ -7,7 +7,7 @@ by `projectkoios-ingestion`.
 |---|---|---|
 | Canonical clean transcript and durable batch | [`clean-transcript.md`](clean-transcript.md) | Evidence-conservative projection, planning, publication, and offline verification |
 | `projectkoios.ingestion.reference-evidence` | [`reference-evidence.md`](reference-evidence.md#contract-metadata) | Source-bound extraction/transcript/audit evidence for external consumers |
-| `projectkoios.ingestion.reference-page-locator` | [`reference-page-locator.md`](reference-page-locator.md#contract-metadata) | Bounded whole-token page navigation over exact transcript evidence |
+| `projectkoios.ingestion.reference-page-locator` | [`reference-page-locator.md`](reference-page-locator.md#contract-metadata) | Bounded whole-token page navigation over closed current or legacy evidence lineage |
 | `projectkoios.ingestion.reference-claim-candidate` | [`reference-claim-candidate.md`](reference-claim-candidate.md#contract-metadata) | Payload-free claim-to-page candidate evidence requiring manual review |
 
 ## Owner-internal implementation candidates

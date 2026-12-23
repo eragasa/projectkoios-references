@@ -3,9 +3,10 @@
 from dataclasses import dataclass
 
 from projectkoios.base import DataObjectActionRequest
-from projectkoios.ingestion.clean_transcript import CleanTranscript
-from projectkoios.ingestion.reference.evidence.record import (
-    ReferenceEvidenceRecord,
+from projectkoios.ingestion.reference.page.location.evidence import (
+    CurrentReferencePageLocationEvidence,
+    LegacyReferencePageLocationEvidence,
+    ReferencePageLocationEvidence,
 )
 from projectkoios.ingestion.reference.page.location.locator import (
     ReferencePageLocator,
@@ -14,16 +15,16 @@ from projectkoios.ingestion.reference.page.location.locator import (
 
 @dataclass(frozen=True, slots=True)
 class ReferencePageLocationRequest(DataObjectActionRequest):
-    """Bind exact evidence, transcript, and one page locator."""
+    """Bind exact evidence and one path-free page locator."""
 
-    record: ReferenceEvidenceRecord
-    transcript: CleanTranscript
+    evidence: ReferencePageLocationEvidence
     locator: ReferencePageLocator
 
     def __post_init__(self) -> None:
-        if type(self.record) is not ReferenceEvidenceRecord:
-            raise TypeError("record must be ReferenceEvidenceRecord")
-        if type(self.transcript) is not CleanTranscript:
-            raise TypeError("transcript must be CleanTranscript")
+        if type(self.evidence) not in (
+            LegacyReferencePageLocationEvidence,
+            CurrentReferencePageLocationEvidence,
+        ):
+            raise TypeError("evidence has an unsupported exact type")
         if type(self.locator) is not ReferencePageLocator:
             raise TypeError("locator must be ReferencePageLocator")

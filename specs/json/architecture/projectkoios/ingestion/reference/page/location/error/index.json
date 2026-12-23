@@ -1,0 +1,20 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.error",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-location errors",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [{"type": "paragraph", "text": "`error.py` owns the base locator value error and exact-lineage verification failure. Resource-bound failures remain owned by `limits/error.py`."}],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [{"type": "bullet_list", "items": ["[Owning package](../index.md)", "[Limit errors](../limits/error/index.md)"]}],
+      "sections": []
+    }
+  ]
+}

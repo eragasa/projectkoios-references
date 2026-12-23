@@ -1,0 +1,20 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.inventory",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-location inventory",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [{"type": "paragraph", "text": "`inventory.py` owns sorted, unique, bounded topic-anchor and anchor-identity inventories and the complete matched/unmatched partition. It rejects normalized collisions and delegates whole-token matching to exact anchor values."}],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [{"type": "bullet_list", "items": ["[Owning package](../index.md)"]}],
+      "sections": []
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.identity",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-location identity",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`identity.py` owns bounded immutable locator and result identity derivations. Both require one exact lineage variant, validate the page identity grammar appropriate to that variant, and include the lineage discriminator and canonical lineage material. Result identity also binds the exact page-text projection version, digest, byte length, anchor partition, limitations, processor, and contract version."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [{"type": "bullet_list", "items": ["[Owning package](../index.md)"]}],
+      "sections": []
+    }
+  ]
+}

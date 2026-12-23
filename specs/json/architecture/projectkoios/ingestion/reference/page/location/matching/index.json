@@ -1,0 +1,20 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.matching",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-location matching",
+  "sections": [
+    {
+      "title": "Responsibility",
+      "blocks": [{"type": "paragraph", "text": "This package owns the immutable matching request and actionizer that re-verify one exact evidence variant and locator lineage, derive versioned bounded page text, partition whole-token topic anchors, and return one payload-free non-authorizing result."}],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [{"type": "bullet_list", "items": ["[Request](request/index.md)", "[Actionizer](actionizer/index.md)", "[Owning package](../index.md)"]}],
+      "sections": []
+    }
+  ]
+}

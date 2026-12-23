@@ -2,12 +2,14 @@
 
 import re
 from dataclasses import dataclass
+from typing import cast
 
 from projectkoios.ingestion.identity import stable_id
 from projectkoios.ingestion.reference.page.location.definition import (
     REFERENCE_LOCATOR_CONTRACT_VERSION,
     REFERENCE_LOCATOR_PROCESSOR_NAME,
     REFERENCE_LOCATOR_PROCESSOR_VERSION,
+    ReferencePageTextProjectionVersion,
 )
 from projectkoios.ingestion.reference.page.location.inventory import (
     ReferenceTopicAnchorIdentityInventory,
@@ -20,48 +22,57 @@ from projectkoios.ingestion.reference.page.location.limitation import (
 from projectkoios.ingestion.reference.page.location.limits.definition import (
     REFERENCE_LOCATOR_MAX_PAGE_CHARACTERS,
 )
+from projectkoios.ingestion.reference.page.location.lineage import (
+    CurrentReferencePageLocationLineage,
+    LegacyReferencePageLocationLineage,
+    ReferencePageLocationLineage,
+)
 from projectkoios.ingestion.reference.page.location.status import (
     ReferencePageLocatorStatus,
 )
 from projectkoios.ingestion.sha256.hash import SHA256Hash
 
-_REFERENCE_EVIDENCE_RECORD_ID_PATTERN = re.compile(
-    r"reference-evidence-record:sha256:[0-9a-f]{64}"
-)
-_TRANSCRIPT_RESULT_ID_PATTERN = re.compile(
-    r"clean-transcript-result:sha256:[0-9a-f]{64}"
-)
-_PAGE_ID_PATTERN = re.compile(r"clean-transcript-page:sha256:[0-9a-f]{64}")
-_LOCATOR_ID_PATTERN = re.compile(r"reference-page-locator:sha256:[0-9a-f]{64}")
+_LEGACY_PAGE_ID = re.compile(r"clean-transcript-page:sha256:[0-9a-f]{64}")
+_CURRENT_PAGE_ID = re.compile(r"page-projection-page:sha256:[0-9a-f]{64}")
+_LOCATOR_ID = re.compile(r"reference-page-locator:sha256:[0-9a-f]{64}")
+
+
+def _require_lineage(value: object) -> ReferencePageLocationLineage:
+    if type(value) not in (
+        LegacyReferencePageLocationLineage,
+        CurrentReferencePageLocationLineage,
+    ):
+        raise TypeError("lineage has an unsupported exact type")
+    return cast(ReferencePageLocationLineage, value)
+
+
+def _require_page_id(
+    *,
+    page_id: str,
+    lineage: ReferencePageLocationLineage,
+) -> None:
+    pattern = (
+        _LEGACY_PAGE_ID
+        if type(lineage) is LegacyReferencePageLocationLineage
+        else _CURRENT_PAGE_ID
+    )
+    if type(page_id) is not str or pattern.fullmatch(page_id) is None:
+        raise ValueError("page_id has an invalid identity grammar")
 
 
 @dataclass(frozen=True, slots=True)
 class ReferencePageLocatorIdentityDerivation:
     """Validated ordered input to one stable locator identity."""
 
-    reference_evidence_record_id: str
-    transcript_result_id: str
+    lineage: ReferencePageLocationLineage
     page_id: str
     page_index: int
     topic_anchors: ReferenceTopicAnchorInventory
     contract_version: str
 
     def __post_init__(self) -> None:
-        for name, value, pattern in (
-            (
-                "reference_evidence_record_id",
-                self.reference_evidence_record_id,
-                _REFERENCE_EVIDENCE_RECORD_ID_PATTERN,
-            ),
-            (
-                "transcript_result_id",
-                self.transcript_result_id,
-                _TRANSCRIPT_RESULT_ID_PATTERN,
-            ),
-            ("page_id", self.page_id, _PAGE_ID_PATTERN),
-        ):
-            if type(value) is not str or pattern.fullmatch(value) is None:
-                raise ValueError(f"{name} has an invalid identity grammar")
+        lineage = _require_lineage(self.lineage)
+        _require_page_id(page_id=self.page_id, lineage=lineage)
         if type(self.page_index) is not int or self.page_index < 0:
             raise ValueError("page_index must be a nonnegative built-in int")
         if type(self.topic_anchors) is not ReferenceTopicAnchorInventory:
@@ -76,8 +87,7 @@ class ReferencePageLocatorIdentityDerivation:
         """Return the stable locator identifier from validated values."""
         return stable_id(
             "reference-page-locator",
-            self.reference_evidence_record_id,
-            self.transcript_result_id,
+            *self.lineage.identity_material(),
             self.page_id,
             self.page_index,
             tuple(anchor.text for anchor in self.topic_anchors),
@@ -90,11 +100,11 @@ class ReferencePageLocatorResultIdentityDerivation:
     """Validated ordered input to one stable page-location result identity."""
 
     locator_id: str
-    reference_evidence_record_id: str
-    transcript_result_id: str
+    lineage: ReferencePageLocationLineage
     page_id: str
     page_index: int
     topic_anchor_identities: ReferenceTopicAnchorIdentityInventory
+    page_text_projection_version: ReferencePageTextProjectionVersion
     page_text_sha256: str
     page_text_utf8_byte_length: int
     matched_topic_anchor_identities: ReferenceTopicAnchorIdentityInventory
@@ -106,22 +116,12 @@ class ReferencePageLocatorResultIdentityDerivation:
     contract_version: str
 
     def __post_init__(self) -> None:
-        for name, value, pattern in (
-            ("locator_id", self.locator_id, _LOCATOR_ID_PATTERN),
-            (
-                "reference_evidence_record_id",
-                self.reference_evidence_record_id,
-                _REFERENCE_EVIDENCE_RECORD_ID_PATTERN,
-            ),
-            (
-                "transcript_result_id",
-                self.transcript_result_id,
-                _TRANSCRIPT_RESULT_ID_PATTERN,
-            ),
-            ("page_id", self.page_id, _PAGE_ID_PATTERN),
+        if type(self.locator_id) is not str or (
+            _LOCATOR_ID.fullmatch(self.locator_id) is None
         ):
-            if type(value) is not str or pattern.fullmatch(value) is None:
-                raise ValueError(f"{name} has an invalid identity grammar")
+            raise ValueError("locator_id has an invalid identity grammar")
+        lineage = _require_lineage(self.lineage)
+        _require_page_id(page_id=self.page_id, lineage=lineage)
         if type(self.page_index) is not int or self.page_index < 0:
             raise ValueError("page_index must be a nonnegative built-in int")
         ReferenceTopicAnchorMatch(
@@ -129,6 +129,20 @@ class ReferencePageLocatorResultIdentityDerivation:
             matched_identities=self.matched_topic_anchor_identities,
             unmatched_identities=self.unmatched_topic_anchor_identities,
         )
+        expected_projection_version = (
+            ReferencePageTextProjectionVersion.LEGACY_CLEAN_TRANSCRIPT_V1
+            if type(lineage) is LegacyReferencePageLocationLineage
+            else (
+                ReferencePageTextProjectionVersion.CURRENT_SEMANTIC_TRANSCRIPT_V1
+            )
+        )
+        if (
+            self.page_text_projection_version
+            is not expected_projection_version
+        ):
+            raise ValueError(
+                "page text projection version differs from lineage"
+            )
         if not SHA256Hash.is_canonical(self.page_text_sha256):
             raise ValueError("page_text_sha256 must be 64 lowercase hex")
         if (
@@ -164,11 +178,11 @@ class ReferencePageLocatorResultIdentityDerivation:
         return stable_id(
             "reference-page-locator-result",
             self.locator_id,
-            self.reference_evidence_record_id,
-            self.transcript_result_id,
+            *self.lineage.identity_material(),
             self.page_id,
             self.page_index,
             tuple(self.topic_anchor_identities),
+            self.page_text_projection_version,
             self.page_text_sha256,
             self.page_text_utf8_byte_length,
             tuple(self.matched_topic_anchor_identities),

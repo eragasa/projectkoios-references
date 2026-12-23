@@ -1,0 +1,20 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.limits.definition",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-location limit definitions",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [{"type": "paragraph", "text": "`limits/definition.py` owns the fixed maximum page characters, anchor alternatives, anchor characters, and normalized tokens per alternative. Every public tokenization and matching path enforces the applicable bound."}],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [{"type": "bullet_list", "items": ["[Limits package](../index.md)", "[Owning package](../../index.md)"]}],
+      "sections": []
+    }
+  ]
+}

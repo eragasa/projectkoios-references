@@ -1,0 +1,62 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-location implementation",
+  "sections": [
+    {
+      "title": "Closed evidence and lineage",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Projection and matching requests carry an exact `LegacyReferencePageLocationEvidence` or `CurrentReferencePageLocationEvidence`. The verifier produces the corresponding path-free `LegacyReferencePageLocationLineage` or `CurrentReferencePageLocationLineage`. The current lineage retains immutable receipt, publication, payload, source, Page Projection, enrichment, semantic transcript, and semantic document identities. Operational load request/result identity and the raw title are not stored as lineage fields, but the retained semantic identities transitively bind the opaque title used to create that exact transcript."
+        },
+        {
+          "type": "paragraph",
+          "text": "The current verifier recreates the semantic transcript from the exact publication and opaque supplied title and requires complete equality. It selects one physical Page Projection index and matching semantic section identity, excludes the generated section title, joins ordered paragraph text with one newline, and requires equality with Page Projection block text. The projection version is retained in the result."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Actions",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    E[Closed exact evidence] --> PR[Locator projection request]\n    PR --> PA[Locator projection actionizer]\n    PA --> L[ReferencePageLocator]\n    E --> MR[Page location request]\n    L --> MR\n    MR --> MA[Page location actionizer]\n    MA --> R[Payload-free locator result]"
+        },
+        {
+          "type": "paragraph",
+          "text": "Both locator and result identities include the lineage discriminator and canonical identity material. Matching uses bounded Unicode whole-token phrase partitioning. Current results are rejected by the legacy claim-candidate projection until that separate Proposed contract has an approved current-lineage migration."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Authority",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A positive match is page navigation only. It does not establish source authority, source equivalence, citation acceptance, structure acceptance, claim support, rights clearance, scientific validity, proofreading, or publication suitability. References owns source authorization and locator acceptance."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module index](index.md)",
+            "[Schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

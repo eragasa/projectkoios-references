@@ -14,15 +14,17 @@ from projectkoios.ingestion.reference.page.location.identity import (
 from projectkoios.ingestion.reference.page.location.inventory import (
     ReferenceTopicAnchorInventory,
 )
+from projectkoios.ingestion.reference.page.location.lineage import (
+    ReferencePageLocationLineage,
+)
 
 
 @dataclass(frozen=True, slots=True)
 class ReferencePageLocator(AbstractDataObjectActionResult):
-    """Identify one exact transcript page and bounded topic alternatives."""
+    """Identify one exact evidence page and bounded topic alternatives."""
 
     locator_id: str
-    reference_evidence_record_id: str
-    transcript_result_id: str
+    lineage: ReferencePageLocationLineage
     page_id: str
     page_index: int
     topic_anchor_alternatives: ReferenceTopicAnchorInventory
@@ -39,8 +41,7 @@ class ReferencePageLocator(AbstractDataObjectActionResult):
                 "topic anchors must be ReferenceTopicAnchorInventory"
             )
         expected = ReferencePageLocatorIdentityDerivation(
-            reference_evidence_record_id=self.reference_evidence_record_id,
-            transcript_result_id=self.transcript_result_id,
+            lineage=self.lineage,
             page_id=self.page_id,
             page_index=self.page_index,
             topic_anchors=self.topic_anchor_alternatives,

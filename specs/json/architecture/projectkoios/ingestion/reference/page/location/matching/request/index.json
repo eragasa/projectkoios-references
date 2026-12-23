@@ -1,0 +1,25 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.ingestion.architecture.reference.page.location.matching.request",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference page-location matching request",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`ReferencePageLocationRequest` binds exactly one closed current or legacy evidence variant and one `ReferencePageLocator`. Matching re-verifies the supplied evidence and requires exact equality with the locator's stored lineage before any anchor partitioning."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [{"type": "bullet_list", "items": ["[Matching package](../index.md)", "[Owning package](../../index.md)"]}],
+      "sections": []
+    }
+  ]
+}
