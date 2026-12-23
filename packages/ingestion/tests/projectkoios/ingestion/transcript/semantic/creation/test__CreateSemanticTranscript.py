@@ -1,4 +1,4 @@
-"""Tests for pure current-evidence semantic-transcript projection."""
+"""Tests for pure current-evidence semantic-transcript creation."""
 
 from dataclasses import replace
 from pathlib import Path
@@ -71,8 +71,10 @@ from projectkoios.ingestion.page.projection.publication.status import (
 )
 from projectkoios.ingestion.sha256.fingerprinter import SHA256Fingerprinter
 from projectkoios.ingestion.sha256.hash import SHA256Hash
-from projectkoios.ingestion.transcript.semantic.projection.projector import (
-    SemanticTranscriptProjector,
+from projectkoios.ingestion.transcript.semantic.creation import (
+    create_semantic_transcript,
+)
+from projectkoios.ingestion.transcript.semantic.creation.runtime import (
     derive_semantic_transcript_limitations,
 )
 
@@ -158,7 +160,7 @@ def _load_publication(
     )
 
 
-def test__semantic_transcript_projector__projects_exact_current_evidence(
+def test__create_semantic_transcript__uses_exact_current_evidence(
     tmp_path: Path,
 ) -> None:
     publication = _load_publication(
@@ -166,7 +168,7 @@ def test__semantic_transcript_projector__projects_exact_current_evidence(
         text="Exact native transcript paragraph.",
     )
 
-    transcript = SemanticTranscriptProjector().project(
+    transcript = create_semantic_transcript(
         publication=publication,
         title="Verified reference title",
     )
@@ -194,25 +196,33 @@ def test__semantic_transcript_projector__projects_exact_current_evidence(
     assert SemanticTranscript.from_json(transcript.to_json()) == transcript
 
 
-def test__semantic_transcript_projector__is_deterministic_and_binds_title(
+def test__create_semantic_transcript__is_deterministic_and_binds_title(
     tmp_path: Path,
 ) -> None:
     publication = _load_publication(
         root=tmp_path,
         text="Deterministic transcript paragraph.",
     )
-    projector = SemanticTranscriptProjector()
 
-    first = projector.project(publication=publication, title="Title A")
-    replay = projector.project(publication=publication, title="Title A")
-    changed = projector.project(publication=publication, title="Title B")
+    first = create_semantic_transcript(
+        publication=publication,
+        title="Title A",
+    )
+    replay = create_semantic_transcript(
+        publication=publication,
+        title="Title A",
+    )
+    changed = create_semantic_transcript(
+        publication=publication,
+        title="Title B",
+    )
 
     assert replay == first
     assert replay.to_json() == first.to_json()
     assert changed.transcript_identity != first.transcript_identity
 
 
-def test__semantic_transcript_projector__retains_upstream_diagnostics(
+def test__create_semantic_transcript__retains_upstream_diagnostics(
     tmp_path: Path,
 ) -> None:
     publication = _load_publication(
@@ -277,19 +287,18 @@ def test__semantic_transcript_projector__retains_upstream_diagnostics(
     )
 
 
-def test__semantic_transcript_projector__requires_exact_inputs(
+def test__create_semantic_transcript__requires_exact_inputs(
     tmp_path: Path,
 ) -> None:
     publication = _load_publication(
         root=tmp_path,
         text="Typed transcript paragraph.",
     )
-    projector = SemanticTranscriptProjector()
 
     with pytest.raises(TypeError, match="PageProjectionPublicationLoadResult"):
-        projector.project(
+        create_semantic_transcript(
             publication=cast(PageProjectionPublicationLoadResult, object()),
             title="Title",
         )
     with pytest.raises(ValueError, match="title must be non-empty"):
-        projector.project(publication=publication, title="   ")
+        create_semantic_transcript(publication=publication, title="   ")

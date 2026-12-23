@@ -15,9 +15,9 @@ by `projectkoios-ingestion`.
 [`reading-readiness.md`](reading-readiness.md) documents an implemented
 owner-internal candidate for explicit document/note scope and
 machine-observed native/OCR/mathematical limitations.
-[`semantic-transcript-projection.md`](semantic-transcript-projection.md)
-documents the implemented pure projection from an exact immutable current
-page-projection publication to the core `SemanticTranscript` contract. These
+[`semantic-transcript-creation.md`](semantic-transcript-creation.md)
+documents the implemented pure creation of the core `SemanticTranscript` from
+an exact immutable current page-projection publication. These
 candidates are not part of the stable proposal/accepted-contract table above,
 are not registered in the cross-repository catalog, and do not establish
 release, acceptance, or consumer adoption.

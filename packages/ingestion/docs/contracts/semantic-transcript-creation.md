@@ -1,19 +1,19 @@
-# Semantic transcript projection
+# Semantic transcript creation
 
 ## Status and ownership
 
 **Lifecycle status:** owner-internal implemented contract candidate.
 
-Ingestion owns the pure projection from one exact immutable current
-page-projection publication into the core
-`projectkoios.docs.semantic.transcript.SemanticTranscript` contract. Core owns
-the output model and wire schema. References owns source verification and the
-explicit title supplied at the projection boundary. This candidate does not
+Ingestion owns the pure creation of one core
+`projectkoios.docs.semantic.transcript.SemanticTranscript` from one exact
+immutable current page-projection publication. Core owns the output model and
+wire schema. References owns source verification and the
+explicit title supplied at the creation boundary. This candidate does not
 accept a reference, review transcript content, or authorize downstream use.
 
 ## Input
 
-`SemanticTranscriptProjector.project()` requires:
+`create_semantic_transcript()` requires:
 
 - one exact `PageProjectionPublicationLoadResult`, whose constructor has
   already verified the immutable receipt, private payload, current
@@ -21,12 +21,13 @@ accept a reference, review transcript content, or authorize downstream use.
   byte verification; and
 - one nonempty owner-supplied title.
 
-The projector performs no I/O and accepts no path, source bytes, locator,
-credential, claim identity, acceptance state, or publication decision.
+The creation function performs no I/O and accepts no path, source bytes,
+locator, credential, claim identity, acceptance state, or publication
+decision.
 
-## Projection
+## Creation
 
-The current v1 projection:
+The current v1 creation:
 
 - represents the complete published physical-page inventory as one semantic
   transcript;
@@ -38,7 +39,7 @@ The current v1 projection:
   references, permits the same exact span to support multiple paragraphs, and
   records transcript-level provenance in unique first-occurrence order;
 - binds transcript identity to publication, Page Projection, enrichment,
-  title, projector, version, and contract identities; and
+  title, implementation, version, and contract identities; and
 - requires exact `SemanticTranscript` JSON replay before returning.
 
 The semantic source identity is the current reading source identity. Private
@@ -47,8 +48,9 @@ path-free summaries contain identities, counts, status, and limitations only.
 
 ## Completeness and limitations
 
-The projector always sets `complete=false`. It preserves explicit limitations
-for machine-only processing, unestablished text completeness, absent reviewed
+The creation function always sets `complete=false`. It preserves explicit
+limitations for machine-only processing, unestablished text completeness,
+absent reviewed
 heading/table/figure/equation semantics, extraction warning codes,
 reading-evidence limitation codes, bounded diagnostics for consumed enrichment
 warning or limitation records, and all Page Projection non-authority
