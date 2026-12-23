@@ -17,8 +17,12 @@ owner-internal candidate for explicit document/note scope and
 machine-observed native/OCR/mathematical limitations.
 [`semantic-transcript-creation.md`](semantic-transcript-creation.md)
 documents the implemented pure creation of the core `SemanticTranscript` from
-an exact immutable current page-projection publication. These
-candidates are not part of the stable proposal/accepted-contract table above,
+an exact immutable current page-projection publication.
+[`textbook-table-of-contents-transcript-derivation.md`](textbook-table-of-contents-transcript-derivation.md)
+documents bounded derivation of a semantic transcript containing observed
+textbook units, chapters, major sections, and appendices from exact TOC
+evidence. These candidates are not
+part of the stable proposal/accepted-contract table above,
 are not registered in the cross-repository catalog, and do not establish
 release, acceptance, or consumer adoption.
 

@@ -154,6 +154,10 @@ jobs:
           from projectkoios.ingestion.page.projection.publication.result import (
               PageProjectionPublicationResult,
           )
+          from projectkoios.ingestion.textbooks.contents.derivation import (
+              TableOfContentsTranscriptDerivationError,
+              TableOfContentsTranscriptDeriver,
+          )
           assert ReferenceClaimCandidate is not None
           assert AbstractDataObject is not None
           assert InventoryIdentity is not None
@@ -171,6 +175,8 @@ jobs:
           assert PageProjectionPublicationReadResult is not None
           assert PageProjectionPublicationRequest is not None
           assert PageProjectionPublicationResult is not None
+          assert TableOfContentsTranscriptDerivationError is not None
+          assert TableOfContentsTranscriptDeriver is not None
 
           required_modules = (
               "projectkoios.ingestion.artifact.managed.inventory",
@@ -225,6 +231,7 @@ jobs:
               "projectkoios.ingestion.articles.structure.validation.input",
               "projectkoios.ingestion.documents.structure.analyzer",
               "projectkoios.ingestion.textbooks.structure.analyzer.base",
+              "projectkoios.ingestion.textbooks.contents.derivation",
               "projectkoios.ingestion.figures.relevance.cache.identity",
               "projectkoios.ingestion.figures.relevance.confidence",
               "projectkoios.ingestion.figures.relevance.configuration",
@@ -513,6 +520,7 @@ jobs:
               "projectkoios.ingestion.storage.extraction.selected_recovery",
               "projectkoios.ingestion.article_structure",
               "projectkoios.ingestion.articles.structure.analyzer",
+              "projectkoios.ingestion.transcript.semantic.structure",
               "projectkoios.ingestion.figure_relevance",
               "projectkoios.ingestion.figure_relevance_processor",
               "projectkoios.ingestion.ocr._geometry",
