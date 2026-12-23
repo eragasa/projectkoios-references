@@ -15,12 +15,39 @@ from projectkoios.ingestion.sha256.fingerprinter import SHA256Fingerprinter
 
 
 class _FakeCropBox:
+    x0 = 0.0
+    y0 = 0.0
+    x1 = 612.0
+    y1 = 792.0
     width = 612.0
     height = 792.0
 
 
+class _FakeRect:
+    width = 612.0
+    height = 792.0
+
+
+class _EndpointSubtractedCropBox:
+    x0 = 0.00002
+    y0 = 0.0
+    x1 = 612.0
+    y1 = 792.0
+    width = 611.99998
+    height = 792.0
+
+
+class _FakeMediaBox:
+    x0 = 0.0
+    y0 = 0.0
+    x1 = 612.0
+    y1 = 792.0
+
+
 class _FakePage:
     cropbox = _FakeCropBox()
+    mediabox = _FakeMediaBox()
+    rect = _FakeRect()
     rotation = 0
 
     def __init__(self, blocks: list[dict[str, object]]) -> None:
@@ -114,6 +141,34 @@ def test__pymupdf__invalid_image_box_is_warned_and_preserved() -> None:
     )
     assert image.warning_ids == (warning.warning_id,)
     assert extracted.warning_ids == (warning.warning_id,)
+
+
+def test__pymupdf__retains_full_page_raster_at_backend_edge_precision() -> None:
+    source = _source()
+    page = _FakePage(
+        [
+            {
+                "type": 1,
+                "bbox": (0.0, 0.0, 612.0, 792.0),
+                "image": b"full-page-raster",
+                "ext": "png",
+            }
+        ]
+    )
+    page.cropbox = _EndpointSubtractedCropBox()
+    extractor = AdapterPyMuPdfExtractor(low_text_character_threshold=0)
+
+    extracted, warnings = extractor._extract_page(source, page, 0)
+
+    assert (extracted.width, extracted.height) == (612.0, 792.0)
+    assert extracted.blocks[0].source_spans[0].bounding_box == (
+        0.0,
+        0.0,
+        612.0,
+        792.0,
+    )
+    assert extracted.blocks[0].warning_ids == ()
+    assert warnings == ()
 
 
 def test__pymupdf__preserves_outside_page_image_without_geometry() -> None:

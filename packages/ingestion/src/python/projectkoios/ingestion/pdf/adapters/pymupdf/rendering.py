@@ -11,6 +11,9 @@ from projectkoios.ingestion.models import BoundingBox
 from projectkoios.ingestion.pdf.adapters.errors import (
     PdfDependencyUnavailableError,
 )
+from projectkoios.ingestion.pdf.adapters.pymupdf.coordinates import (
+    unrotated_cropbox_dimensions,
+)
 from projectkoios.ingestion.pdf.models import (
     PIXEL_ROUNDING_CONVENTION,
     PageRegionSelection,
@@ -47,7 +50,7 @@ class PyMuPdfRegionRenderer(PdfRegionRenderer):
     """Render explicitly selected PDF pages or regions through PyMuPDF."""
 
     name = "pymupdf-region-renderer"
-    version = "1"
+    version = "2"
     backend_name = "pymupdf"
 
     @classmethod
@@ -121,7 +124,7 @@ class PyMuPdfRegionRenderer(PdfRegionRenderer):
     ) -> tuple[float, float]:
         page: Any = self._state(document).document.load_page(page_index)
         try:
-            return (float(page.cropbox.width), float(page.cropbox.height))
+            return unrotated_cropbox_dimensions(page)
         finally:
             page = None
 
@@ -162,14 +165,10 @@ class PyMuPdfRegionRenderer(PdfRegionRenderer):
                 requested_display_rect,
                 effective_display_rect,
             )
+            page_width, page_height = unrotated_cropbox_dimensions(page)
             effective_source_box = page_crop_intersection(
                 raster=raster_source_box,
-                page=(
-                    0.0,
-                    0.0,
-                    float(page.cropbox.width),
-                    float(page.cropbox.height),
-                ),
+                page=(0.0, 0.0, page_width, page_height),
             )
             rounding = (
                 CROP_BOUND_PIXEL_ROUNDING

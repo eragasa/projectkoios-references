@@ -134,6 +134,46 @@ def test__pymupdf_extractor__emits_content_addressed_image_reference() -> None:
     assert serialized_block["asset_media_type"] == "image/png"
 
 
+def test__pymupdf_extractor__retains_full_crop_raster_geometry() -> None:
+    image = pymupdf.Pixmap(
+        pymupdf.csRGB,
+        pymupdf.IRect(0, 0, 4, 4),
+        False,
+    )
+    image.clear_with(0x336699)
+    document = pymupdf.open()
+    page = document.new_page(width=612, height=792)
+    page.set_cropbox(
+        pymupdf.Rect(
+            10.799209594726562,
+            9.36004638671875,
+            596.8787841796875,
+            714.95947265625,
+        )
+    )
+    expected_width = float(page.rect.width)
+    expected_height = float(page.rect.height)
+    assert float(page.cropbox.width) < expected_width
+    page.insert_image(page.rect, stream=image.tobytes("png"))
+    content = document.tobytes()
+    document.close()
+
+    result = _extract(content, low_text_character_threshold=0)
+    extracted_page = result.document.pages[0]
+
+    assert (extracted_page.width, extracted_page.height) == (
+        expected_width,
+        expected_height,
+    )
+    assert extracted_page.blocks[0].source_spans[0].bounding_box == (
+        0.0,
+        0.0,
+        expected_width,
+        expected_height,
+    )
+    assert result.warnings == ()
+
+
 def test__pymupdf_extractor__identifies_jpeg_image_media_type() -> None:
     image = pymupdf.Pixmap(
         pymupdf.csRGB,
@@ -237,7 +277,7 @@ def test__pymupdf_extractor__keeps_native_order_without_layout_warning() -> (
     ]
     assert result.warnings == ()
     assert result.document.pages[0].warning_ids == ()
-    assert result.manifest.extractor_version.startswith("4+pymupdf.")
+    assert result.manifest.extractor_version.startswith("5+pymupdf.")
 
 
 def test__pymupdf_extractor__extracts_immutable_toc_evidence() -> None:
@@ -277,7 +317,7 @@ def test__pymupdf_extractor__extracts_immutable_toc_evidence() -> None:
         entries[0].title = "Changed"  # type: ignore[misc]
 
 
-def test__pymupdf_extractor__version_four_misses_version_three_cache() -> None:
+def test__pymupdf_extractor__version_five_misses_version_four_cache() -> None:
     content = _fixture_pdf(blank_page=False)
     source = _source(content)
     extractor = PyMuPdfExtractor(low_text_character_threshold=0)
@@ -288,14 +328,14 @@ def test__pymupdf_extractor__version_four_misses_version_three_cache() -> None:
         extractor_name=extractor.name,
         extractor_version=(
             current.manifest.extractor_version.replace(
-                "4+pymupdf.", "3+pymupdf.", 1
+                "5+pymupdf.", "4+pymupdf.", 1
             )
         ),
         configuration_digest=extractor.configuration_digest,
         contract_version="2.1",
     )
 
-    assert current.manifest.extractor_version.startswith("4+pymupdf.")
+    assert current.manifest.extractor_version.startswith("5+pymupdf.")
     assert current.manifest.cache_key != old_key
     assert current.manifest.contract_version == "2.2"
 

@@ -345,13 +345,13 @@ def test__structured_transcription__derives_compact_artifact_inventory() -> (
             0,
         ),
         "equations": (
-            "transcription-input-artifact-inventory:sha256:1649a798027e1738178789ae7dcc03ec13bf0250a605f99abe31b8300b75724a",
+            "transcription-input-artifact-inventory:sha256:9ca69eb624e132a039083f8a0fa60f4c69f96c5d556b7111e72fb462999b06d6",
             2070,
             0,
             2070,
         ),
         "tables": (
-            "transcription-input-artifact-inventory:sha256:9a39733c16069714edd4f7c0a1494b67943b74578d5080c9f28f46237a895a18",
+            "transcription-input-artifact-inventory:sha256:d9d144840e64e470fe30240331d9a9c21447de8d718afb08c01b742b86730913",
             9101,
             0,
             9101,
