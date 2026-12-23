@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
 import json
 import sys
 from collections.abc import Awaitable, Callable
@@ -46,6 +47,16 @@ class _MismatchedProcessor(BibliographyProcessor):
             bibliography_text="@misc{Other, title={Other}}\n",
         )
         return ReferencesBibliographyProcessor().process(request=other)
+
+
+class _BrokenProcessor(BibliographyProcessor):
+    def process(
+        self,
+        *,
+        request: BibliographyProcessingRequest,
+    ) -> BibliographyProcessingResult:
+        del request
+        raise TypeError("private implementation failure")
 
 
 def _app(
@@ -185,6 +196,29 @@ class TestBibliographyProcessingHttp:
             "Higham1988",
         )
         assert content == result.to_json()
+
+    def test_preserves_a_utf8_bom_in_content_identity(
+        self,
+        tmp_path: Path,
+    ) -> None:
+        bibliography = "\ufeff@misc{Bom, title={BOM}}\n"
+
+        status, _, content = _post(
+            _app(tmp_path),
+            {
+                "repository_id": "physkit",
+                "source_path": "references.bib",
+                "bibliography_text": bibliography,
+            },
+        )
+
+        assert status == 200
+        result = BibliographyProcessingResult.from_json(content)
+        expected = bibliography.encode("utf-8")
+        assert result.bibliography_byte_size == len(expected)
+        assert (
+            result.bibliography_sha256 == hashlib.sha256(expected).hexdigest()
+        )
 
     def test_invalid_bibliography_is_sanitized(self, tmp_path: Path) -> None:
         status, headers, content = _post(
@@ -351,6 +385,26 @@ class TestBibliographyProcessingHttp:
         assert json.loads(content) == {
             "detail": "bibliography_processor_unavailable"
         }
+
+    def test_processor_type_error_is_sanitized_as_unavailable(
+        self,
+        tmp_path: Path,
+    ) -> None:
+        status, headers, content = _post(
+            _app(tmp_path, processor=_BrokenProcessor()),
+            {
+                "repository_id": "physkit",
+                "source_path": "references.bib",
+                "bibliography_text": _BIBLIOGRAPHY,
+            },
+        )
+
+        assert status == 503
+        assert headers["cache-control"] == "no-store"
+        assert json.loads(content) == {
+            "detail": "bibliography_processor_unavailable"
+        }
+        assert b"private implementation failure" not in content
 
     def test_mismatched_processor_result_fails_closed(
         self,

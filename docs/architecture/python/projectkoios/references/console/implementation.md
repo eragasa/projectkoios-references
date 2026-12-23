@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.python.console.implementation`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `2a9a58ef7151fa08ad988ba6ab58f1a1c59c165075d6bd5fd65b51bf360b48b4`
+- Source SHA-256: `866d04e288dccd440007fed8bdafd76afe0aac92de549c5e47fa22e18ad23675`
 
 ## Code placement
 
@@ -25,7 +25,7 @@
 - Binding: the recorded citation-to-PDF link. The current catalog permits only one binding for a citekey or PDF. Collection membership determines where that binding is visible; it neither creates a new binding nor starts processing.
 - Processing run: saved work identified by the exact PDF and processing profile. Acquiring the PDF before it is bound, binding it later, or viewing the binding in another eligible collection does not create another run. Completion here is neither a reviewed layout nor a clean transcript.
 - Browser status: a read-only view of the selected binding and the latest `ProcessingJobStatus`, not a new job record or a liveness check.
-- Bibliography processing: an exact UTF-8 source request and deterministic core-serialized result. It produces observations, proposed noncanonical candidates, and diagnostics but no catalog admission or apply intent.
+- Bibliography processing: exact UTF-8 content plus operator-asserted repository context and a deterministic core-serialized result. It produces observations, proposed noncanonical candidates with every identifier considered by diagnostics, and diagnostics but no repository-provenance claim, catalog admission, or apply intent.
 
 ## Status and error handling
 
@@ -33,7 +33,7 @@ The workflow accepts an existing exact binding or a successful verified receipt 
 
 Extraction is saved before layout; layout is saved before equations. Equation detection saves candidates and retrieval records, not a clean transcript. `LocalProcessingStatusStore` atomically publishes bounded `ProcessingJobStatus` records containing only a job ID, stage, state, revision, UTC time, checked counts, and a safe error. The app projects the selected binding ID, not a path or raw PDF digest. Counts are unknown until a stage publishes. A stopped process may leave its last running status; a failed or interrupted run is not silently overwritten or resumed in this slice.
 
-POST `/api/bibliographies/process` accepts bounded repository context and a bounded base64 projection of exact UTF-8 bibliography bytes, rejects oversized or malformed input before owner processing, and returns exact `BibliographyProcessingResult.to_json()` bytes with no-store caching. Owner validation failures are sanitized to 422 and unavailable processing to 503.
+POST `/api/bibliographies/process` accepts bounded operator-asserted repository context and a bounded base64 projection of exact UTF-8 bibliography bytes, rejects oversized or malformed input before owner processing, and returns exact `BibliographyProcessingResult.to_json()` bytes with no-store caching. Known owner validation failures are sanitized to 422; unexpected processor failures, including implementation `TypeError`, are sanitized as unavailable processing with 503.
 
 GET `/api/reader/bindings/{binding_id}/processing` and `/api/reader/bindings/{binding_id}/processing/events` use the same status fields. The stream sends the latest full status immediately, then changes and quiet-period keepalives. It does not start or stop work. Unknown bindings return 404, corrupt status returns 502, and unavailable configured services return 503.
 

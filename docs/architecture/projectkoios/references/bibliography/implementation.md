@@ -9,13 +9,13 @@
 - Architecture ID: `projectkoios.references.architecture.bibliography.implementation`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `e1f5f7a053b5e34d0301978b8cd0ba1010f9b0c86232d3fa2383a47d254737e5`
+- Source SHA-256: `58bf82ade5706f70227cd7b0e76ec5f0434ef571a9403cbbddf84fe6946328e0`
 
 ## Implementation
 
 `load_bibliography()` authorizes and reads one bounded local source. `observe_bibliography_bytes()` separates exact-byte owner behavior from local filesystem access. The shared `projectkoios.integration.pybtex` parser converts text into immutable, vendor-neutral bibliography values. References then creates source observations and proposed candidates without transferring acceptance authority.
 
-`ReferencesBibliographyProcessor` composes exact-byte observation behind the nominal `BibliographyProcessor` boundary and returns core-serialized `BaseTypedRecord` request, entry, diagnostic, and result records. Closed `StrWireEnum` values keep candidate status and diagnostics bounded. Stable request and result identities are hashes of the core typed mapping strategy, and result construction verifies request correlation. The result deliberately omits admission and application state.
+`ReferencesBibliographyProcessor` composes exact-byte observation behind the nominal `BibliographyProcessor` boundary and returns core-serialized `BaseTypedRecord` request, entry, diagnostic, and result records. Repository identifier, source path, and source revision are explicitly asserted context and are not repository-provenance evidence. Entry projections expose every DOI, ISBN, URL, and e-print value considered by identifier diagnostics. Closed `StrWireEnum` values keep candidate status and diagnostics bounded. Stable request and result identities are hashes of the core typed mapping strategy, and result construction verifies request correlation. The result deliberately omits admission and application state.
 
 Candidate rendering parses one exact source observation through the same shared integration, applies the References-owned rendering contract, and emits private, noncanonical drafting bytes. Candidate export unions exact rendered entries and preserves provenance. Citation bindings connect exact target entries to source observations without accepting or publishing a reference.
 

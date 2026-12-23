@@ -9,13 +9,13 @@
 - Architecture ID: `projectkoios.references.architecture.typescript.console.components.bibliography-workspace.schematics`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `5576899c668850680bd450a4584c49290e4a2f3c153d1155e5f0d6446ddf6fed`
+- Source SHA-256: `1ef7b7986005bbaffa014528e18158f9a695c4fa98f37f5ca4aabf94aadd1d6f`
 
 ## Injected processing flow
 
 ```mermaid
 flowchart LR
-    Operator[Repository source context and bibliography text] --> Workspace[BibliographyWorkspace]
+    Operator[Asserted repository context and exact bibliography text] --> Workspace[BibliographyWorkspace]
     Workspace --> Port[BibliographyProcessor]
     Port --> Local[Local HTTP adapter now]
     Port -. replace .-> Future[Future API adapter]

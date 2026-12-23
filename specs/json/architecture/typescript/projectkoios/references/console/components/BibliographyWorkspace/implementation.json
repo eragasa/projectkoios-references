@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The workspace displays source digest, noncanonical candidate records, and bounded diagnostics. It exposes no acceptance, catalog import, or apply action. A future API adapter may replace the local transport without changing component behavior or moving References authority into the browser."
+          "text": "The workspace displays the submitted-content digest, explicitly asserted repository context, noncanonical candidate records, every DOI, ISBN, URL, and e-print considered by diagnostics, and bounded diagnostics. It preserves accepted UTF-8 bytes including a leading BOM. It exposes no repository-verification, acceptance, catalog import, or apply action. A future API adapter may replace the local transport without changing component behavior or moving References authority into the browser."
         }
       ],
       "sections": []

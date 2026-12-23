@@ -33,7 +33,7 @@ from projectkoios.serialization.typed_values import SerializableValue
 BIBLIOGRAPHY_PROCESSING_CONTRACT_ID = (
     "projectkoios.references.bibliography-processing"
 )
-BIBLIOGRAPHY_PROCESSING_CONTRACT_VERSION = "0.1.0"
+BIBLIOGRAPHY_PROCESSING_CONTRACT_VERSION = "0.2.0"
 BIBLIOGRAPHY_PROCESSING_SCHEMA_VERSION = 1
 BIBLIOGRAPHY_PROCESSING_MAX_ENTRIES = 10_000
 BIBLIOGRAPHY_PROCESSING_MAX_TEXT_BYTES = 65_536
@@ -72,7 +72,7 @@ class BibliographyProcessingRequest(
     DataObjectActionRequest,
     BaseTypedRecord,
 ):
-    """Carry one exact repository bibliography without filesystem authority."""
+    """Carry exact bibliography text with asserted repository context."""
 
     repository_id: str
     source_path: str
@@ -242,6 +242,9 @@ class BibliographyProcessingEntry(DataObjectModel, BaseTypedRecord):
     authors: tuple[str, ...]
     year: str | None
     doi: str | None
+    isbn: str | None
+    url: str | None
+    eprint: str | None
     observation_id: str
     candidate_id: str
     status: BibliographyCandidateStatus = (
@@ -254,7 +257,7 @@ class BibliographyProcessingEntry(DataObjectModel, BaseTypedRecord):
             raise BibliographyProcessingError("entry index is invalid")
         validate_citekey(self.citekey, field="bibliography entry citekey")
         _bounded_text(self.entry_type, field_name="entry_type")
-        for field_name in ("title", "year", "doi"):
+        for field_name in ("title", "year", "doi", "isbn", "url", "eprint"):
             value = getattr(self, field_name)
             if value is not None:
                 _bounded_text(value, field_name=field_name)
@@ -270,10 +273,13 @@ class BibliographyProcessingEntry(DataObjectModel, BaseTypedRecord):
             "citekey": self.citekey,
             "doi": self.doi,
             "entry_index": self.entry_index,
+            "eprint": self.eprint,
             "entry_type": self.entry_type,
+            "isbn": self.isbn,
             "observation_id": self.observation_id,
             "status": self.status.to_wire(),
             "title": self.title,
+            "url": self.url,
             "year": self.year,
         }
 
@@ -291,9 +297,12 @@ class BibliographyProcessingEntry(DataObjectModel, BaseTypedRecord):
                 "doi",
                 "entry_index",
                 "entry_type",
+                "eprint",
+                "isbn",
                 "observation_id",
                 "status",
                 "title",
+                "url",
                 "year",
             },
             label="bibliography processing entry",
@@ -307,6 +316,9 @@ class BibliographyProcessingEntry(DataObjectModel, BaseTypedRecord):
             authors=tuple(_string(value) for value in authors),
             year=_optional_string(values["year"]),
             doi=_optional_string(values["doi"]),
+            isbn=_optional_string(values["isbn"]),
+            url=_optional_string(values["url"]),
+            eprint=_optional_string(values["eprint"]),
             observation_id=_string(values["observation_id"]),
             candidate_id=_string(values["candidate_id"]),
             status=BibliographyCandidateStatus.from_wire(
@@ -538,6 +550,9 @@ class ReferencesBibliographyProcessor(BibliographyProcessor):
                 authors=candidate.authors,
                 year=candidate.year,
                 doi=candidate.doi,
+                isbn=candidate.isbn,
+                url=candidate.url,
+                eprint=candidate.eprint,
                 observation_id=observation.observation_id,
                 candidate_id=candidate.candidate_id,
             )
@@ -551,23 +566,8 @@ class ReferencesBibliographyProcessor(BibliographyProcessor):
             sorted(
                 (
                     diagnostic
-                    for entry, candidate in zip(
-                        entries,
-                        observed.candidates,
-                        strict=True,
-                    )
-                    for diagnostic in _diagnostics_for(
-                        entry=entry,
-                        has_identifier=any(
-                            value is not None
-                            for value in (
-                                candidate.doi,
-                                candidate.isbn,
-                                candidate.url,
-                                candidate.eprint,
-                            )
-                        ),
-                    )
+                    for entry in entries
+                    for diagnostic in _diagnostics_for(entry=entry)
                 ),
                 key=lambda item: (item.entry_index, item.code.to_wire()),
             )
@@ -589,7 +589,6 @@ class ReferencesBibliographyProcessor(BibliographyProcessor):
 def _diagnostics_for(
     *,
     entry: BibliographyProcessingEntry,
-    has_identifier: bool,
 ) -> tuple[BibliographyProcessingDiagnostic, ...]:
     diagnostics: list[BibliographyProcessingDiagnostic] = []
     checks = (
@@ -609,7 +608,7 @@ def _diagnostics_for(
             "No publication year was observed.",
         ),
         (
-            not has_identifier,
+            not any((entry.doi, entry.isbn, entry.url, entry.eprint)),
             BibliographyDiagnosticCode.MISSING_IDENTIFIER,
             "No DOI, ISBN, URL, or e-print identifier was observed.",
         ),

@@ -65,6 +65,14 @@ class TestBibliographyProcessing:
         assert result.bibliography_sha256 == (
             "6e66256c993712a2423596dfc82976cf51af06f119838b6e3a486d20f0266f19"
         )
+        assert request.request_id == (
+            "bibliography-processing-request:sha256:"
+            "c9451a96c5721c89b567517efedc1e5bac04b926adfbb002b713f3183c032cbc"
+        )
+        assert result.result_id == (
+            "bibliography-processing-result:sha256:"
+            "ece0cceb6d4cf3b806b5933b65c5be55ba667e838cfd4d729b62a304b6d8469a"
+        )
         assert tuple(entry.citekey for entry in result.entries) == (
             "padbergHoffmann2015",
         )
@@ -123,6 +131,31 @@ class TestBibliographyProcessing:
         assert result.entries[0].status is (
             BibliographyCandidateStatus.PROPOSED_NONCANONICAL
         )
+
+    def test_projects_every_identifier_used_by_identifier_diagnostics(
+        self,
+    ) -> None:
+        request = BibliographyProcessingRequest(
+            repository_id="physkit",
+            source_path="references.bib",
+            bibliography_text=(
+                "@misc{Identifiers, title={Identifiers}, "
+                "isbn={978-0-00-000000-0}, "
+                "url={https://example.invalid/reference}, "
+                "eprint={2401.00001}}\n"
+            ),
+        )
+
+        result = ReferencesBibliographyProcessor().process(request=request)
+        entry = result.entries[0]
+
+        assert entry.doi is None
+        assert entry.isbn == "978-0-00-000000-0"
+        assert entry.url == "https://example.invalid/reference"
+        assert entry.eprint == "2401.00001"
+        assert "missing-identifier" not in {
+            item.code.to_wire() for item in result.diagnostics
+        }
 
     def test_source_revision_rejects_non_utf8_text(self) -> None:
         with pytest.raises(

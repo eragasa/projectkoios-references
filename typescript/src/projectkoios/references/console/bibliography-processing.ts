@@ -18,6 +18,9 @@ export interface BibliographyProcessingEntry {
   readonly authors: CoreTuple<string>;
   readonly year: string | null;
   readonly doi: string | null;
+  readonly isbn: string | null;
+  readonly url: string | null;
+  readonly eprint: string | null;
   readonly observation_id: string;
   readonly candidate_id: string;
   readonly status: "proposed-noncanonical";
@@ -38,7 +41,7 @@ export interface BibliographyProcessingDiagnostic {
 export interface BibliographyProcessingResult {
   readonly schema_version: 1;
   readonly contract_id: "projectkoios.references.bibliography-processing";
-  readonly contract_version: "0.1.0";
+  readonly contract_version: "0.2.0";
   readonly request_id: string;
   readonly result_id: string;
   readonly repository_id: string;
@@ -64,7 +67,7 @@ export interface BibliographyHttpTransportOptions {
 }
 
 const CONTRACT_ID = "projectkoios.references.bibliography-processing";
-const CONTRACT_VERSION = "0.1.0";
+const CONTRACT_VERSION = "0.2.0";
 const MAX_BIBLIOGRAPHY_BYTES = 50_000_000;
 const MAX_ENTRIES = 10_000;
 const MAX_TEXT_BYTES = 65_536;
@@ -304,9 +307,12 @@ function isEntry(value: unknown): value is BibliographyProcessingEntry {
       "doi",
       "entry_index",
       "entry_type",
+      "eprint",
+      "isbn",
       "observation_id",
       "status",
       "title",
+      "url",
       "year",
     ]) &&
     typeof value.entry_index === "number" &&
@@ -324,6 +330,9 @@ function isEntry(value: unknown): value is BibliographyProcessingEntry {
     ) &&
     isOptionalBoundedText(value.year) &&
     isOptionalBoundedText(value.doi) &&
+    isOptionalBoundedText(value.isbn) &&
+    isOptionalBoundedText(value.url) &&
+    isOptionalBoundedText(value.eprint) &&
     isContentId(value.observation_id, "bibliography-observation") &&
     isContentId(value.candidate_id, "reference-candidate") &&
     value.status === "proposed-noncanonical"

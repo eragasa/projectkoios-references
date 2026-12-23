@@ -59,7 +59,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Imports and content processing retain exact source bytes and produce observations, noncanonical candidates, stable identities, and bounded review diagnostics. `BibliographyProcessor` is the injected console boundary; the local adapter composes the same owner behavior without filesystem or catalog mutation. Rendering and export remain private drafting operations. Exact bindings associate citation targets with source observations. None of these operations accepts a reference, grants rights, or authorizes publication."
+          "text": "Imports and content processing retain exact source bytes and produce observations, noncanonical candidates, stable identities, and bounded review diagnostics. `BibliographyProcessor` is the injected console boundary; its repository identifier, path, and revision are operator-asserted context, not verified repository provenance. The local adapter composes the same owner behavior without filesystem or catalog mutation. Rendering and export remain private drafting operations. Exact bindings associate citation targets with source observations. None of these operations accepts a reference, grants rights, or authorizes publication."
         }
       ],
       "sections": []

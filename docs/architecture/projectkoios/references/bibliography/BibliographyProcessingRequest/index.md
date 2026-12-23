@@ -9,11 +9,11 @@
 - Architecture ID: `projectkoios.references.architecture.bibliography.bibliographyprocessingrequest`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `3f71c48b529b1a6b4e7a3937b4316685bf995fdd0100c7eee9622294cf7497da`
+- Source SHA-256: `16d9888d4e7d3dc1fdba60c55d5ad4bd71764ef42d090837372fb7e5b6e623a0`
 
 ## Current contract
 
-Core-serialized immutable request carrying exact UTF-8 bibliography content and bounded repository source context without filesystem authority.
+Core-serialized immutable request carrying exact UTF-8 bibliography content and bounded operator-asserted repository context without filesystem authority or repository-provenance verification.
 
 ## Source and verification
 

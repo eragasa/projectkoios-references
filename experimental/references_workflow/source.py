@@ -518,7 +518,8 @@ def bibliography_processing_workflow() -> Workflow:
         outcome=BIBLIOGRAPHY_RESULT,
         route=TaskMethodRouteKind.EFFECTFUL,
         objective=(
-            "Process one exact repository bibliography into a deterministic "
+            "Process one exact bibliography with asserted repository context "
+            "into a deterministic "
             "non-authoritative result reference."
         ),
     )

@@ -2,7 +2,7 @@
   "bibliography_byte_size": 145,
   "bibliography_sha256": "96183ceb0b2841d3b1723c2aa02f97e4e07b6a712e0ec331dd774a61c47d2838",
   "contract_id": "projectkoios.references.bibliography-processing",
-  "contract_version": "0.1.0",
+  "contract_version": "0.2.0",
   "diagnostics": {
     "__projectkoios_type__": "tuple",
     "items": []
@@ -23,17 +23,20 @@
         "doi": "10.1063/1.1747632",
         "entry_index": 0,
         "entry_type": "article",
+        "eprint": null,
+        "isbn": null,
         "observation_id": "bibliography-observation:sha256:9af361a33d586c447970b7b971b4674069099c066987260d49f6d6bf8c2b981c",
         "status": "proposed-noncanonical",
         "title": "On the Non-Orthogonality Problem",
+        "url": null,
         "year": "1950"
       }
     ]
   },
   "parser_identity": "pybtex@0.26.1",
   "repository_id": "ksdft2effmass",
-  "request_id": "bibliography-processing-request:sha256:48d83df948358225138fd23e0a8cf5566061a473c0c3898a96d30b66af449b86",
-  "result_id": "bibliography-processing-result:sha256:43f838c2e3d2224b75bc67f34a65ba6fbae8a0ffaa932fe0dc69c0bea51afbdb",
+  "request_id": "bibliography-processing-request:sha256:654c0e6bd1dbd4107c1409fd51aa4f23c5cc061d94b4bc036ec1f0567b9fb65a",
+  "result_id": "bibliography-processing-result:sha256:4b7263fcf9a420cbbc70e706681648305c86367e0a108749266c0e4b3b02615e",
   "schema_version": 1,
   "source_path": "references.bib",
   "source_revision": "\ufeffmain\u007f"

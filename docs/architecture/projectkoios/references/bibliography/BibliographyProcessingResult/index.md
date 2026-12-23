@@ -9,11 +9,11 @@
 - Architecture ID: `projectkoios.references.architecture.bibliography.bibliographyprocessingresult`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `f655a26d7ba2a0690203e64a5a2bd3ff4250ca2eb192ff6d36cc4b9b5740057f`
+- Source SHA-256: `d9ce561bb70364dfe8c69abfa5403af146cf71b637e0ac21b940b93a1bb9c2c8`
 
 ## Current contract
 
-Core-serialized immutable result carrying correlated deterministic source identity, noncanonical entry projections, and bounded diagnostics. It does not apply or admit bibliography state.
+Core-serialized immutable result carrying correlated submitted-content identity, operator-asserted repository context, noncanonical entry projections, and bounded diagnostics. It does not verify repository provenance or apply or admit bibliography state.
 
 ## Source and verification
 

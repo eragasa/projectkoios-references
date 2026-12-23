@@ -9,11 +9,11 @@
 - Architecture ID: `projectkoios.references.architecture.bibliography.bibliographyprocessingentry`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `1ab46c106ba841c13a77760afd55c41173e505722add8baa40ca59dbac973a37`
+- Source SHA-256: `1934dde8f7a92d680605fcc0f7065ca2aaf9c552aaceb521a76a604bb07bfd07`
 
 ## Current contract
 
-Core-serialized immutable projection of one observation and one noncanonical candidate for console display. It carries no admission or application flag.
+Core-serialized immutable projection of one observation and one noncanonical candidate for console display. It carries title, authorship, year, and every DOI, ISBN, URL, or e-print identifier considered by processing diagnostics, but no admission or application flag.
 
 ## Source and verification
 

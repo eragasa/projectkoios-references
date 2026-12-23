@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.typescript.console.implementation`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `f79d4adfeaf81941a726151807ab6ecfbfef334bb4ee633596c2a23839886261`
+- Source SHA-256: `b2548826081b9ced13407dd8f94a043c083b5cc32762cece1781e40136fddc56`
 
 ## Package boundaries
 
@@ -21,7 +21,7 @@
 
 ## Presentation
 
-- Bibliography workspace: collect source context and exact bibliography text, then display source digest, noncanonical candidates, and bounded diagnostics. Do not expose admission or apply controls.
+- Bibliography workspace: collect operator-asserted repository context and exact bibliography text, then display the submitted-content digest, asserted path and revision, noncanonical candidates, all identifiers considered by diagnostics, and bounded diagnostics. Do not imply repository verification or expose admission or apply controls.
 - Reader: display the selected revision and passage in the app, and offer the exact source separately for verification. Keep recorded citations separate from suggestions and missing links.
 - Ingestion activity: subscribe through the transport module for the selected binding. Display verification, extraction, and layout as separate steps. Show a page count only when the server supplies one. Lay out ambiguity and job failures separately from completed extraction.
 - Pi panel (later): show the passage to be attached and submit only the explicitly allowed fields to the server. Do not read arbitrary PDFs, choose job paths, or contact a model provider directly.

@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.references.reference-console`
 - Document version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `243b92b51ecb608256e88b15cc7310e5304cf84a6b2b6d44eb792a77ee1e0b1f`
+- Source SHA-256: `9b797e6e16492022592067a69fe6bc018e3692b778720c65e1577db0b5402267`
 
 ## Purpose
 
@@ -29,6 +29,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | `pdf-extraction` | specs/json/architecture/python/projectkoios/ingestion/pdf/artifacts/index.json | `357f9ba71bc3491a3aa46504979a477677451247e09abc289a7de92802b08cbe` | 1656 |
 | `layout-analysis` | specs/json/architecture/python/projectkoios/ingestion/layout/contracts/DeterministicLayoutProcessor/index.json | `f910568ea8ba5fbb986680f031de1ecdf9911c06e907b88d3d4755b78ee0500b` | 1955 |
 | `saved-ingestion-results` | docs/ingestion-reference-evidence.md | `0b104082ed532f90773a76c1c6fa4eee406877a7746b665603ee4b72e1c5e66d` | 6641 |
+| `reference-authority-convention` | docs/reference-object-convention.md | `3302888315719547fb1ba4c85cdad0ae234379f390fedd8beb39b8f05a90c804` | 3053 |
 
 ## Tasks
 
@@ -201,6 +202,46 @@ Read one physical PDF page through its exact collection binding without starting
 
 - PDF download, normalized reading order, annotation, or claiming a clean transcript.
 
+### `process-bibliography` — Preview an asserted repository bibliography without admission
+
+Let an operator submit exact UTF-8 bibliography bytes with explicitly asserted repository context and inspect deterministic noncanonical candidate projections without verifying repository provenance or changing catalog state.
+
+- Value: `integrity`
+- Estimated size: `medium`
+- Requirements bindings: `reference-authority-convention` (Imported and normalized records remain noncanonical until a separate actor-provenanced promotion decision.)
+
+#### Inputs
+
+- Exact UTF-8 bibliography bytes selected or entered by the operator.
+- Operator-asserted repository identifier, repository-relative source path, and optional source revision.
+- The References authority convention that imports and normalization produce noncanonical candidates only.
+
+#### Outputs
+
+- A reusable References bibliography processor, bounded local HTTP adapter, and browser workspace that expose exact content identity, candidate metadata, and review diagnostics without admission authority.
+- Canonical owner request and result references suitable for bounded workflow intent and outcome payloads without carrying bibliography bytes or source capabilities.
+
+#### Changes
+
+- Keep repository identifier, path, and revision explicitly labeled as operator assertions. Hash and correlate the submitted bytes, but do not claim that the processor verified Git membership, revision reachability, or filesystem provenance.
+- Project DOI, ISBN, URL, and e-print identifiers used by review diagnostics so the browser can display the evidence supporting an identifier conclusion.
+- Preserve every accepted UTF-8 byte sequence, including a leading BOM, through file selection and bounded base64 transport. Reject malformed or oversized input before owner processing.
+- Classify known invalid bibliography input as a sanitized client error and unexpected processor failures as sanitized service unavailability.
+- Carry only canonical owner request and result content references through the workflow model. Do not place source bytes, paths, URLs, credentials, or capabilities in workflow tokens.
+
+#### Acceptance
+
+- Python canonically round-trips the owner request and result records. TypeScript validates a Python-produced versioned result mapping and independently recomputes request and result correlation identities across its bounded HTTP projection.
+- An ISBN-, URL-, or e-print-only entry exposes that identifier and does not produce a contradictory missing-identifier diagnostic.
+- A BOM-prefixed UTF-8 bibliography selected in the browser reaches owner processing with the BOM included in its byte count and digest.
+- The workspace labels repository context as asserted and shows the asserted path and revision beside the submitted content digest.
+- A processor TypeError is returned as sanitized service unavailability, while known malformed bibliography input remains a sanitized client error.
+- Tests prove that processing and workflow admission neither accept a reference nor apply catalog or repository state.
+
+#### Non-goals
+
+- Verifying Git provenance, reading arbitrary repository paths, accepting or publishing candidates, applying repository edits, deploying a remote API, or granting source access through workflow references.
+
 ### `add-in-page-pi` — Connect the existing Pi harness to the References reader
 
 Let the user ask Pi about the selected passage and use approved reference and ingestion operations from the same page.
@@ -241,6 +282,7 @@ Let the user ask Pi about the selected passage and use approved reference and in
 | `build-reference-console` | `save-ingestion-progress` | Provides independent processing and a saved latest job status. |
 | `build-reference-console` | `show-live-progress` | Displays saved status and live changes in the local site. |
 | `build-reference-console` | `read-saved-pdf-pages` | Opens saved native text and layout warnings for an individually approved binding. |
+| `build-reference-console` | `process-bibliography` | Adds bounded exact-byte bibliography preview without repository verification or catalog admission. |
 | `build-reference-console` | `add-in-page-pi` | Adds chat and permitted actions alongside the source. |
 
 ## Dependencies

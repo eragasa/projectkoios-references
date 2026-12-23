@@ -295,13 +295,13 @@ def create_app(
                 detail="bibliography_invalid",
                 headers=_NO_STORE,
             ) from None
-        except BibLaTeXImportError, BibliographyProcessingError, TypeError:
+        except BibLaTeXImportError, BibliographyProcessingError:
             raise HTTPException(
                 status_code=422,
                 detail="bibliography_invalid",
                 headers=_NO_STORE,
             ) from None
-        except OSError, ValueError:
+        except OSError, TypeError, ValueError:
             raise HTTPException(
                 status_code=503,
                 detail="bibliography_processor_unavailable",

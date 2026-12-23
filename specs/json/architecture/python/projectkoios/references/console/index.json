@@ -11,7 +11,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The whole local website lives in this workspace. Its first shared processing capability accepts exact repository bibliography text through a bounded loopback route and invokes an injected References `BibliographyProcessor`. The deterministic result contains source identity, noncanonical entry projections, and diagnostics without catalog mutation. The reusable collection-scoped document reader and Ingestion-owned saved processing status remain separately implemented."
+          "text": "The whole local website lives in this workspace. Its first shared processing capability accepts exact bibliography text with operator-asserted repository context through a bounded loopback route and invokes an injected References `BibliographyProcessor`. The deterministic result contains submitted-content identity, asserted source context, noncanonical entry projections, and diagnostics without repository verification or catalog mutation. The reusable collection-scoped document reader and Ingestion-owned saved processing status remain separately implemented."
         },
         {
           "type": "paragraph",

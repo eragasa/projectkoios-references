@@ -6,7 +6,7 @@
   "status": "Draft",
   "title": "Class BibliographyProcessingRequest",
   "sections": [
-    {"title": "Current contract", "blocks": [{"type": "paragraph", "text": "Core-serialized immutable request carrying exact UTF-8 bibliography content and bounded repository source context without filesystem authority."}], "sections": []},
+    {"title": "Current contract", "blocks": [{"type": "paragraph", "text": "Core-serialized immutable request carrying exact UTF-8 bibliography content and bounded operator-asserted repository context without filesystem authority or repository-provenance verification."}], "sections": []},
     {"title": "Source and verification", "blocks": [{"type": "bullet_list", "items": ["`src/python/projectkoios/references/bibliography/processing.py` owns the implementation.", "`tests/package/projectkoios/references/bibliography/test__BibliographyProcessing.py` verifies canonical round trips, bounds, and deterministic request identity."]}], "sections": []},
     {"title": "Navigation", "blocks": [{"type": "bullet_list", "items": ["[Bibliography module](../index.md)", "[Implementation](../implementation.md)"]}], "sections": []}
   ]

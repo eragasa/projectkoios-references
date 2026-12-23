@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.bibliography`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `818ec46d74f2579831531a7ff03bf02fc300cac45c476c930507994c35720aa2`
+- Source SHA-256: `9053760c42aa7cc61db6981e5af10a44f06d584437fad636a4dbb60324dceff9`
 
 ## Current responsibility
 
@@ -47,7 +47,7 @@ References owns exact BibLaTeX source observation, noncanonical candidate projec
 
 ## Authority boundary
 
-Imports and content processing retain exact source bytes and produce observations, noncanonical candidates, stable identities, and bounded review diagnostics. `BibliographyProcessor` is the injected console boundary; the local adapter composes the same owner behavior without filesystem or catalog mutation. Rendering and export remain private drafting operations. Exact bindings associate citation targets with source observations. None of these operations accepts a reference, grants rights, or authorizes publication.
+Imports and content processing retain exact source bytes and produce observations, noncanonical candidates, stable identities, and bounded review diagnostics. `BibliographyProcessor` is the injected console boundary; its repository identifier, path, and revision are operator-asserted context, not verified repository provenance. The local adapter composes the same owner behavior without filesystem or catalog mutation. Rendering and export remain private drafting operations. Exact bindings associate citation targets with source observations. None of these operations accepts a reference, grants rights, or authorizes publication.
 
 ## Navigation and evidence
 

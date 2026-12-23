@@ -77,9 +77,10 @@ export function BibliographyWorkspace({
     setReadingFile(true);
     try {
       const selectedBytes = await readFileBytes(file);
-      const text = new TextDecoder("utf-8", { fatal: true }).decode(
-        selectedBytes,
-      );
+      const text = new TextDecoder("utf-8", {
+        fatal: true,
+        ignoreBOM: true,
+      }).decode(selectedBytes);
       const roundTripped = new TextEncoder().encode(text);
       if (!equalBytes(selectedBytes, roundTripped)) {
         throw new Error("Bibliography file must be exact UTF-8 text");
@@ -103,12 +104,13 @@ export function BibliographyWorkspace({
     <section aria-labelledby="bibliography-workspace-heading">
       <h2 id="bibliography-workspace-heading">Bibliography processing</h2>
       <p>
-        Observe exact entries and preview noncanonical candidates without
-        applying repository changes.
+        Observe exact submitted bytes and preview noncanonical candidates
+        without applying repository changes. Repository, path, and revision
+        context is asserted by the operator and is not repository verification.
       </p>
       <form onSubmit={(event) => void submit(event)}>
         <label>
-          Repository
+          Asserted repository
           <input
             disabled={processing}
             required
@@ -120,7 +122,7 @@ export function BibliographyWorkspace({
           />
         </label>
         <label>
-          Source revision
+          Asserted source revision
           <input
             disabled={processing}
             value={sourceRevision}
@@ -131,7 +133,7 @@ export function BibliographyWorkspace({
           />
         </label>
         <label>
-          Source path
+          Asserted source path
           <input
             disabled={processing}
             required
@@ -189,9 +191,13 @@ function BibliographyResult({
     <section aria-labelledby="bibliography-result-heading">
       <h3 id="bibliography-result-heading">Processing result</h3>
       <dl>
-        <dt>Repository</dt>
+        <dt>Asserted repository</dt>
         <dd>{result.repository_id}</dd>
-        <dt>Source digest</dt>
+        <dt>Asserted source path</dt>
+        <dd>{result.source_path}</dd>
+        <dt>Asserted source revision</dt>
+        <dd>{result.source_revision ?? "Not supplied"}</dd>
+        <dt>Submitted content digest</dt>
         <dd>
           <code>{result.bibliography_sha256}</code>
         </dd>
@@ -219,20 +225,40 @@ function BibliographyResult({
             <th scope="col">Citekey</th>
             <th scope="col">Title</th>
             <th scope="col">Year</th>
-            <th scope="col">DOI</th>
+            <th scope="col">Identifiers</th>
             <th scope="col">Status</th>
           </tr>
         </thead>
         <tbody>
-          {result.entries.items.map((entry) => (
-            <tr key={entry.candidate_id}>
-              <th scope="row">{entry.citekey}</th>
-              <td>{entry.title ?? "Not observed"}</td>
-              <td>{entry.year ?? "Not observed"}</td>
-              <td>{entry.doi ?? "Not observed"}</td>
-              <td>{entry.status}</td>
-            </tr>
-          ))}
+          {result.entries.items.map((entry) => {
+            const identifiers = [
+              ["DOI", entry.doi],
+              ["ISBN", entry.isbn],
+              ["URL", entry.url],
+              ["E-print", entry.eprint],
+            ].filter((item): item is [string, string] => item[1] !== null);
+            return (
+              <tr key={entry.candidate_id}>
+                <th scope="row">{entry.citekey}</th>
+                <td>{entry.title ?? "Not observed"}</td>
+                <td>{entry.year ?? "Not observed"}</td>
+                <td>
+                  {identifiers.length === 0 ? (
+                    "Not observed"
+                  ) : (
+                    <ul>
+                      {identifiers.map(([label, value]) => (
+                        <li key={label}>
+                          {label}: {value}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </td>
+                <td>{entry.status}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </section>

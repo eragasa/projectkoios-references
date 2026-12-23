@@ -15,7 +15,7 @@
         },
         {
           "type": "paragraph",
-          "text": "`ReferencesBibliographyProcessor` composes exact-byte observation behind the nominal `BibliographyProcessor` boundary and returns core-serialized `BaseTypedRecord` request, entry, diagnostic, and result records. Closed `StrWireEnum` values keep candidate status and diagnostics bounded. Stable request and result identities are hashes of the core typed mapping strategy, and result construction verifies request correlation. The result deliberately omits admission and application state."
+          "text": "`ReferencesBibliographyProcessor` composes exact-byte observation behind the nominal `BibliographyProcessor` boundary and returns core-serialized `BaseTypedRecord` request, entry, diagnostic, and result records. Repository identifier, source path, and source revision are explicitly asserted context and are not repository-provenance evidence. Entry projections expose every DOI, ISBN, URL, and e-print value considered by identifier diagnostics. Closed `StrWireEnum` values keep candidate status and diagnostics bounded. Stable request and result identities are hashes of the core typed mapping strategy, and result construction verifies request correlation. The result deliberately omits admission and application state."
         },
         {
           "type": "paragraph",

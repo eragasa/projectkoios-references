@@ -12,7 +12,7 @@
         {
           "type": "diagram",
           "notation": "mermaid",
-          "source": "flowchart LR\n    Operator[Repository source context and bibliography text] --> Workspace[BibliographyWorkspace]\n    Workspace --> Port[BibliographyProcessor]\n    Port --> Local[Local HTTP adapter now]\n    Port -. replace .-> Future[Future API adapter]\n    Local --> Owner[References processing contract]\n    Owner --> Result[Core typed result]\n    Result --> Workspace\n    Workspace --> Display[Entries and diagnostics]\n    Display -. no authority .-> Admission[Separate catalog admission]"
+          "source": "flowchart LR\n    Operator[Asserted repository context and exact bibliography text] --> Workspace[BibliographyWorkspace]\n    Workspace --> Port[BibliographyProcessor]\n    Port --> Local[Local HTTP adapter now]\n    Port -. replace .-> Future[Future API adapter]\n    Local --> Owner[References processing contract]\n    Owner --> Result[Core typed result]\n    Result --> Workspace\n    Workspace --> Display[Entries and diagnostics]\n    Display -. no authority .-> Admission[Separate catalog admission]"
         }
       ],
       "sections": []

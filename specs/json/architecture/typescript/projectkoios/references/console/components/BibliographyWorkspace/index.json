@@ -11,7 +11,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Collect bounded repository source context and exact bibliography text, invoke an injected BibliographyProcessor, and display deterministic noncanonical entries and review diagnostics. The component does not admit candidates or apply repository changes."
+          "text": "Collect bounded operator-asserted repository context and exact bibliography text, invoke an injected BibliographyProcessor, and display deterministic noncanonical entries, all identifiers considered by diagnostics, and review diagnostics. The component labels context as asserted and does not verify repository provenance, admit candidates, or apply repository changes."
         }
       ],
       "sections": []

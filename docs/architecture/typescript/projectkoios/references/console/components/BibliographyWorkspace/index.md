@@ -9,11 +9,11 @@
 - Architecture ID: `projectkoios.references.architecture.typescript.console.components.bibliography-workspace`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `ce57af9477816d08c6daa71d969a7fb01d9e634731accb2eb3ee427db680d863`
+- Source SHA-256: `9c86fd373bd1cc68c29505c6f40f0fd868dced64aa5cc92047c91dce835eeb14`
 
 ## Responsibility
 
-Collect bounded repository source context and exact bibliography text, invoke an injected BibliographyProcessor, and display deterministic noncanonical entries and review diagnostics. The component does not admit candidates or apply repository changes.
+Collect bounded operator-asserted repository context and exact bibliography text, invoke an injected BibliographyProcessor, and display deterministic noncanonical entries, all identifiers considered by diagnostics, and review diagnostics. The component labels context as asserted and does not verify repository provenance, admit candidates, or apply repository changes.
 
 ## Read next
 

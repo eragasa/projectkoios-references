@@ -34,6 +34,13 @@
       "repository_path": "docs/ingestion-reference-evidence.md",
       "sha256": "0b104082ed532f90773a76c1c6fa4eee406877a7746b665603ee4b72e1c5e66d",
       "byte_count": 6641
+    },
+    {
+      "source_id": "reference-authority-convention",
+      "role": "requirements_source",
+      "repository_path": "docs/reference-object-convention.md",
+      "sha256": "3302888315719547fb1ba4c85cdad0ae234379f390fedd8beb39b8f05a90c804",
+      "byte_count": 3053
     }
   ],
   "tasks": [
@@ -223,6 +230,46 @@
       ]
     },
     {
+      "task_id": "process-bibliography",
+      "title": "Preview an asserted repository bibliography without admission",
+      "objective": "Let an operator submit exact UTF-8 bibliography bytes with explicitly asserted repository context and inspect deterministic noncanonical candidate projections without verifying repository provenance or changing catalog state.",
+      "inputs": [
+        "Exact UTF-8 bibliography bytes selected or entered by the operator.",
+        "Operator-asserted repository identifier, repository-relative source path, and optional source revision.",
+        "The References authority convention that imports and normalization produce noncanonical candidates only."
+      ],
+      "outputs": [
+        "A reusable References bibliography processor, bounded local HTTP adapter, and browser workspace that expose exact content identity, candidate metadata, and review diagnostics without admission authority.",
+        "Canonical owner request and result references suitable for bounded workflow intent and outcome payloads without carrying bibliography bytes or source capabilities."
+      ],
+      "changes": [
+        "Keep repository identifier, path, and revision explicitly labeled as operator assertions. Hash and correlate the submitted bytes, but do not claim that the processor verified Git membership, revision reachability, or filesystem provenance.",
+        "Project DOI, ISBN, URL, and e-print identifiers used by review diagnostics so the browser can display the evidence supporting an identifier conclusion.",
+        "Preserve every accepted UTF-8 byte sequence, including a leading BOM, through file selection and bounded base64 transport. Reject malformed or oversized input before owner processing.",
+        "Classify known invalid bibliography input as a sanitized client error and unexpected processor failures as sanitized service unavailability.",
+        "Carry only canonical owner request and result content references through the workflow model. Do not place source bytes, paths, URLs, credentials, or capabilities in workflow tokens."
+      ],
+      "acceptance": [
+        "Python canonically round-trips the owner request and result records. TypeScript validates a Python-produced versioned result mapping and independently recomputes request and result correlation identities across its bounded HTTP projection.",
+        "An ISBN-, URL-, or e-print-only entry exposes that identifier and does not produce a contradictory missing-identifier diagnostic.",
+        "A BOM-prefixed UTF-8 bibliography selected in the browser reaches owner processing with the BOM included in its byte count and digest.",
+        "The workspace labels repository context as asserted and shows the asserted path and revision beside the submitted content digest.",
+        "A processor TypeError is returned as sanitized service unavailability, while known malformed bibliography input remains a sanitized client error.",
+        "Tests prove that processing and workflow admission neither accept a reference nor apply catalog or repository state."
+      ],
+      "non_goals": [
+        "Verifying Git provenance, reading arbitrary repository paths, accepting or publishing candidates, applying repository edits, deploying a remote API, or granting source access through workflow references."
+      ],
+      "value": "integrity",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "reference-authority-convention",
+          "source_label": "Imported and normalized records remain noncanonical until a separate actor-provenanced promotion decision."
+        }
+      ]
+    },
+    {
       "task_id": "add-in-page-pi",
       "title": "Connect the existing Pi harness to the References reader",
       "objective": "Let the user ask Pi about the selected passage and use approved reference and ingestion operations from the same page.",
@@ -275,6 +322,11 @@
       "parent_task_id": "build-reference-console",
       "child_task_id": "read-saved-pdf-pages",
       "contribution": "Opens saved native text and layout warnings for an individually approved binding."
+    },
+    {
+      "parent_task_id": "build-reference-console",
+      "child_task_id": "process-bibliography",
+      "contribution": "Adds bounded exact-byte bibliography preview without repository verification or catalog admission."
     },
     {
       "parent_task_id": "build-reference-console",

@@ -32,7 +32,7 @@
             "Binding: the recorded citation-to-PDF link. The current catalog permits only one binding for a citekey or PDF. Collection membership determines where that binding is visible; it neither creates a new binding nor starts processing.",
             "Processing run: saved work identified by the exact PDF and processing profile. Acquiring the PDF before it is bound, binding it later, or viewing the binding in another eligible collection does not create another run. Completion here is neither a reviewed layout nor a clean transcript.",
             "Browser status: a read-only view of the selected binding and the latest `ProcessingJobStatus`, not a new job record or a liveness check.",
-            "Bibliography processing: an exact UTF-8 source request and deterministic core-serialized result. It produces observations, proposed noncanonical candidates, and diagnostics but no catalog admission or apply intent."
+            "Bibliography processing: exact UTF-8 content plus operator-asserted repository context and a deterministic core-serialized result. It produces observations, proposed noncanonical candidates with every identifier considered by diagnostics, and diagnostics but no repository-provenance claim, catalog admission, or apply intent."
           ]
         }
       ],
@@ -51,7 +51,7 @@
         },
         {
           "type": "paragraph",
-          "text": "POST `/api/bibliographies/process` accepts bounded repository context and a bounded base64 projection of exact UTF-8 bibliography bytes, rejects oversized or malformed input before owner processing, and returns exact `BibliographyProcessingResult.to_json()` bytes with no-store caching. Owner validation failures are sanitized to 422 and unavailable processing to 503."
+          "text": "POST `/api/bibliographies/process` accepts bounded operator-asserted repository context and a bounded base64 projection of exact UTF-8 bibliography bytes, rejects oversized or malformed input before owner processing, and returns exact `BibliographyProcessingResult.to_json()` bytes with no-store caching. Known owner validation failures are sanitized to 422; unexpected processor failures, including implementation `TypeError`, are sanitized as unavailable processing with 503."
         },
         {
           "type": "paragraph",

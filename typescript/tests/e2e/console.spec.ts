@@ -78,8 +78,10 @@ test("processes a bibliography and observes only the admitted collection", async
     await page.goto(origin, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "References console" })).toBeVisible();
 
-    await page.getByLabel("Repository").fill("projectkoios-references");
-    await page.getByLabel("Source revision").fill(
+    await page
+      .getByLabel("Asserted repository")
+      .fill("projectkoios-references");
+    await page.getByLabel("Asserted source revision").fill(
       "d1148ed5a7ecf65404f68dd8fd92a64519d5b983",
     );
     await page.getByLabel("Bibliography file").setInputFiles(bibliography);

@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.typescript.console.components.bibliography-workspace.implementation`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `dbb964b41b80f8ec0550904a6c22ce92266f9146eeaede3adfa707dcd60f5831`
+- Source SHA-256: `875a5e50786c0d1f550bc82275d058dfe93371e7206d7b025988f86b2ab3ff34`
 
 ## Component boundary
 
@@ -17,7 +17,7 @@ Reusable code lives in `typescript/src/projectkoios/references/console/`. `Bibli
 
 ## Authority
 
-The workspace displays source digest, noncanonical candidate records, and bounded diagnostics. It exposes no acceptance, catalog import, or apply action. A future API adapter may replace the local transport without changing component behavior or moving References authority into the browser.
+The workspace displays the submitted-content digest, explicitly asserted repository context, noncanonical candidate records, every DOI, ISBN, URL, and e-print considered by diagnostics, and bounded diagnostics. It preserves accepted UTF-8 bytes including a leading BOM. It exposes no repository-verification, acceptance, catalog import, or apply action. A future API adapter may replace the local transport without changing component behavior or moving References authority into the browser.
 
 ## Read next
 
