@@ -9,17 +9,21 @@
 - Architecture ID: `projectkoios.references.architecture.typescript.console.schematic`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `4d362299ae66a0ea5bf4a0ae6b39d08f0f80b0b2bdb5aa13efbe945d22126682`
+- Source SHA-256: `5e743de8a77b9c5bc7b589d2265760cf51cd59c9e852ecb41cbcba5fd634d945`
 
 ## Reader and progress panel
 
 ```mermaid
 flowchart LR
     Server[Local FastAPI] <-->|HTTP and SSE| Transport[Browser transport]
+    Workspace[BibliographyWorkspace] --> Processor[BibliographyProcessor]
+    Processor -->|Current HTTP adapter| Server
+    Processor -. future replacement .-> API[Future API adapter]
     Transport -->|Page and source fields| Reader[Document reader]
     Transport -->|Decoded status updates| Progress[Ingestion activity]
     Chat[Future Pi panel] -->|User request| Transport
-    View[App entry point] --> Reader
+    View[App entry point] --> Workspace
+    View --> Reader
     View --> Progress
     View -->|Select passage for chat| Chat
 ```

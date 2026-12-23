@@ -9,17 +9,19 @@
 - Architecture ID: `projectkoios.references.architecture.typescript.console.implementation`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `a14ab70af17670c6c74a3c2925f6361dc270890d3ecf5af9f5e803748f115f72`
+- Source SHA-256: `f79d4adfeaf81941a726151807ab6ecfbfef334bb4ee633596c2a23839886261`
 
 ## Package boundaries
 
-- The app entry point assembles the reader, progress panel, and future Pi panel. It is not a shared package that other features import.
-- The browser's `transport` module owns HTTP request and response types, decoding, and the SSE connection. It must not import React features. Features use its public functions and types; they do not make up URLs or parse saved job files.
+- The app entry point assembles reusable workspace components, the progress panel, and the future Pi panel. It is not a shared package that other features import.
+- `BibliographyWorkspace` consumes only an injected `BibliographyProcessor`. `HttpBibliographyProcessor` owns the current HTTP request and strict core-result decoding. A future API adapter can replace it without changing the component.
+- The browser's processing transport owns ingestion HTTP/SSE decoding. It must not import React features. Features use public functions and types; they do not make up URLs or parse saved job files.
 - Reader, progress, and Pi features keep their UI state private. They exchange selected document or passage values through explicit inputs and callbacks, not by importing each other's internal state or components.
 - Do not import another workspace package through its source tree, a relative escape, or a path alias to a private file. When a browser package has a shared dependency, use its declared public exports. References, Ingestion, Search, Rendering, and Pybtex-integration rules remain with their owning packages and are not reimplemented in TypeScript. The displayed package-root inventory is developer evidence, not dynamic routing policy.
 
 ## Presentation
 
+- Bibliography workspace: collect source context and exact bibliography text, then display source digest, noncanonical candidates, and bounded diagnostics. Do not expose admission or apply controls.
 - Reader: display the selected revision and passage in the app, and offer the exact source separately for verification. Keep recorded citations separate from suggestions and missing links.
 - Ingestion activity: subscribe through the transport module for the selected binding. Display verification, extraction, and layout as separate steps. Show a page count only when the server supplies one. Lay out ambiguity and job failures separately from completed extraction.
 - Pi panel (later): show the passage to be attached and submit only the explicitly allowed fields to the server. Do not read arbitrary PDFs, choose job paths, or contact a model provider directly.

@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.python.console.schematic`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `286b509e868b5e8a6acc95cafe467410e9ba9c8f80cd99c24781d97ecd16c7f5`
+- Source SHA-256: `2d3b28657036efad3cf3ed57aa417e1dc45d1530eec3b8307bb5ebde259324ee`
 
 ## From PDF receipt to browser updates
 
@@ -34,6 +34,19 @@ flowchart LR
 ```
 
 The browser only follows the job. Stopping the browser or FastAPI does not stop extraction or layout. Receipt does not itself approve a citation binding or start a job; the workflow makes the handoff after successful intake.
+
+## Bibliography processing
+
+```mermaid
+flowchart LR
+    Browser[BibliographyWorkspace] -->|bounded POST| Local[Loopback FastAPI]
+    Local --> Port[Injected BibliographyProcessor]
+    Port --> Owner[References exact-byte observation]
+    Owner --> Result[Core typed result]
+    Result --> Local
+    Local --> Browser
+    Owner -. no mutation .-> Catalog[Reference catalog]
+```
 
 ## Read next
 

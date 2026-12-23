@@ -1,0 +1,13 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.bibliography.bibliographycontentobservation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class BibliographyContentObservation",
+  "sections": [
+    {"title": "Current contract", "blocks": [{"type": "paragraph", "text": "Immutable owner result retaining exact in-memory bibliography bytes, source observations, noncanonical candidates, and effective I/O-limit identity without a filesystem capability."}], "sections": []},
+    {"title": "Source and verification", "blocks": [{"type": "bullet_list", "items": ["`src/python/projectkoios/references/bibliography/biblatex.py` owns the implementation.", "`tests/package/projectkoios/references/bibliography/test__BibliographyProcessing.py` verifies exact in-memory observation identities."]}], "sections": []},
+    {"title": "Navigation", "blocks": [{"type": "bullet_list", "items": ["[Bibliography module](../index.md)", "[Implementation](../implementation.md)"]}], "sections": []}
+  ]
+}

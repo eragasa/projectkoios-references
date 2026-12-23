@@ -45,5 +45,8 @@
   "allowScripts": {
     "esbuild": true,
     "protobufjs": true
+  },
+  "peerDependencies": {
+    "react": ">=19 <20"
   }
 }

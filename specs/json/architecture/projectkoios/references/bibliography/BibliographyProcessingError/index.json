@@ -1,0 +1,13 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.bibliography.bibliographyprocessingerror",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class BibliographyProcessingError",
+  "sections": [
+    {"title": "Current contract", "blocks": [{"type": "paragraph", "text": "Boundary validation error for malformed processing requests, records, request correlation, and identity conflicts. HTTP adapters sanitize it before responding."}], "sections": []},
+    {"title": "Source and verification", "blocks": [{"type": "bullet_list", "items": ["`src/python/projectkoios/references/bibliography/processing.py` owns the implementation.", "`tests/package/projectkoios/references/bibliography/test__BibliographyProcessing.py` verifies rejection of malformed and uncorrelated records."]}], "sections": []},
+    {"title": "Navigation", "blocks": [{"type": "bullet_list", "items": ["[Bibliography module](../index.md)", "[Implementation](../implementation.md)"]}], "sections": []}
+  ]
+}

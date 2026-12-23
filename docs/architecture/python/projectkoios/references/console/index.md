@@ -9,13 +9,13 @@
 - Architecture ID: `projectkoios.references.architecture.python.console`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `f2ed05b07df2a857ce3e283142276002cd0e6248eb205bbfa9f40457c7ca8fad`
+- Source SHA-256: `f5f1e09254f1aeee5eac631dd2e9e24b5da012dffa1fc90956b3d5e1b93512dc`
 
 ## Proposed design
 
-The whole local website lives in this workspace. The reusable collection-scoped document reader and Ingestion-owned saved processing status are implemented. A loopback FastAPI observer is checked in, but its complete HTTP/SSE and browser acceptance remains in progress. The React client is still a development harness rather than the completed reader.
+The whole local website lives in this workspace. Its first shared processing capability accepts exact repository bibliography text through a bounded loopback route and invokes an injected References `BibliographyProcessor`. The deterministic result contains source identity, noncanonical entry projections, and diagnostics without catalog mutation. The reusable collection-scoped document reader and Ingestion-owned saved processing status remain separately implemented.
 
-References looks up the exact link between a citation key and a stored PDF. Ingestion runs extraction and layout and saves progress. FastAPI serves the reader and streams those updates; it does not run the job. A future API application can import the same Python services without importing the local routes or copying the PDFs.
+References owns local bibliography processing and exact citation-to-PDF lookup. Ingestion runs extraction and layout and saves progress. FastAPI invokes only the injected bibliography processor and otherwise serves the reader and streams saved updates; it cannot admit candidates or start PDF processing. A future API adapter can implement the same processing boundary without changing the reusable console component.
 
 ## Read next
 

@@ -21,7 +21,17 @@ MIGRATED_MODULES = {
     "bibliography": {
         "BibLaTeXImportError",
         "BibLaTeXUnavailableError",
+        "BibliographyCandidateStatus",
+        "BibliographyContentObservation",
+        "BibliographyDiagnosticCode",
+        "BibliographyDiagnosticSeverity",
         "BibliographyImport",
+        "BibliographyProcessingDiagnostic",
+        "BibliographyProcessingEntry",
+        "BibliographyProcessingError",
+        "BibliographyProcessingRequest",
+        "BibliographyProcessingResult",
+        "BibliographyProcessor",
         "CandidateBibliographyExporter",
         "CandidateBibliographyExportError",
         "CandidateBibliographyExportProvenance",
@@ -35,6 +45,7 @@ MIGRATED_MODULES = {
         "CandidateBibliographyRenderResult",
         "CandidateBibliographySourceDeclaration",
         "CitationBibliographyObservationBinding",
+        "ReferencesBibliographyProcessor",
     },
     "catalog": {
         "CandidateConflictError",
@@ -395,6 +406,7 @@ def _expected_documents() -> set[Path]:
             "python/projectkoios/references/console",
             "python/projectkoios/references/reader/service/ReferenceReaderService",
             "typescript/projectkoios/references/console",
+            "typescript/projectkoios/references/console/components/BibliographyWorkspace",
             "typescript/projectkoios/references/console/components/IngestionActivity",
         )
         for name in ("index.md", "schematics.md", "implementation.md")

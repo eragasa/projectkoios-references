@@ -1,0 +1,40 @@
+{
+  "bibliography_byte_size": 145,
+  "bibliography_sha256": "96183ceb0b2841d3b1723c2aa02f97e4e07b6a712e0ec331dd774a61c47d2838",
+  "contract_id": "projectkoios.references.bibliography-processing",
+  "contract_version": "0.1.0",
+  "diagnostics": {
+    "__projectkoios_type__": "tuple",
+    "items": []
+  },
+  "effective_limits_id": "reference-io-limits:sha256:9250202f6937a7c24d7dc70864d3327ea693f71a26b0e07aa1bbc15df8162f93",
+  "entries": {
+    "__projectkoios_type__": "tuple",
+    "items": [
+      {
+        "authors": {
+          "__projectkoios_type__": "tuple",
+          "items": [
+            "L\u00f6wdin, Per-Olov"
+          ]
+        },
+        "candidate_id": "reference-candidate:sha256:11bfd04ddf546dfedbe483716448be1abfcee89283bc6fc3843f01b6c55e99fc",
+        "citekey": "Lowdin1950",
+        "doi": "10.1063/1.1747632",
+        "entry_index": 0,
+        "entry_type": "article",
+        "observation_id": "bibliography-observation:sha256:9af361a33d586c447970b7b971b4674069099c066987260d49f6d6bf8c2b981c",
+        "status": "proposed-noncanonical",
+        "title": "On the Non-Orthogonality Problem",
+        "year": "1950"
+      }
+    ]
+  },
+  "parser_identity": "pybtex@0.26.1",
+  "repository_id": "ksdft2effmass",
+  "request_id": "bibliography-processing-request:sha256:48d83df948358225138fd23e0a8cf5566061a473c0c3898a96d30b66af449b86",
+  "result_id": "bibliography-processing-result:sha256:43f838c2e3d2224b75bc67f34a65ba6fbae8a0ffaa932fe0dc69c0bea51afbdb",
+  "schema_version": 1,
+  "source_path": "references.bib",
+  "source_revision": "\ufeffmain\u007f"
+}

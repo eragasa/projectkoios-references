@@ -1,6 +1,10 @@
+import { BibliographyWorkspace } from "@projectkoios/references-workspace/console/BibliographyWorkspace";
+import { HttpBibliographyProcessor } from "@projectkoios/references-workspace/console/bibliography-processing";
 import { WORKSPACE_PACKAGES } from "@projectkoios/references-workspace/console/workspace-packages";
 
 import { IngestionActivity } from "./IngestionActivity.js";
+
+const bibliographyProcessor = new HttpBibliographyProcessor();
 
 export function App() {
   return (
@@ -18,6 +22,7 @@ export function App() {
           ))}
         </ul>
       </details>
+      <BibliographyWorkspace processor={bibliographyProcessor} />
       <IngestionActivity />
     </main>
   );

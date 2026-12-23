@@ -12,7 +12,7 @@
         {
           "type": "diagram",
           "notation": "mermaid",
-          "source": "flowchart LR\n    Server[Local FastAPI] <-->|HTTP and SSE| Transport[Browser transport]\n    Transport -->|Page and source fields| Reader[Document reader]\n    Transport -->|Decoded status updates| Progress[Ingestion activity]\n    Chat[Future Pi panel] -->|User request| Transport\n    View[App entry point] --> Reader\n    View --> Progress\n    View -->|Select passage for chat| Chat"
+          "source": "flowchart LR\n    Server[Local FastAPI] <-->|HTTP and SSE| Transport[Browser transport]\n    Workspace[BibliographyWorkspace] --> Processor[BibliographyProcessor]\n    Processor -->|Current HTTP adapter| Server\n    Processor -. future replacement .-> API[Future API adapter]\n    Transport -->|Page and source fields| Reader[Document reader]\n    Transport -->|Decoded status updates| Progress[Ingestion activity]\n    Chat[Future Pi panel] -->|User request| Transport\n    View[App entry point] --> Workspace\n    View --> Reader\n    View --> Progress\n    View -->|Select passage for chat| Chat"
         },
         {
           "type": "paragraph",

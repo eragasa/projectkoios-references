@@ -9,7 +9,9 @@ from projectkoios.integration.pybtex.parser import (
     PybtexParser,
     pybtex_identity,
 )
+from projectkoios.references.citation.key.error import CitationKeyError
 from projectkoios.references.filesystem.limit.error import FilesystemLimitError
+from projectkoios.references.filesystem.path.error import FilesystemPathError
 from projectkoios.references.filesystem.path.read import read_path_bytes
 from projectkoios.references.filesystem.root.preflight.action import (
     authorize_root_preflight,
@@ -24,6 +26,7 @@ from projectkoios.references.filesystem.root.preflight.storage import (
     RootStorageClass,
 )
 from projectkoios.references.identity import (
+    IdentityRecordError,
     ProducerIdentity,
     ReferenceCandidate,
     SourceBibliographyObservation,
@@ -50,6 +53,20 @@ def biblatex_parser_identity() -> str:
 
 
 @dataclass(frozen=True)
+class BibliographyContentObservation:
+    """Retain exact bytes and projections without filesystem I/O."""
+
+    bibliography_bytes: bytes
+    observations: tuple[SourceBibliographyObservation, ...]
+    candidates: tuple[ReferenceCandidate, ...]
+    effective_limits: ReferenceIOLimits
+    effective_limits_id: str
+
+    def __post_init__(self) -> None:
+        _validate_content_observation(self)
+
+
+@dataclass(frozen=True)
 class BibliographyImport:
     bibliography_bytes: bytes
     observations: tuple[SourceBibliographyObservation, ...]
@@ -59,49 +76,51 @@ class BibliographyImport:
     root_preflight: RootPreflightEvidence
 
     def __post_init__(self) -> None:
-        if not isinstance(self.bibliography_bytes, bytes) or not (
-            self.bibliography_bytes
-        ):
-            raise ValueError("bibliography import must retain non-empty bytes")
-        if not isinstance(self.observations, tuple) or any(
-            not isinstance(item, SourceBibliographyObservation)
-            for item in self.observations
-        ):
-            raise ValueError("bibliography observations must be a typed tuple")
-        if not isinstance(self.candidates, tuple) or any(
-            not isinstance(item, ReferenceCandidate) for item in self.candidates
-        ):
-            raise ValueError("bibliography candidates must be a typed tuple")
-        if self.effective_limits_id != self.effective_limits.evidence_id:
-            raise ValueError("bibliography I/O-limit identity conflicts")
-        bibliography_digest = hashlib.sha256(
-            self.bibliography_bytes
-        ).hexdigest()
-        if any(
-            item.bibliography_sha256 != bibliography_digest
-            or item.bibliography_byte_size != len(self.bibliography_bytes)
-            for item in self.observations
-        ):
-            raise ValueError(
-                "bibliography observations conflict with retained bytes"
-            )
-        observation_keys = tuple(
-            item.observed_citekey for item in self.observations
+        _validate_content_observation(self)
+
+
+def _validate_content_observation(
+    value: BibliographyContentObservation | BibliographyImport,
+) -> None:
+    if not isinstance(value.bibliography_bytes, bytes) or not (
+        value.bibliography_bytes
+    ):
+        raise ValueError("bibliography import must retain non-empty bytes")
+    if not isinstance(value.observations, tuple) or any(
+        not isinstance(item, SourceBibliographyObservation)
+        for item in value.observations
+    ):
+        raise ValueError("bibliography observations must be a typed tuple")
+    if not isinstance(value.candidates, tuple) or any(
+        not isinstance(item, ReferenceCandidate) for item in value.candidates
+    ):
+        raise ValueError("bibliography candidates must be a typed tuple")
+    if value.effective_limits_id != value.effective_limits.evidence_id:
+        raise ValueError("bibliography I/O-limit identity conflicts")
+    bibliography_digest = hashlib.sha256(value.bibliography_bytes).hexdigest()
+    if any(
+        item.bibliography_sha256 != bibliography_digest
+        or item.bibliography_byte_size != len(value.bibliography_bytes)
+        for item in value.observations
+    ):
+        raise ValueError(
+            "bibliography observations conflict with retained bytes"
         )
-        candidate_keys = tuple(
-            item.proposed_citekey for item in self.candidates
+    observation_keys = tuple(
+        item.observed_citekey for item in value.observations
+    )
+    candidate_keys = tuple(item.proposed_citekey for item in value.candidates)
+    if observation_keys != candidate_keys or any(
+        observation.observation_id not in candidate.source_observation_ids
+        for observation, candidate in zip(
+            value.observations,
+            value.candidates,
+            strict=True,
         )
-        if observation_keys != candidate_keys or any(
-            observation.observation_id not in candidate.source_observation_ids
-            for observation, candidate in zip(
-                self.observations,
-                self.candidates,
-                strict=True,
-            )
-        ):
-            raise ValueError(
-                "bibliography observations and candidates are not aligned"
-            )
+    ):
+        raise ValueError(
+            "bibliography observations and candidates are not aligned"
+        )
 
 
 def load_bibliography(
@@ -141,6 +160,48 @@ def load_bibliography(
             observed=error.observed,
             limits=limits,
         ) from error
+    observed = observe_bibliography_bytes(
+        content,
+        source_id=source_id,
+        source_revision=source_revision,
+        source_path=source_path or path.name,
+        limits=limits,
+    )
+    return BibliographyImport(
+        bibliography_bytes=observed.bibliography_bytes,
+        observations=observed.observations,
+        candidates=observed.candidates,
+        effective_limits=observed.effective_limits,
+        effective_limits_id=observed.effective_limits_id,
+        root_preflight=root_preflight,
+    )
+
+
+def observe_bibliography_bytes(
+    content: bytes,
+    *,
+    source_id: str,
+    source_path: str,
+    source_revision: str | None = None,
+    limits: ReferenceIOLimits = BIBLIOGRAPHY_IO_LIMITS,
+) -> BibliographyContentObservation:
+    """Observe exact in-memory BibTeX without filesystem or catalog effects."""
+    if type(content) is not bytes or not content:
+        raise BibLaTeXImportError(
+            "bibliography content must be non-empty bytes"
+        )
+    max_bytes = _required_limit(
+        limits.max_bibliography_bytes,
+        "max_bibliography_bytes",
+    )
+    if len(content) > max_bytes:
+        raise ReferenceIOLimitError(
+            resource="bibliography",
+            limit_name="max_bibliography_bytes",
+            limit=max_bytes,
+            observed=len(content),
+            limits=limits,
+        )
     try:
         text = content.decode("utf-8")
     except UnicodeDecodeError as error:
@@ -159,7 +220,6 @@ def load_bibliography(
             f"missing={missing}, extra={extra}"
         )
 
-    occurrence_path = source_path or path.name
     parser_name, _, parser_version = biblatex_parser_identity().partition("@")
     parser = ProducerIdentity(parser_name, parser_version)
     generator = ProducerIdentity(
@@ -168,49 +228,57 @@ def load_bibliography(
     )
     observations: list[SourceBibliographyObservation] = []
     candidates: list[ReferenceCandidate] = []
-    for entry in database.entries:
-        citekey = entry.citekey
-        fields = dict(entry.fields_by_name())
-        authors = entry.persons_by_role().get("author", ())
-        year = fields.get("year") or fields.get("date")
-        entry_index, verbatim_entry = verbatim[citekey]
-        observation = SourceBibliographyObservation.create(
-            source_id=source_id,
-            asserted_source_revision=source_revision,
-            source_path=occurrence_path,
-            bibliography_bytes=content,
-            entry_index=entry_index,
-            observed_citekey=citekey,
-            verbatim_entry=verbatim_entry,
-            parser=parser,
-        )
-        candidate = ReferenceCandidate.create(
-            proposed_citekey=citekey,
-            entry_type=entry.entry_type,
-            title=fields.get("title"),
-            authors=authors,
-            year=year,
-            doi=normalize_doi(fields.get("doi")),
-            isbn=fields.get("isbn"),
-            url=fields.get("url"),
-            eprint=fields.get("eprint"),
-            source_observation_ids=(observation.observation_id,),
-            generator=generator,
-        )
-        observations.append(observation)
-        candidates.append(candidate)
+    try:
+        for entry in database.entries:
+            citekey = entry.citekey
+            fields = dict(entry.fields_by_name())
+            authors = entry.persons_by_role().get("author", ())
+            year = fields.get("year") or fields.get("date")
+            entry_index, verbatim_entry = verbatim[citekey]
+            observation = SourceBibliographyObservation.create(
+                source_id=source_id,
+                asserted_source_revision=source_revision,
+                source_path=source_path,
+                bibliography_bytes=content,
+                entry_index=entry_index,
+                observed_citekey=citekey,
+                verbatim_entry=verbatim_entry,
+                parser=parser,
+            )
+            candidate = ReferenceCandidate.create(
+                proposed_citekey=citekey,
+                entry_type=entry.entry_type,
+                title=fields.get("title"),
+                authors=authors,
+                year=year,
+                doi=normalize_doi(fields.get("doi")),
+                isbn=fields.get("isbn"),
+                url=fields.get("url"),
+                eprint=fields.get("eprint"),
+                source_observation_ids=(observation.observation_id,),
+                generator=generator,
+            )
+            observations.append(observation)
+            candidates.append(candidate)
+    except (
+        CitationKeyError,
+        FilesystemPathError,
+        IdentityRecordError,
+    ) as error:
+        raise BibLaTeXImportError(
+            "bibliography entries exceed owner bounds"
+        ) from error
 
     ordered = sorted(
         zip(observations, candidates, strict=True),
         key=lambda pair: pair[0].entry_index,
     )
-    return BibliographyImport(
+    return BibliographyContentObservation(
         bibliography_bytes=content,
         observations=tuple(item[0] for item in ordered),
         candidates=tuple(item[1] for item in ordered),
         effective_limits=limits,
         effective_limits_id=limits.evidence_id,
-        root_preflight=root_preflight,
     )
 
 

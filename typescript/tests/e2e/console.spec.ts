@@ -11,7 +11,22 @@ const python = path.join(repository, ".venv/bin/python");
 const app = path.join(repository, "python/apps/reference-console/console.py");
 const fixture = path.join(repository, "python/apps/reference-console/tests/browser_fixture.py");
 const web = path.join(repository, "typescript/apps/reference-console/dist/web");
+const bibliography = path.join(repository, "bibliography/references.bib");
 const execute = promisify(execFile);
+
+async function sqliteDump(database: string) {
+  const script = [
+    "import sqlite3, sys",
+    "connection = sqlite3.connect(sys.argv[1])",
+    "print('\\n'.join(connection.iterdump()))",
+    "connection.close()",
+  ].join("; ");
+  const result = await execute(python, ["-c", script, database], {
+    cwd: repository,
+    timeout: 15_000,
+  });
+  return result.stdout;
+}
 
 function launch(args: string[]) {
   const child = spawn(python, args, { cwd: repository });
@@ -30,7 +45,7 @@ function launch(args: string[]) {
   };
 }
 
-test("reconnects to a separate worker and observes only the admitted collection", async ({ page }) => {
+test("processes a bibliography and observes only the admitted collection", async ({ page }) => {
   const root = await mkdtemp(path.join(await realpath(tmpdir()), "koios-console-browser-"));
   const jobs = path.join(root, "jobs");
   const processes: ReturnType<typeof launch>[] = [];
@@ -39,8 +54,10 @@ test("reconnects to a separate worker and observes only the admitted collection"
     const { "browser-in": admitted, "browser-out": other, digest } = JSON.parse(seeded.stdout) as {
       "browser-in": string; "browser-out": string; digest: string;
     };
+    const catalog = path.join(root, "catalog/catalog.sqlite3");
+    const catalogBefore = await sqliteDump(catalog);
     const observer = launch([
-      app, "--catalog", path.join(root, "catalog/catalog.sqlite3"),
+      app, "--catalog", catalog,
       "--objects", path.join(root, "objects"), "--jobs", jobs,
       "--collection", "browser-in", "serve", "--port", "0", "--web-dist", web,
     ]);
@@ -60,6 +77,27 @@ test("reconnects to a separate worker and observes only the admitted collection"
 
     await page.goto(origin, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "References console" })).toBeVisible();
+
+    await page.getByLabel("Repository").fill("projectkoios-references");
+    await page.getByLabel("Source revision").fill(
+      "d1148ed5a7ecf65404f68dd8fd92a64519d5b983",
+    );
+    await page.getByLabel("Bibliography file").setInputFiles(bibliography);
+    await expect(page.getByLabel("Bibliography content")).toHaveValue(
+      /padbergHoffmann2015/,
+    );
+    await page.getByRole("button", { name: "Process bibliography" }).click();
+
+    const result = page.getByRole("region", { name: "Processing result" });
+    await expect(result).toContainText(
+      "6e66256c993712a2423596dfc82976cf51af06f119838b6e3a486d20f0266f19",
+    );
+    await expect(result).toContainText("padbergHoffmann2015");
+    await expect(result).toContainText("10.4236/jcc.2015.32002");
+    await expect(result).toContainText("proposed-noncanonical");
+    await expect(result).toContainText("No review diagnostics.");
+    expect(await sqliteDump(catalog)).toBe(catalogBefore);
+
     await page.getByText("Workspace package roots", { exact: true }).click();
     const packageRoots = page.getByRole("list", { name: "Active package roots" });
     await expect(packageRoots.getByRole("listitem")).toHaveText([
@@ -88,7 +126,25 @@ test("reconnects to a separate worker and observes only the admitted collection"
     await expect(page.getByText("1 page extracted", { exact: true })).toBeVisible();
     await expect(page.getByText("1 equation candidate", { exact: true })).toBeVisible();
     expect(requests.filter(({ url }) => url.endsWith("/processing/events"))).toHaveLength(2);
-    expect(requests.every(({ url, method }) => new URL(url).origin === origin && method === "GET")).toBe(true);
+    expect(
+      requests.filter(({ url }) =>
+        url.endsWith("/api/bibliographies/process"),
+      ),
+    ).toEqual([
+      {
+        url: `${origin}/api/bibliographies/process`,
+        method: "POST",
+      },
+    ]);
+    expect(
+      requests.every(
+        ({ url, method }) =>
+          new URL(url).origin === origin &&
+          (method === "GET" ||
+            (method === "POST" &&
+              url.endsWith("/api/bibliographies/process"))),
+      ),
+    ).toBe(true);
     expect(requests.some(({ url }) => url.endsWith("/processing"))).toBe(false);
 
     const health = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();

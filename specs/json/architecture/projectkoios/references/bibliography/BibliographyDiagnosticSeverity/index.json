@@ -1,0 +1,13 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.bibliography.bibliographydiagnosticseverity",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class BibliographyDiagnosticSeverity",
+  "sections": [
+    {"title": "Current contract", "blocks": [{"type": "paragraph", "text": "Closed wire enum for processing-diagnostic severity. The first bounded slice reports warnings only and does not infer acceptance failure."}], "sections": []},
+    {"title": "Source and verification", "blocks": [{"type": "bullet_list", "items": ["`src/python/projectkoios/references/bibliography/processing.py` owns the implementation.", "`tests/package/projectkoios/references/bibliography/test__BibliographyProcessing.py` verifies warning-only diagnostics."]}], "sections": []},
+    {"title": "Navigation", "blocks": [{"type": "bullet_list", "items": ["[Bibliography module](../index.md)", "[Implementation](../implementation.md)"]}], "sections": []}
+  ]
+}

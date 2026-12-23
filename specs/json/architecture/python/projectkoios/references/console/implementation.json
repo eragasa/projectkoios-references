@@ -16,7 +16,7 @@
             "`packages/ingestion/src/python/projectkoios/ingestion/processing.py`: `PdfProcessingWorkflow` runs existing extraction, deterministic page layout, and equation detection in order. `LocalProcessingStatusStore` separately publishes immutable `ProcessingJobStatus` values through the `ProcessingStatusReader` and `ProcessingStatusWriter` ports. Results remain keyed by PDF SHA-256 and processing profile; Ingestion imports neither References nor HTTP.",
             "`python/apps/reference-console/console.py`: compose owner services and parse operator commands. The local processing commands do not import or start the HTTP service.",
             "`python/apps/reference-console/reference_console/workflow.py`: hand a verified receipt or an admitted binding to the existing Ingestion worker. Workflow code depends on Python owner services, not CLI arguments, FastAPI, or browser state.",
-            "`python/apps/reference-console/reference_console/http.py`: receive only catalog listing, binding resolution, and a `ProcessingStatusReader`, and serve the browser bundle. It cannot read the PDF, accept a receipt, approve a binding, or run a workflow. `status_view.py` names the fields that leave the private job status."
+            "`python/apps/reference-console/reference_console/http.py`: receive catalog listing, binding resolution, a `ProcessingStatusReader`, and an injected `BibliographyProcessor`, then serve the browser bundle. The bibliography route constructs the owner request, invokes the processor off the event loop, and returns exact core-serialized result bytes. It cannot read a PDF, accept a receipt, approve a binding, admit a bibliography candidate, apply repository changes, or run a workflow. `status_view.py` names the fields that leave the private job status."
           ]
         }
       ],
@@ -31,7 +31,8 @@
             "Receipt: exact stored PDF bytes and their observed source. A successful receipt may trigger processing; it grants neither citation authority nor browser access.",
             "Binding: the recorded citation-to-PDF link. The current catalog permits only one binding for a citekey or PDF. Collection membership determines where that binding is visible; it neither creates a new binding nor starts processing.",
             "Processing run: saved work identified by the exact PDF and processing profile. Acquiring the PDF before it is bound, binding it later, or viewing the binding in another eligible collection does not create another run. Completion here is neither a reviewed layout nor a clean transcript.",
-            "Browser status: a read-only view of the selected binding and the latest `ProcessingJobStatus`, not a new job record or a liveness check."
+            "Browser status: a read-only view of the selected binding and the latest `ProcessingJobStatus`, not a new job record or a liveness check.",
+            "Bibliography processing: an exact UTF-8 source request and deterministic core-serialized result. It produces observations, proposed noncanonical candidates, and diagnostics but no catalog admission or apply intent."
           ]
         }
       ],
@@ -42,11 +43,15 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The workflow accepts an existing exact binding or a successful verified receipt from an explicitly configured supported store. The local acquire command accepts a staged PDF and checks its expected SHA-256 and byte count before receipt. It automatically calls the workflow on success, reading the exact stored object. A source link is recorded provenance, never a download request. No HTTP route starts work, authorizes a binding, or exposes an unbound source. A processing failure does not undo receipt. In the absence of saved job status, repeat the exact acquire command to hand off again; no queue or guarantee of starting work after the acquiring process itself stops is implied."
+          "text": "The workflow accepts an existing exact binding or a successful verified receipt from an explicitly configured supported store. The local acquire command accepts a staged PDF and checks its expected SHA-256 and byte count before receipt. It automatically calls the workflow on success, reading the exact stored object. A source link is recorded provenance, never a download request. No HTTP route starts PDF processing, authorizes a binding, or exposes an unbound source. The separate bibliography route performs bounded owner processing only and cannot mutate the catalog. A processing failure does not undo receipt. In the absence of saved job status, repeat the exact acquire command to hand off again; no queue or guarantee of starting work after the acquiring process itself stops is implied."
         },
         {
           "type": "paragraph",
           "text": "Extraction is saved before layout; layout is saved before equations. Equation detection saves candidates and retrieval records, not a clean transcript. `LocalProcessingStatusStore` atomically publishes bounded `ProcessingJobStatus` records containing only a job ID, stage, state, revision, UTC time, checked counts, and a safe error. The app projects the selected binding ID, not a path or raw PDF digest. Counts are unknown until a stage publishes. A stopped process may leave its last running status; a failed or interrupted run is not silently overwritten or resumed in this slice."
+        },
+        {
+          "type": "paragraph",
+          "text": "POST `/api/bibliographies/process` accepts bounded repository context and a bounded base64 projection of exact UTF-8 bibliography bytes, rejects oversized or malformed input before owner processing, and returns exact `BibliographyProcessingResult.to_json()` bytes with no-store caching. Owner validation failures are sanitized to 422 and unavailable processing to 503."
         },
         {
           "type": "paragraph",

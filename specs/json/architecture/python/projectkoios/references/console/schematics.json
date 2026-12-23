@@ -22,6 +22,17 @@
       "sections": []
     },
     {
+      "title": "Bibliography processing",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    Browser[BibliographyWorkspace] -->|bounded POST| Local[Loopback FastAPI]\n    Local --> Port[Injected BibliographyProcessor]\n    Port --> Owner[References exact-byte observation]\n    Owner --> Result[Core typed result]\n    Result --> Local\n    Local --> Browser\n    Owner -. no mutation .-> Catalog[Reference catalog]"
+        }
+      ],
+      "sections": []
+    },
+    {
       "title": "Read next",
       "blocks": [
         {

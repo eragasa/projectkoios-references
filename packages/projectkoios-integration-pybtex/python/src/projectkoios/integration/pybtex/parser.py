@@ -16,7 +16,7 @@ from .parsed import (
     ParsedBibliographyPersonRole,
 )
 
-_MAX_SOURCE_CHARACTERS = 10_000_000
+_MAX_SOURCE_CHARACTERS = 50_000_000
 
 
 def pybtex_identity() -> str:
@@ -41,31 +41,31 @@ class PybtexParser:
             database: Any = parse_string(source, bib_format="bibtex")
         except (PybtexSyntaxError, UnicodeError, ValueError) as error:
             raise BibtexParseError("source is not valid BibTeX") from error
-        entries: list[ParsedBibliographyEntry] = []
-        for citekey, raw_entry in database.entries.items():
-            fields = tuple(
-                ParsedBibliographyField(
-                    name=str(name).lower(),
-                    value=str(value),
-                )
-                for name, value in raw_entry.fields.items()
-            )
-            person_roles = tuple(
-                ParsedBibliographyPersonRole(
-                    role=str(role).lower(),
-                    persons=tuple(str(person) for person in persons),
-                )
-                for role, persons in raw_entry.persons.items()
-            )
-            entries.append(
-                ParsedBibliographyEntry(
-                    citekey=str(citekey),
-                    entry_type=str(raw_entry.type).lower(),
-                    fields=fields,
-                    person_roles=person_roles,
-                )
-            )
         try:
+            entries: list[ParsedBibliographyEntry] = []
+            for citekey, raw_entry in database.entries.items():
+                fields = tuple(
+                    ParsedBibliographyField(
+                        name=str(name).lower(),
+                        value=str(value),
+                    )
+                    for name, value in raw_entry.fields.items()
+                )
+                person_roles = tuple(
+                    ParsedBibliographyPersonRole(
+                        role=str(role).lower(),
+                        persons=tuple(str(person) for person in persons),
+                    )
+                    for role, persons in raw_entry.persons.items()
+                )
+                entries.append(
+                    ParsedBibliographyEntry(
+                        citekey=str(citekey),
+                        entry_type=str(raw_entry.type).lower(),
+                        fields=fields,
+                        person_roles=person_roles,
+                    )
+                )
             return ParsedBibliography(entries=tuple(entries))
         except (TypeError, ValueError) as error:
             raise BibtexParseError(

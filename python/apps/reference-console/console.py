@@ -19,6 +19,9 @@ from projectkoios.references.adapters.filesystem.local_pdf_object_store import (
 from projectkoios.references.adapters.sql.sqlite.document_reference_store import (  # noqa: E501
     SqliteDocumentReferenceStore,
 )
+from projectkoios.references.bibliography.processing import (
+    ReferencesBibliographyProcessor,
+)
 from projectkoios.references.document.reference.bibliography.metadata.bibtex import (  # noqa: E501
     BibtexReferenceDisplayMetadataBuilder,
 )
@@ -162,6 +165,7 @@ def main() -> int:
                 resolve_binding=reader.resolve_binding,
                 statuses=statuses,
                 web_dist=args.web_dist,
+                bibliography_processor=ReferencesBibliographyProcessor(),
             ),
             host="127.0.0.1",
             port=args.port,
