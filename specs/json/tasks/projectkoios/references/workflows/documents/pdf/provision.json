@@ -2,10 +2,10 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.references.workflows.documents.pdf.provision",
-  "document_version": "0.4.0",
-  "status": "Draft",
-  "title": "Admit canonical reference-PDF provision runtime records",
-  "purpose": "Route the third References-owned EEA-4 slice: consume the exact compiler-emitted binding from References commit 2fa782b8e88b5595221b8b50c81beabef30721dc, admit the unchanged pure Workflow effectful runtime artifacts, construct one bounded path-free plan-correlated intent, validate the closed outcome taxonomy and redispatch policy, and reject historical or substituted bindings without preparing or starting an owner, entering a runtime engine, or executing any PDF effect.",
+  "document_version": "0.5.0",
+  "status": "Superseded",
+  "title": "Legacy reference-PDF provision Workflow compatibility evidence",
+  "purpose": "Preserve the completed EEA-4 source, compiler-selection, and pure runtime-admission slices as deterministic Workflow compatibility evidence. Their use of canonical means compiler-canonical for the predecessor fixture; it does not define the current product operation, transfer private PDF receipt custody to References, or implement the current architecture's exact neutral SourceAsset link.",
   "source_materials": [
     {
       "source_id": "canonical-pdf-provision-runtime-admission",

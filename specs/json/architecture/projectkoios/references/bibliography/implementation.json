@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.references.architecture.bibliography.implementation",
-  "architecture_version": "0.1.0",
+  "architecture_version": "0.2.0",
   "status": "Draft",
   "title": "References bibliography implementation",
   "sections": [
@@ -19,12 +19,20 @@
         },
         {
           "type": "paragraph",
-          "text": "Candidate rendering parses one exact source observation through the same shared integration, applies the References-owned rendering contract, and emits private, noncanonical drafting bytes. Candidate export unions exact rendered entries and preserves provenance. Citation bindings connect exact target entries to source observations without accepting or publishing a reference."
+          "text": "Candidate rendering parses one exact source observation through the same shared integration, applies the References-owned rendering contract, and emits private, noncanonical drafting bytes. Candidate export unions exact rendered entries and preserves provenance. Citation bindings connect exact target-owned BibliographyEntry projections to source observations without accepting or publishing a reference."
+        },
+        {
+          "type": "paragraph",
+          "text": "The current target snapshot implementation predates the clarified vocabulary. `CitationTargetBibliographyEntry` represents a target-owned BibliographyEntry projection. `CitationTargetOccurrence` is one literal-key source occurrence within a citation call, while `CitationTargetGroup` aggregates occurrences by literal key; neither is silently equated with the core semantic Citation record. `CitationIdentityProjectionItem` records a References identity-resolution outcome. The separate existing `projectkoios.references.citation.closure.CitationUse` aggregates one citekey and its source locators and is not redefined. No class literally named `Bibliography` is added: `BibliographyImport`, `BibliographyContentObservation`, and `BibliographyProcessingResult` already represent distinct source-observation and processing boundaries. A future implementation migration must preserve those distinctions rather than mechanically renaming records."
+        },
+        {
+          "type": "paragraph",
+          "text": "Neutral SourceAsset linkage is outside bibliography import and processing. For the current product flow it must bind the exact References citation-control projection item, target snapshot and BibliographyEntry projection, replay-validated identity item, SourceAsset content identity, availability observation, and mandatory opaque Applications pre-effect-intent identity. Citekey equality, source-observation binding, or identity projection alone is insufficient. The predecessor `ReferenceDocumentBinding` and `reference-pdf-provision` experiment remain compatibility evidence and do not implement this link."
         },
         {
           "type": "diagram",
           "notation": "mermaid",
-          "source": "flowchart LR\n    B[Exact bibliography bytes] --> P[Shared Pybtex integration]\n    P --> V[Vendor-neutral bibliography]\n    V --> O[References observations]\n    V --> C[Noncanonical candidates]\n    O --> BP[Injected bibliography processor]\n    C --> BP\n    BP --> PR[Core-serialized result and diagnostics]\n    O --> R[Candidate renderer]\n    R --> X[Private candidate export]\n    E[Citation target entry] --> CB[Exact observation binding]\n    O --> CB"
+          "source": "flowchart LR\n    B[Exact bibliography bytes] --> P[Shared Pybtex integration]\n    P --> V[Vendor-neutral bibliography]\n    V --> O[References observations]\n    V --> C[Noncanonical candidates]\n    O --> BP[Injected bibliography processor]\n    C --> BP\n    BP --> PR[Core-serialized result and diagnostics]\n    O --> R[Candidate renderer]\n    R --> X[Private candidate export]\n    E[Target BibliographyEntry projection] --> CB[Exact observation binding]\n    O --> CB"
         }
       ],
       "sections": []

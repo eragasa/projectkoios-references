@@ -1,19 +1,19 @@
 <!-- Generated from specs/json/tasks/projectkoios/references/workflows/documents/pdf/provision.json. -->
 
-# Admit canonical reference-PDF provision runtime records
+# Legacy reference-PDF provision Workflow compatibility evidence
 
 > **GENERATED MARKDOWN.**
 > [`specs/json/tasks/projectkoios/references/workflows/documents/pdf/provision.json`](../../../../../../../specs/json/tasks/projectkoios/references/workflows/documents/pdf/provision.json) is authoritative.
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/projectkoios/references/workflows/documents/pdf/provision.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.references.workflows.documents.pdf.provision`
-- Document version: `0.4.0`
-- Status: **Draft**
-- Source SHA-256: `64e1988c63ff6a5e5a5343ce5bc7d314ccc4391671f24d2e7c4034282ac19ce5`
+- Document version: `0.5.0`
+- Status: **Superseded**
+- Source SHA-256: `7880e56964832434c02eea99e3aa3fd4f6522aaf49e0cf0462a1d641fc4bc1c0`
 
 ## Purpose
 
-Route the third References-owned EEA-4 slice: consume the exact compiler-emitted binding from References commit 2fa782b8e88b5595221b8b50c81beabef30721dc, admit the unchanged pure Workflow effectful runtime artifacts, construct one bounded path-free plan-correlated intent, validate the closed outcome taxonomy and redispatch policy, and reject historical or substituted bindings without preparing or starting an owner, entering a runtime engine, or executing any PDF effect.
+Preserve the completed EEA-4 source, compiler-selection, and pure runtime-admission slices as deterministic Workflow compatibility evidence. Their use of canonical means compiler-canonical for the predecessor fixture; it does not define the current product operation, transfer private PDF receipt custody to References, or implement the current architecture's exact neutral SourceAsset link.
 
 ## Identity and graph semantics
 
