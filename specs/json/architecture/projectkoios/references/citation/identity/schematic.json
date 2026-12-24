@@ -1,0 +1,39 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.citation.identity-compatibility.schematic",
+  "architecture_version": "0.2.0",
+  "status": "Draft",
+  "title": "Citation identity compatibility schematic",
+  "sections": [
+    {
+      "title": "Alias relationships",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    OS[CitationIdentityProjectionStatus] --> NS[ReferenceResolutionStatus]\n    OQ[CitationIdentityProjectionRequest] --> NQ[ReferenceResolutionRequest]\n    OI[CitationIdentityProjectionItem] --> NO[ReferenceResolutionOutcome]\n    OR[CitationIdentityProjectionResult] --> NR[ReferenceResolutionResult]\n    OP[CitationIdentityProjector] --> NP[ReferenceResolver]\n    OLD[projectkoios.references.citation.identity] --> NEW[projectkoios.references.citation.resolution]"
+        },
+        {
+          "type": "paragraph",
+          "text": "Every predecessor name is a direct alias of the canonical object. The compatibility module adds no subclass, conversion, alternate state, or independent behavior."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module index](index.md)",
+            "[Implementation](implementation.md)",
+            "[Canonical resolution module](../resolution/index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

@@ -1,9 +1,19 @@
-# `projectkoios.references` package implementation
+<!-- Generated from specs/json/architecture/projectkoios/references/implementation.json. -->
 
-The documented citation path preserves two independent owner boundaries:
-complete neutral target citation inventory and exact bibliography observation
-binding. Identity replay remains a separate References capability and does not
-gate document processing.
+# Package projectkoios.references implementation
+
+> **GENERATED MARKDOWN.**
+> [`specs/json/architecture/projectkoios/references/implementation.json`](../../../../specs/json/architecture/projectkoios/references/implementation.json) is authoritative.
+> Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/projectkoios/references/implementation.json --write`; do not edit it independently.
+
+- Architecture ID: `projectkoios.references.architecture.package.implementation`
+- Architecture version: `0.1.0`
+- Status: **Draft**
+- Source SHA-256: `831f91ea40f5f739d04cb35c1cb415ed32c672b371b5c872acce2b00233ce15b`
+
+## Implementation
+
+The documented citation path preserves independent owner boundaries: complete neutral target citation inventory, exact bibliography observation binding, and reference-status resolution from replayed decisions. None gates private document processing.
 
 ```mermaid
 sequenceDiagram
@@ -11,24 +21,25 @@ sequenceDiagram
     participant C as Citations
     participant O as Bibliography observation
     participant B as Bibliography binding
+    participant R as Reference resolver
     participant X as Consumer
     T-->>C: complete neutral target snapshot
-    C-->>X: exact target records and identities
-    C-->>B: exact target bibliography entry
+    C-->>X: exact target records and IDs
+    C-->>B: exact target BibliographyEntry record
     O-->>B: replay-valid source observation
     B-->>X: exact entry-observation binding
-    Note over C,X: no document availability, processing, or receipt state
+    R-->>X: correlated ReferenceResolutionOutcome
+    Note over C,X: no receipt custody, processing, ingestion, or Search state
 ```
 
-The References root initializer is unchanged by these slices. Consumers import
-citation inventory and bibliography bindings from their canonical focused
-package facades. References defines no citation-document projection,
-availability, processing, receipt, or target-association DTO in this slice.
+`citation/resolution.py` owns the canonical resolver classes. `citation/identity.py` contains direct compatibility aliases only. Existing object-ID prefixes and predecessor constructor fields remain stable while new callers use the resolution module, semantic constructors, accessors, and `resolve()` method.
 
-Evidence:
+The References root initializer exports `ReferenceDecisionState` alongside the supported predecessor `IdentityProjection` name. Other root exports are unchanged.
+
+## Evidence
 
 - package source: [`src/python/projectkoios/references`](../../../../src/python/projectkoios/references)
+- resolution tests: [`test__ReferenceResolution.py`](../../../../tests/package/projectkoios/references/citation/test__ReferenceResolution.py)
 - target adapter tests: [`test__CitationDocumentTargetAdapter.py`](../../../../tests/test__CitationDocumentTargetAdapter.py)
-
 - [Package index](index.md)
 - [Schematic](schematic.md)

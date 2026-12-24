@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.references.architecture.document-reference.binding",
-  "architecture_version": "0.2.0",
+  "architecture_version": "0.3.0",
   "status": "Draft",
   "title": "Predecessor class ReferenceDocumentBinding",
   "sections": [
@@ -15,7 +15,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The current product vocabulary distinguishes a semantic Citation at one content location from the BibliographyEntry identities referenced by its CitationItems. A citekey is only a presentation-oriented or target-local name and therefore cannot establish the exact projection, BibliographyEntry, identity-outcome, availability, and Applications-intent correlation required by the current neutral SourceAsset link. This class remains usable predecessor implementation evidence but is not the current product operation, and new product adoption is discouraged until an accepted successor and migration policy exist."
+          "text": "The current product vocabulary distinguishes a semantic Citation at one content location from the BibliographyEntry IDs referenced by its CitationItems. A citekey is only a presentation-oriented or target-local name and therefore cannot establish the exact snapshot, literal-key group, BibliographyEntry, ReferenceResolutionOutcome, availability, and Applications-intent correlation required by the current neutral SourceAsset link. This class remains usable predecessor implementation evidence but is not the current product operation, and new product adoption is discouraged until an accepted successor and migration policy exist."
         },
         {
           "type": "paragraph",

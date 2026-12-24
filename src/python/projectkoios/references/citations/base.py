@@ -403,7 +403,13 @@ def _source_gap_value(
 @final
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CitationTargetSnapshot(DataObjectModel):
-    """Bounded neutral projection of one complete target-owned snapshot."""
+    """Bounded neutral record of one complete target-owned snapshot.
+
+    ``target_projection_id`` uses terminology deprecated for new architecture;
+    its semantic role is the canonical snapshot-record ID. The field and
+    existing object-ID prefix remain supported and are not formally deprecated
+    in this slice.
+    """
 
     snapshot_id: str
     bibliography_source_path: str

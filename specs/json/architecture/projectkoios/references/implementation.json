@@ -1,0 +1,49 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.package.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Package projectkoios.references implementation",
+  "sections": [
+    {
+      "title": "Implementation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The documented citation path preserves independent owner boundaries: complete neutral target citation inventory, exact bibliography observation binding, and reference-status resolution from replayed decisions. None gates private document processing."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "sequenceDiagram\n    participant T as Target snapshot owner\n    participant C as Citations\n    participant O as Bibliography observation\n    participant B as Bibliography binding\n    participant R as Reference resolver\n    participant X as Consumer\n    T-->>C: complete neutral target snapshot\n    C-->>X: exact target records and IDs\n    C-->>B: exact target BibliographyEntry record\n    O-->>B: replay-valid source observation\n    B-->>X: exact entry-observation binding\n    R-->>X: correlated ReferenceResolutionOutcome\n    Note over C,X: no receipt custody, processing, ingestion, or Search state"
+        },
+        {
+          "type": "paragraph",
+          "text": "`citation/resolution.py` owns the canonical resolver classes. `citation/identity.py` contains direct compatibility aliases only. Existing object-ID prefixes and predecessor constructor fields remain stable while new callers use the resolution module, semantic constructors, accessors, and `resolve()` method."
+        },
+        {
+          "type": "paragraph",
+          "text": "The References root initializer exports `ReferenceDecisionState` alongside the supported predecessor `IdentityProjection` name. Other root exports are unchanged."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Evidence",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "package source: [`src/python/projectkoios/references`](../../../../src/python/projectkoios/references)",
+            "resolution tests: [`test__ReferenceResolution.py`](../../../../tests/package/projectkoios/references/citation/test__ReferenceResolution.py)",
+            "target adapter tests: [`test__CitationDocumentTargetAdapter.py`](../../../../tests/test__CitationDocumentTargetAdapter.py)",
+            "[Package index](index.md)",
+            "[Schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

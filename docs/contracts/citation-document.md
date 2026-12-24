@@ -5,7 +5,7 @@ The name `citation-document` conflated two different relationships:
 1. a Document contains semantic Citations and a Bibliography of BibliographyEntries; and
 2. a bibliography-entry context may be linked to exact source material.
 
-No semantic entity named `CitationDocument`, `CitationDocumentProjection`, or `CitationDocumentProjectionItem` is defined by Project Koios.
+No semantic entity named `CitationDocument`, `CitationDocumentProjection`, or `CitationDocumentProjectionItem` is defined by Project Koios. The unqualified `Projection` and `Identity` terminology used by predecessor citation-reference APIs is deprecated compatibility vocabulary; see [`document-citations.md`](document-citations.md#deprecated-compatibility-terminology).
 
 Use the separated contracts instead:
 

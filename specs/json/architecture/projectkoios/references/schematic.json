@@ -1,0 +1,42 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.package.schematic",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Package projectkoios.references schematic",
+  "sections": [
+    {
+      "title": "Documented owner relationships",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "This diagram expands only modules migrated in the current vertical slices. Untouched package modules remain opaque."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    D[Replayed reference decisions] --> R[citation.resolution]\n    R --> O[ReferenceResolutionOutcome records]\n    I[citation.identity compatibility imports] --> R\n    T[Neutral target citation snapshot] --> C[citations]\n    BO[Bibliography observation] --> B[bibliography]\n    C --> B\n    C --> X[Exact source-asset link inputs]\n    B --> X\n    O --> X\n    K[Project Koios base taxonomy] --> R\n    U[Other References modules] -. unmigrated architecture .-> D"
+        },
+        {
+          "type": "paragraph",
+          "text": "`citation.resolution` reads immutable replay output. `citation.identity` supplies aliases only. `citations` preserves exact target-owned records, while `bibliography` binds an exact target BibliographyEntry record to exact References evidence. None owns Applications receipt custody, Workflow execution, ingestion, Search, rights, review, scientific support, or publication authority."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Package index](index.md)",
+            "[Implementation](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

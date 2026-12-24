@@ -128,6 +128,7 @@ from projectkoios.references.identity import (
     LegacySeedMapping,
     ProducerIdentity,
     ReferenceCandidate,
+    ReferenceDecisionState,
     SourceBibliographyObservation,
     replay_identity_decisions,
 )
@@ -349,6 +350,7 @@ __all__ = [
     "ReconciliationPackageManifest",
     "ReadingDecision",
     "ReferenceCandidate",
+    "ReferenceDecisionState",
     "ReferenceStateProjection",
     "ReferenceCoverage",
     "ReferenceCatalog",

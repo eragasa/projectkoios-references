@@ -1,0 +1,52 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.citation.resolution.implementation",
+  "architecture_version": "0.2.0",
+  "status": "Draft",
+  "title": "Citation reference-resolution implementation",
+  "sections": [
+    {
+      "title": "Implementation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`ReferenceResolutionRequest.create()` accepts one replay-derived `ReferenceDecisionState` and a nonempty, unique, lexically sorted tuple of at most 1,024 candidate or reference IDs. It rejects more than 512 code points before UTF-8 encoding, then enforces the 512-byte, trim, and control-character bounds. Sorting makes request and outcome ordering canonical while each outcome retains the exact requested subject ID."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    Q[Replay candidates and decisions] --> E{Exact ReferenceDecisionState equality?}\n    E -->|no| F[Fail closed]\n    E -->|yes| V[Validate bounded canonical subject IDs]\n    V --> D[Derive request ID]\n    D --> I[Build candidate and accepted-reference indexes]\n    I --> A{Reference indexes unambiguous?}\n    A -->|no| F\n    A -->|yes| L[Visit subject IDs in request order]\n    L --> C{Reference kind and state}\n    C -->|active accepted + one active name| K[Canonical citekey]\n    C -->|reserved future replay state| N[Accepted without active citekey]\n    C -->|candidate ID| P[Proposed noncanonical key only]\n    C -->|superseded reference| S[Ordered successor IDs]\n    C -->|not present| U[Unresolved]\n    K --> R[Derive outcome IDs and result ID]\n    N --> R\n    P --> R\n    S --> R\n    U --> R"
+        },
+        {
+          "type": "paragraph",
+          "text": "Request construction replays candidate and decision records and requires exact equality with every supplied derived field before binding the replay-state ID. Under the current owner replay, every active accepted reference has one active citekey and every inactive accepted reference has supersession; accepted-without-active-citekey is therefore reserved and not emitted today."
+        },
+        {
+          "type": "paragraph",
+          "text": "`action(*, request)` delegates to `project(*, request)`, preserving predecessor virtual dispatch for supported compatibility subclasses; the base `project()` method delegates to canonical `resolve()`, so the base implementation retains one resolution logic path. The resolver rejects duplicate candidate or reference IDs, overlap between candidate and accepted-reference records, unknown active references, multiple active citekeys, active names on inactive references, duplicate supersessions, unknown supersession endpoints, and active references also marked superseded."
+        },
+        {
+          "type": "paragraph",
+          "text": "Request, outcome, and result IDs remain SHA-256 digests of the established canonical JSON payloads. Existing object-ID prefixes and compatibility fields do not change. Semantic properties and constructors provide current vocabulary without rewriting historical records."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Evidence",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "source: [`citation/resolution.py`](../../../../../../src/python/projectkoios/references/citation/resolution.py)",
+            "tests: [`test__ReferenceResolution.py`](../../../../../../tests/package/projectkoios/references/citation/test__ReferenceResolution.py)",
+            "[Module index](index.md)",
+            "[Schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

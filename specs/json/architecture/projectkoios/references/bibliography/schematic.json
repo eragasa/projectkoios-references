@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.references.architecture.bibliography.schematic",
-  "architecture_version": "0.2.0",
+  "architecture_version": "0.3.0",
   "status": "Draft",
   "title": "References bibliography schematic",
   "sections": [
@@ -12,11 +12,11 @@
         {
           "type": "diagram",
           "notation": "mermaid",
-          "source": "classDiagram\n    Document *-- Bibliography\n    Bibliography *-- BibliographyEntry\n    Document *-- Citation\n    Citation *-- CitationItem\n    CitationItem --> BibliographyEntry : reference identity\n    CitationTargetSnapshot *-- CitationTargetOccurrence\n    CitationTargetSnapshot *-- CitationTargetGroup\n    CitationTargetSnapshot *-- CitationTargetBibliographyEntry\n    CitationTargetBibliographyEntry --> BibliographyEntry : target projection\n    CitationTargetGroup --> CitationIdentityProjectionItem : identity outcome"
+          "source": "classDiagram\n    Document *-- Bibliography\n    Bibliography *-- BibliographyEntry\n    Document *-- Citation\n    Citation *-- CitationItem\n    CitationItem --> BibliographyEntry : entry ID\n    CitationTargetSnapshot *-- CitationTargetOccurrence\n    CitationTargetSnapshot *-- CitationTargetGroup\n    CitationTargetSnapshot *-- CitationTargetBibliographyEntry\n    CitationTargetBibliographyEntry --> BibliographyEntry : target record\n    CitationTargetGroup --> ReferenceResolutionOutcome : resolved reference status"
         },
         {
           "type": "paragraph",
-          "text": "The semantic layer distinguishes a Citation at one content location from the BibliographyEntry identities referenced by its CitationItems. Target source occurrences and literal-key groups are lower-level evidence and projections; neither is silently equated with a semantic Citation. Neutral SourceAsset linkage remains separate from Document containment, source observation, and reference-identity classification."
+          "text": "The semantic layer distinguishes a Citation at one content location from the BibliographyEntry IDs referenced by its CitationItems. Target source occurrences and literal-key groups are lower-level evidence and derived records; neither is silently equated with a semantic Citation. Neutral SourceAsset linkage remains separate from Document containment, source observation, and reference resolution."
         }
       ],
       "sections": []
@@ -31,7 +31,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The shared integration supplies parsing values. References owns evidence, candidate, processing, diagnostic, binding, and authority semantics. `CitationTargetBibliographyEntry` is the predecessor implementation name for a target-owned BibliographyEntry projection; the exact observation binding does not associate a SourceAsset. Console and Workflow components transport bounded owner contracts without acquiring catalog authority."
+          "text": "The shared integration supplies parsing values. References owns evidence, candidate, processing, diagnostic, binding, and authority semantics. `CitationTargetBibliographyEntry` is the predecessor implementation name for a target-owned BibliographyEntry record; the exact observation binding does not associate a SourceAsset. Console and Workflow components transport bounded owner contracts without acquiring catalog authority."
         }
       ],
       "sections": []

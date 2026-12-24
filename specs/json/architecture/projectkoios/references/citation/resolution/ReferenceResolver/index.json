@@ -1,0 +1,51 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.citation.resolution.referenceresolver",
+  "architecture_version": "0.2.0",
+  "status": "Draft",
+  "title": "Class ReferenceResolver",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Semantic `DataObjectActionizer` with one resolver logic path: `action(*, request)` delegates to `project(*, request)`, and the base `project()` method delegates to canonical `resolve(*, request)`."
+        },
+        {
+          "type": "paragraph",
+          "text": "The resolver builds bounded indexes over an immutable ReferenceDecisionState, rejects ambiguous or contradictory relationships, and emits one correlated ReferenceResolutionOutcome per requested subject ID. Candidate lookup is intentionally separate from accepted-reference lookup, so a candidate's proposed key can never appear in the canonical field even when that candidate participates in an accepted reference."
+        },
+        {
+          "type": "paragraph",
+          "text": "The resolver is stateless and has no filesystem, database, network, Workflow, publication, or target-edit effects."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Compatibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Dispatch through `project()` preserves supported predecessor subclass overrides before the base method reaches `resolve()`. `CitationIdentityProjector` is a direct alias of this class."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Evidence",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module implementation](../implementation.md)",
+            "[`test__ReferenceResolution.py`](../../../../../../../tests/package/projectkoios/references/citation/test__ReferenceResolution.py)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

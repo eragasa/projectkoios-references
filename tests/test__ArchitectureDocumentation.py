@@ -117,12 +117,13 @@ MIGRATED_MODULES = {
         "CitationTargetSnapshot",
         "CitationTargetSourceGap",
     },
-    "citation/identity": {
-        "CitationIdentityProjectionItem",
-        "CitationIdentityProjectionRequest",
-        "CitationIdentityProjectionResult",
-        "CitationIdentityProjectionStatus",
-        "CitationIdentityProjector",
+    "citation/identity": set(),
+    "citation/resolution": {
+        "ReferenceResolutionOutcome",
+        "ReferenceResolutionRequest",
+        "ReferenceResolutionResult",
+        "ReferenceResolutionStatus",
+        "ReferenceResolver",
     },
     "state/projection/replay": {
         "ReferenceStateReplayer",
