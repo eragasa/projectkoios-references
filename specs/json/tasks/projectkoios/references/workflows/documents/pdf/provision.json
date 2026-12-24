@@ -2,11 +2,32 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.references.workflows.documents.pdf.provision",
-  "document_version": "0.3.0",
+  "document_version": "0.4.0",
   "status": "Draft",
-  "title": "Compile the canonical reference-PDF provision selection and plan",
-  "purpose": "Route the second References-owned EEA-4 slice: consume the canonical source and source-derived identities from References commit dfc7bcb713358ef27389fbad36f0712291eef28f, admit the exact merged Workflow compiler artifacts, construct one exact owner implementation selection, and accept only the compiler-emitted binding and closed root plan while preserving historical manual identities as predecessor-only negative evidence and excluding every runtime or owner-effect surface.",
+  "title": "Admit canonical reference-PDF provision runtime records",
+  "purpose": "Route the third References-owned EEA-4 slice: consume the exact compiler-emitted binding from References commit 2fa782b8e88b5595221b8b50c81beabef30721dc, admit the unchanged pure Workflow effectful runtime artifacts, construct one bounded path-free plan-correlated intent, validate the closed outcome taxonomy and redispatch policy, and reject historical or substituted bindings without preparing or starting an owner, entering a runtime engine, or executing any PDF effect.",
   "source_materials": [
+    {
+      "source_id": "canonical-pdf-provision-runtime-admission",
+      "role": "requirements_source",
+      "repository_path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/canonical/runtime_admission.py",
+      "sha256": "5ed68e81cf45fa1e7a32bcb0cb4e00abb67156c36b85ce8d90abae6ba61cd19d",
+      "byte_count": 15062
+    },
+    {
+      "source_id": "canonical-runtime-admission-evidence",
+      "role": "requirements_source",
+      "repository_path": "experimental/references_workflow/python/tests/references_workflow/documents/pdf/provision/test__reference_pdf_provision_runtime_admission.py",
+      "sha256": "c16643f4ac548b6cb4ccf250d61fcdca55a6880ddeb532d8cbc1228be0c41d5a",
+      "byte_count": 26405
+    },
+    {
+      "source_id": "canonical-runtime-artifact-capture",
+      "role": "requirements_source",
+      "repository_path": "experimental/references_workflow/python/tests/references_workflow/documents/pdf/provision/resources/canonical_runtime_artifacts.json",
+      "sha256": "bb39e2e4482288f52395445f9ec5aa184d0c23857502564a327760ff3aa3a800",
+      "byte_count": 6910
+    },
     {
       "source_id": "canonical-pdf-provision-compiled-plan",
       "role": "requirements_source",
@@ -72,6 +93,127 @@
     }
   ],
   "tasks": [
+    {
+      "task_id": "admit-canonical-pdf-provision-runtime-records",
+      "title": "Admit canonical PDF-provision runtime records",
+      "objective": "Consume the exact compiler-emitted binding to construct one deterministic bounded path-free effectful intent and validate only immutable outcome correlation, success payload admission, and generic automatic-redispatch policy.",
+      "inputs": [
+        "References commit 2fa782b8e88b5595221b8b50c81beabef30721dc, canonical binding e91a2b6dd9d1878a55c1f244ccf521aee398e04ccd724def282c51a4e6c1fc3c, exact pure Workflow runtime artifacts, and predecessor manual binding provenance."
+      ],
+      "outputs": [
+        "One exact compiler-bound intent and independently validated immutable records for every closed effectful outcome kind and redispatch decision."
+      ],
+      "changes": [
+        "Construct one retained owner request reference containing only canonical identities, digests, byte counts, collection and citekey values, and opaque non-live capability identifiers; include no PDF bytes, paths, URLs, credentials, or live capabilities.",
+        "Construct the Workflow intent only through the public plan-bound runtime function and require exact binding, occurrence, attempt, ordinal, input payload, byte count, digest, and content identity correlation.",
+        "Construct bounded synthetic outcome records for REJECTED_BEFORE_EFFECT, KNOWN_NOT_APPLIED, SUCCEEDED, FAILED_AFTER_APPLY, and AMBIGUOUS, validate them through the public pure runtime boundary, and record the literal automatic-redispatch decision.",
+        "Before outcome construction or validation, reconstruct and compare the complete canonical source, selection, closure, plan, binding, input reference, input payload, and intent; admit a success payload only for SUCCEEDED and reject every changed or coherently substituted wrapper."
+      ],
+      "acceptance": [
+        "Repeated exact EEA-4 plan compilation and runtime admission produce identical binding, input, intent, outcome, and policy values.",
+        "The input reference is canonical JSON of 835 bytes with SHA-256 c850428e2ea6172b2a084b61da5b419f0decbb27fc65ecf421c4ddb106cc9eec, and the plan-bound intent identity is projectkoios.workflow.effectful-task-method-intent:1:5d677f5ecc8f1a84f6a9adf4de1603cdcd6173a12dc884c0cb17c003e84fc338.",
+        "REJECTED_BEFORE_EFFECT and KNOWN_NOT_APPLIED permit a separately authorized replacement attempt; SUCCEEDED, FAILED_AFTER_APPLY, and AMBIGUOUS block automatic redispatch.",
+        "Historical manual binding e525c980bd72fe7576230027714d0b253fcac3e38ced5e56efed9f5508803d07, changed wrapper inputs, and a coherent alternate source, compiler plan, binding, intent, and outcome fail exact canonical admission."
+      ],
+      "non_goals": [
+        "Prepare an owner method, request start authorization, call a public start boundary, open staged input, access a provider, mutate a journal, discover or reconcile owner state, cancel, or execute a PDF effect.",
+        "Run the Workflow effectful engine, interpret synthetic evidence as References owner-state evidence, add Bootstrap wiring, repin dependencies, create or merge a pull request, release, deploy, or publish."
+      ],
+      "value": "canonical-plan-bound-runtime-admission",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "canonical-pdf-provision-runtime-admission",
+          "source_label": "Canonical immutable intent and outcome admission contract"
+        },
+        {
+          "source_id": "canonical-pdf-provision-compiled-plan",
+          "source_label": "Exact compiler-emitted binding and plan source"
+        },
+        {
+          "source_id": "historical-manual-descriptor",
+          "source_label": "Predecessor manual binding identity retained only as a negative oracle"
+        }
+      ]
+    },
+    {
+      "task_id": "admit-runtime-artifacts",
+      "title": "Admit exact compiled-plan and pure-runtime artifacts",
+      "objective": "Capture the complete References source package at commit 2fa782b8e88b5595221b8b50c81beabef30721dc and the exact Workflow effectful intent, outcome, payload, descriptor, and runtime-coordination artifacts at both the pinned SDK revision and merge 314b5a80147b092bbcf82d4aa10dc141e01822bb.",
+      "inputs": [
+        "Fresh verified task context task-context:sha256:e1c6dbc0737a2a6b926fb1934a37bb4dc601ec4aa6df8f1f7439244947d583d2 and the exact References and Workflow revisions and trees."
+      ],
+      "outputs": [
+        "One immutable per-file artifact capture and runtime compatibility record."
+      ],
+      "changes": [
+        "Record sorted paths, byte counts, and SHA-256 values for all 15 admitted References source files and the four pure Workflow effectful-runtime contract files at both admitted Workflow revisions.",
+        "Derive deterministic bundle SHA-256 values using the same closed path, byte-count, and file-digest algorithm as the compiler slice.",
+        "Require exact compatibility-record equality before plan compilation or runtime intent construction."
+      ],
+      "acceptance": [
+        "Every revision, tree, path, byte count, digest, file count, and bundle digest matches the independently captured Git artifact.",
+        "The four Workflow pure-runtime files are byte-identical at the pinned Workflow SDK revision and merged EEA-4 revision.",
+        "No dependency revision changes."
+      ],
+      "non_goals": [
+        "Capture or authorize Workflow engine, host-port, owner-adapter, or Bootstrap artifacts.",
+        "Treat source bundle evidence as a deployed or published runtime distribution."
+      ],
+      "value": "exact-runtime-artifact-admission",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "canonical-runtime-artifact-capture",
+          "source_label": "Exact References plan-owner and Workflow pure-runtime file capture"
+        },
+        {
+          "source_id": "authoritative-consumer-pins",
+          "source_label": "Unchanged installed consumer pins and dependency boundary"
+        }
+      ]
+    },
+    {
+      "task_id": "verify-canonical-pdf-provision-runtime-admission",
+      "title": "Verify canonical runtime admission and correlation",
+      "objective": "Provide owner-local evidence for deterministic intent and outcome records, closed redispatch policy, fail-closed payload and binding correlation, exact EEA-4 archive compatibility, and the absence of engine or owner-effect boundaries.",
+      "inputs": [
+        "The canonical compiled plan, runtime compatibility record, bounded input reference, closed outcome taxonomy, and predecessor manual binding identity."
+      ],
+      "outputs": [
+        "Focused pure-runtime tests that pass against the actual Workflow EEA-4 merge archive and reject the pinned pre-EEA-4 plan before admission."
+      ],
+      "changes": [
+        "Assert literal artifact bundles, input fields and digest, intent and outcome identities, binding correlation, outcome policy, and admitted success payload digest.",
+        "Reject changed intent, occurrence, attempt, input reference, input payload, input role, historical binding, and a coherent alternate source, compiler plan, binding, intent, and outcome before any owner or engine boundary.",
+        "Inspect the module boundary to permit only pure Workflow runtime record coordination while prohibiting Workflow execution-engine, owner host, persistence, observation, reconciliation, cancellation, staged-stream, provider, and effect imports."
+      ],
+      "acceptance": [
+        "Focused tests pass against Workflow merge 314b5a80147b092bbcf82d4aa10dc141e01822bb; the installed pre-EEA-4 compiler fails closed before runtime admission.",
+        "Full applicable References workspace, formatting, lint, strict typing, generated-document, lock, wheel, TypeScript, and diff gates pass.",
+        "No test prepares or starts an owner method, mutates a journal, accesses staged input or a provider, reconciles, cancels, enters an effectful engine, or executes a PDF effect."
+      ],
+      "non_goals": [
+        "Validate owner-specific outcome semantics or durable recovery; the outcome payloads and evidence are synthetic Workflow contract records only.",
+        "Authorize owner execution, production adoption, release, deployment, or publication."
+      ],
+      "value": "independent-pure-runtime-admission-evidence",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "canonical-runtime-admission-evidence",
+          "source_label": "Exact intent, outcome, correlation, and boundary tests"
+        },
+        {
+          "source_id": "canonical-pdf-provision-runtime-admission",
+          "source_label": "Public pure-runtime admission boundary"
+        },
+        {
+          "source_id": "canonical-runtime-artifact-capture",
+          "source_label": "Independent exact artifact bundle oracle"
+        }
+      ]
+    },
     {
       "task_id": "compile-canonical-pdf-provision-selection",
       "title": "Compile the canonical PDF-provision selection",
@@ -358,6 +500,21 @@
   ],
   "decomposition_edges": [
     {
+      "parent_task_id": "admit-canonical-pdf-provision-runtime-records",
+      "child_task_id": "compile-canonical-pdf-provision-selection",
+      "contribution": "Provides the exact compiler-emitted binding and closed plan consumed by pure runtime admission."
+    },
+    {
+      "parent_task_id": "admit-canonical-pdf-provision-runtime-records",
+      "child_task_id": "admit-runtime-artifacts",
+      "contribution": "Provides exact immutable plan-owner and pure-runtime artifact provenance."
+    },
+    {
+      "parent_task_id": "admit-canonical-pdf-provision-runtime-records",
+      "child_task_id": "verify-canonical-pdf-provision-runtime-admission",
+      "contribution": "Provides independent deterministic-record, closed-policy, correlation-rejection, and forbidden-boundary evidence."
+    },
+    {
       "parent_task_id": "compile-canonical-pdf-provision-selection",
       "child_task_id": "author-canonical-pdf-provision-task-source",
       "contribution": "Provides the exact canonical source and source-derived identities consumed by post-authoring selection."
@@ -394,6 +551,34 @@
     }
   ],
   "dependency_edges": [
+    {
+      "prerequisite_task_id": "compile-canonical-pdf-provision-selection",
+      "prerequisite_output": "One exact implementation selection and one validated compiler-emitted closure, root plan, compiled CPN definition, and effectful method binding.",
+      "dependent_task_id": "admit-canonical-pdf-provision-runtime-records",
+      "dependent_input": "References commit 2fa782b8e88b5595221b8b50c81beabef30721dc, canonical binding e91a2b6dd9d1878a55c1f244ccf521aee398e04ccd724def282c51a4e6c1fc3c, exact pure Workflow runtime artifacts, and predecessor manual binding provenance.",
+      "rationale": "Runtime intent construction must consume the exact compiler-emitted binding rather than a manual or reconstructed alias."
+    },
+    {
+      "prerequisite_task_id": "admit-runtime-artifacts",
+      "prerequisite_output": "One immutable per-file artifact capture and runtime compatibility record.",
+      "dependent_task_id": "admit-canonical-pdf-provision-runtime-records",
+      "dependent_input": "References commit 2fa782b8e88b5595221b8b50c81beabef30721dc, canonical binding e91a2b6dd9d1878a55c1f244ccf521aee398e04ccd724def282c51a4e6c1fc3c, exact pure Workflow runtime artifacts, and predecessor manual binding provenance.",
+      "rationale": "Plan compilation and runtime admission must fail closed on substituted References or Workflow runtime artifacts."
+    },
+    {
+      "prerequisite_task_id": "admit-canonical-pdf-provision-runtime-records",
+      "prerequisite_output": "One exact compiler-bound intent and independently validated immutable records for every closed effectful outcome kind and redispatch decision.",
+      "dependent_task_id": "verify-canonical-pdf-provision-runtime-admission",
+      "dependent_input": "The canonical compiled plan, runtime compatibility record, bounded input reference, closed outcome taxonomy, and predecessor manual binding identity.",
+      "rationale": "Independent tests must consume the exact immutable admission values without entering an owner or engine boundary."
+    },
+    {
+      "prerequisite_task_id": "retain-historical-owner-fixture-evidence",
+      "prerequisite_output": "An explicit predecessor-evidence boundary and negative historical identity oracles for canonical source reconstruction.",
+      "dependent_task_id": "verify-canonical-pdf-provision-runtime-admission",
+      "dependent_input": "The canonical compiled plan, runtime compatibility record, bounded input reference, closed outcome taxonomy, and predecessor manual binding identity.",
+      "rationale": "The historical manual binding is used only to prove exact runtime-correlation rejection."
+    },
     {
       "prerequisite_task_id": "author-canonical-pdf-provision-task-source",
       "prerequisite_output": "One canonically serializable root Workflow source, exact Task path, exact EFFECTFUL method, and validated source-derived Task and method-boundary identities.",
