@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
+import threading
 from dataclasses import asdict
 from pathlib import Path
 
@@ -84,6 +86,9 @@ def main() -> int:
     )
     serve.add_argument("--port", type=int, default=51356)
     serve.add_argument("--web-dist", type=Path, required=True)
+    serve.add_argument("--pi-node", type=Path)
+    serve.add_argument("--pi-sidecar-script", type=Path)
+    serve.add_argument("--pi-sidecar-config", type=Path)
     process = commands.add_parser(
         "process", help="process an existing exact binding"
     )
@@ -114,6 +119,19 @@ def main() -> int:
             )
     elif collection is None:
         parser.error("--collection is required for serve and process")
+    if args.command == "serve":
+        pi_values = (
+            args.pi_node,
+            args.pi_sidecar_script,
+            args.pi_sidecar_config,
+        )
+        if any(value is not None for value in pi_values) and any(
+            value is None for value in pi_values
+        ):
+            parser.error(
+                "--pi-node, --pi-sidecar-script, and --pi-sidecar-config "
+                "must be supplied together"
+            )
 
     repository = SqliteDocumentReferenceStore(
         database_root=_root(path=args.catalog.parent, alias="catalog"),
@@ -158,6 +176,80 @@ def main() -> int:
     if args.command == "serve":
         import uvicorn
         from reference_console.http import create_app
+        from reference_console.pi_interaction import PiInteraction
+        from reference_console.pi_sidecar import PiSidecarBackend
+
+        pi_interaction: PiInteraction | None = None
+        if args.pi_node is not None:
+            node = args.pi_node.resolve(strict=True)
+            sidecar_script = args.pi_sidecar_script.resolve(strict=True)
+            sidecar_configuration = args.pi_sidecar_config.resolve(strict=True)
+
+            launch_lock = threading.Lock()
+            launched_bindings: set[str] = set()
+
+            def start_pi_processing(binding_id: str) -> str:
+                binding = reader.resolve_binding(binding_id=binding_id)
+                with launch_lock:
+                    current = statuses.read(pdf_sha256=binding.document_sha256)
+                    if current is not None:
+                        if current.state == "complete":
+                            return "already_complete"
+                        if current.state == "running":
+                            return "accepted"
+                    if binding_id in launched_bindings:
+                        return "accepted"
+                    launched_bindings.add(binding_id)
+                try:
+                    worker = subprocess.Popen(
+                        (
+                            sys.executable,
+                            str(Path(__file__).resolve()),
+                            "--catalog",
+                            str(args.catalog),
+                            "--collection",
+                            collection,
+                            "--objects",
+                            str(args.objects),
+                            "--jobs",
+                            str(args.jobs),
+                            "process",
+                            "--binding-id",
+                            binding_id,
+                        ),
+                        stdin=subprocess.DEVNULL,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        start_new_session=True,
+                        shell=False,
+                    )
+                except OSError:
+                    with launch_lock:
+                        launched_bindings.discard(binding_id)
+                    raise
+
+                def reap_pi_processing() -> None:
+                    worker.wait()
+                    with launch_lock:
+                        launched_bindings.discard(binding_id)
+
+                threading.Thread(
+                    target=reap_pi_processing,
+                    name="reference-console-pi-processing-reaper",
+                    daemon=True,
+                ).start()
+                return "accepted"
+
+            pi_interaction = PiInteraction(
+                backend=PiSidecarBackend(
+                    node_executable=node,
+                    sidecar_script=sidecar_script,
+                    sidecar_configuration=sidecar_configuration,
+                    list_bindings=reader.list_bindings,
+                    start_processing=start_pi_processing,
+                ),
+                resolve_binding=reader.resolve_binding,
+            )
 
         uvicorn.run(
             create_app(
@@ -166,6 +258,7 @@ def main() -> int:
                 statuses=statuses,
                 web_dist=args.web_dist,
                 bibliography_processor=ReferencesBibliographyProcessor(),
+                pi_interaction=pi_interaction,
             ),
             host="127.0.0.1",
             port=args.port,

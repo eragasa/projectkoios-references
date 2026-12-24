@@ -4,6 +4,7 @@ import { HttpBibliographyProcessor } from "@projectkoios/references-workspace/co
 import { WORKSPACE_PACKAGES } from "@projectkoios/references-workspace/console/workspace-packages";
 
 import { IngestionActivity } from "./IngestionActivity.js";
+import { PiInteractionPanel } from "./PiInteractionPanel.js";
 
 const bibliographyProcessor = new HttpBibliographyProcessor();
 
@@ -26,6 +27,7 @@ export function App() {
       <BibliographyWorkspace processor={bibliographyProcessor} />
       <ExtractionWarningReviewWorkspace />
       <IngestionActivity />
+      <PiInteractionPanel />
     </main>
   );
 }

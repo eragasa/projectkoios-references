@@ -33,6 +33,21 @@
       "sections": []
     },
     {
+      "title": "Pi interaction",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    Browser[Selected passage, permission, and result polling] -->|bounded POST and GET| Local[Loopback FastAPI]\n    Local --> Facade[PiInteraction facade]\n    Bindings[Exact collection membership] --> Facade\n    Facade <-->|server-only backend calls| Sidecar[Managed Node sidecar backend]\n    Sidecar <-->|private JSON-lines pipes| Harness[Explicit in-memory Pi SDK session]\n    Harness --> Tools[Typed intake, binding, and processing ports]\n    Tools -->|owner RPC| Sidecar\n    Sidecar -->|detached exact-binding command| Worker[Independent processing worker]\n    Worker --> Status[Existing processing status stream]\n    Status --> Browser\n    Facade -->|bounded lifecycle and final response| Browser"
+        },
+        {
+          "type": "paragraph",
+          "text": "The default facade is unavailable. FastAPI neither discovers provider credentials nor creates a fallback session. Enabling Pi requires absolute paths to the Node executable, compiled sidecar, and strict configuration. `PiInteraction` owns exact binding membership, private-text policy, standardized domain errors, and bounded result validation; its backend owns only sidecar transport and child lifecycle. The sidecar uses only the explicitly named auth store, model catalog, provider, model, thinking level, working directory, and private-text policy; it disables project and global resource discovery and retains no second session transcript on disk."
+        }
+      ],
+      "sections": []
+    },
+    {
       "title": "Read next",
       "blocks": [
         {

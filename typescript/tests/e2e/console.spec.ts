@@ -77,6 +77,8 @@ test("processes a bibliography and observes only the admitted collection", async
 
     await page.goto(origin, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "References console" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Ask Pi about a passage" })).toBeVisible();
+    await expect(page.getByText("Pi is not configured for this console.")).toBeVisible();
 
     await page
       .getByLabel("Asserted repository")

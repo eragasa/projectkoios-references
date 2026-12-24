@@ -1,0 +1,34 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.typescript.console.components.pi-interaction-panel",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "PiInteractionPanel",
+  "sections": [
+    {
+      "title": "Responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Display the exact bound reference, source revision, and selected passage before handing a bounded request to the configured server-side Pi facade. Require separate permission for private source text, poll only the accepted request's bounded lifecycle, display its final assistant response, and keep model conversation, processing status, human review, citation recording, and claim support as distinct records."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematics](schematics.md)",
+            "[Implementation design](implementation.md)",
+            "[TypeScript website design](../../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

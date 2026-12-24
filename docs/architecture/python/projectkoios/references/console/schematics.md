@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.python.console.schematic`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `2d3b28657036efad3cf3ed57aa417e1dc45d1530eec3b8307bb5ebde259324ee`
+- Source SHA-256: `c5d05f6c33256f883916b73c2aaf964065a2edd368e8627fe6e0bd80451e2b37`
 
 ## From PDF receipt to browser updates
 
@@ -47,6 +47,25 @@ flowchart LR
     Local --> Browser
     Owner -. no mutation .-> Catalog[Reference catalog]
 ```
+
+## Pi interaction
+
+```mermaid
+flowchart LR
+    Browser[Selected passage, permission, and result polling] -->|bounded POST and GET| Local[Loopback FastAPI]
+    Local --> Facade[PiInteraction facade]
+    Bindings[Exact collection membership] --> Facade
+    Facade <-->|server-only backend calls| Sidecar[Managed Node sidecar backend]
+    Sidecar <-->|private JSON-lines pipes| Harness[Explicit in-memory Pi SDK session]
+    Harness --> Tools[Typed intake, binding, and processing ports]
+    Tools -->|owner RPC| Sidecar
+    Sidecar -->|detached exact-binding command| Worker[Independent processing worker]
+    Worker --> Status[Existing processing status stream]
+    Status --> Browser
+    Facade -->|bounded lifecycle and final response| Browser
+```
+
+The default facade is unavailable. FastAPI neither discovers provider credentials nor creates a fallback session. Enabling Pi requires absolute paths to the Node executable, compiled sidecar, and strict configuration. `PiInteraction` owns exact binding membership, private-text policy, standardized domain errors, and bounded result validation; its backend owns only sidecar transport and child lifecycle. The sidecar uses only the explicitly named auth store, model catalog, provider, model, thinking level, working directory, and private-text policy; it disables project and global resource discovery and retains no second session transcript on disk.
 
 ## Read next
 

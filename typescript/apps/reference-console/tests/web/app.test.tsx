@@ -17,6 +17,9 @@ test("presents saved processing and the consolidated package roots", async () =>
   expect(
     screen.getByRole("heading", { name: "Ingestion activity" }),
   ).toBeVisible();
+  expect(
+    screen.getByRole("heading", { name: "Ask Pi about a passage" }),
+  ).toBeVisible();
   const summary = screen.getByText("Workspace package roots", {
     selector: "summary",
   });

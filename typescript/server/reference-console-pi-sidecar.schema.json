@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://projectkoios.com/schemas/references/reference-console-pi-sidecar/v1",
+  "title": "References console Pi sidecar configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "cwd",
+    "agent_dir",
+    "auth_path",
+    "models_path",
+    "provider",
+    "model",
+    "thinking_level",
+    "private_source_text_allowed"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "cwd": { "type": "string", "minLength": 1, "maxLength": 4096 },
+    "agent_dir": { "type": "string", "minLength": 1, "maxLength": 4096 },
+    "auth_path": { "type": "string", "minLength": 1, "maxLength": 4096 },
+    "models_path": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "provider": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "model": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "thinking_level": {
+      "enum": ["off", "minimal", "low", "medium", "high", "xhigh"]
+    },
+    "private_source_text_allowed": { "type": "boolean" }
+  }
+}

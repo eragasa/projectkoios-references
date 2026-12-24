@@ -1,4 +1,4 @@
-"""Observe the admitted collection and saved work over local HTTP only."""
+"""Serve bounded local References observations and Pi requests over HTTP."""
 
 from __future__ import annotations
 
@@ -8,9 +8,10 @@ import binascii
 import json
 import re
 from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from dataclasses import asdict
 from pathlib import Path
-from typing import Protocol
+from typing import Literal, Protocol
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
@@ -44,12 +45,22 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from .pi_interaction import (
+    PiInteraction,
+    PiInteractionConfiguration,
+    PiInteractionError,
+    PiInteractionNotFoundError,
+    PiInteractionPrivateSourceTextNotAllowedError,
+    PiInteractionRequest,
+)
 from .status_view import binding_processing_view
 
 _PREFIX = "/api/reader/bindings"
 _BINDING = re.compile(r"reference-document-binding:sha256:[0-9a-f]{64}")
 _NO_STORE = {"Cache-Control": "no-store"}
 _BIBLIOGRAPHY_PREFIX = "/api/bibliographies/process"
+_PI_CONFIGURATION = "/api/pi"
+_PI_REQUESTS = "/api/pi/requests"
 _MAX_BIBLIOGRAPHY_REQUEST_BYTES = 66_700_000
 _MAX_BIBLIOGRAPHY_BASE64_CHARACTERS = 66_666_668
 
@@ -182,6 +193,18 @@ class _BibliographyProcessingBody(BaseModel):
     )
 
 
+class _PiInteractionBody(BaseModel):
+    """Accept only the passage and explicit permission shown in the browser."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    binding_id: str = Field(pattern=_BINDING.pattern)
+    source_revision: str = Field(min_length=1, max_length=512)
+    passage: str = Field(min_length=1, max_length=20_000)
+    question: str = Field(min_length=1, max_length=4_000)
+    share_private_source_text: Literal[True]
+
+
 class _ResolveBinding(Protocol):
     """Resolve exact collection membership without opening the PDF."""
 
@@ -203,12 +226,25 @@ def create_app(
     statuses: ProcessingStatusReader,
     web_dist: Path,
     bibliography_processor: BibliographyProcessor | None = None,
+    pi_interaction: PiInteraction | None = None,
     bibliography_request_byte_limit: int = _MAX_BIBLIOGRAPHY_REQUEST_BYTES,
 ) -> FastAPI:
-    """Compose a local read-only catalog and live view of saved processing."""
+    """Compose the local catalog, saved status, and optional Pi request port."""
     if bibliography_request_byte_limit < 1:
         raise ValueError("bibliography request byte limit must be positive")
-    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        if pi_interaction is not None:
+            await run_in_threadpool(pi_interaction.close)
+
+    app = FastAPI(
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+        lifespan=lifespan,
+    )
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
     app.add_middleware(
         _BibliographyRequestSizeLimitMiddleware,
@@ -223,6 +259,12 @@ def create_app(
         if request.url.path == _BIBLIOGRAPHY_PREFIX:
             return JSONResponse(
                 {"detail": "bibliography_invalid"},
+                status_code=422,
+                headers=_NO_STORE,
+            )
+        if request.url.path == _PI_REQUESTS:
+            return JSONResponse(
+                {"detail": "pi_request_invalid"},
                 status_code=422,
                 headers=_NO_STORE,
             )
@@ -252,6 +294,125 @@ def create_app(
                 status_code=503, detail="reader_unavailable", headers=_NO_STORE
             ) from None
         return binding_processing_view(binding_id=binding_id, status=status)
+
+    @app.get(_PI_CONFIGURATION)
+    async def pi_configuration() -> JSONResponse:
+        """Disclose model policy without discovering credentials."""
+        if pi_interaction is None:
+            configuration = PiInteractionConfiguration(
+                available=False,
+                model_label=None,
+                private_source_text_allowed=False,
+            )
+        else:
+            try:
+                configuration = await run_in_threadpool(
+                    pi_interaction.configuration
+                )
+            except (
+                OSError,
+                TypeError,
+                ValueError,
+                PiInteractionError,
+            ):
+                raise HTTPException(
+                    status_code=503,
+                    detail="pi_service_unavailable",
+                    headers=_NO_STORE,
+                ) from None
+        return JSONResponse(asdict(configuration), headers=_NO_STORE)
+
+    @app.post(_PI_REQUESTS)
+    async def submit_pi_request(body: _PiInteractionBody) -> JSONResponse:
+        """Hand bounded text to the application-facing Pi facade."""
+        if pi_interaction is None:
+            raise HTTPException(
+                status_code=503,
+                detail="pi_service_unavailable",
+                headers=_NO_STORE,
+            )
+        try:
+            try:
+                request = PiInteractionRequest(
+                    binding_id=body.binding_id,
+                    source_revision=body.source_revision,
+                    passage=body.passage,
+                    question=body.question,
+                    share_private_source_text=(body.share_private_source_text),
+                )
+            except ValueError:
+                raise HTTPException(
+                    status_code=422,
+                    detail="pi_request_invalid",
+                    headers=_NO_STORE,
+                ) from None
+            accepted = await run_in_threadpool(
+                pi_interaction.submit,
+                request=request,
+            )
+        except PiInteractionPrivateSourceTextNotAllowedError:
+            raise HTTPException(
+                status_code=403,
+                detail="pi_private_source_text_not_allowed",
+                headers=_NO_STORE,
+            ) from None
+        except UnknownReference:
+            raise HTTPException(
+                status_code=404,
+                detail="unknown_binding",
+                headers=_NO_STORE,
+            ) from None
+        except HTTPException:
+            raise
+        except (
+            DocumentReferenceError,
+            OSError,
+            TypeError,
+            ValueError,
+            PiInteractionError,
+        ):
+            raise HTTPException(
+                status_code=503,
+                detail="pi_service_unavailable",
+                headers=_NO_STORE,
+            ) from None
+        return JSONResponse(
+            {"request_id": accepted.request_id, "state": "accepted"},
+            headers=_NO_STORE,
+        )
+
+    @app.get(_PI_REQUESTS + "/{request_id}")
+    async def pi_request_status(request_id: str) -> JSONResponse:
+        """Read one bounded assistant outcome through the Pi facade."""
+        if pi_interaction is None:
+            raise HTTPException(
+                status_code=503,
+                detail="pi_service_unavailable",
+                headers=_NO_STORE,
+            )
+        try:
+            status = await run_in_threadpool(
+                pi_interaction.status,
+                request_id=request_id,
+            )
+        except PiInteractionNotFoundError:
+            raise HTTPException(
+                status_code=404,
+                detail="pi_request_not_found",
+                headers=_NO_STORE,
+            ) from None
+        except (
+            OSError,
+            TypeError,
+            ValueError,
+            PiInteractionError,
+        ):
+            raise HTTPException(
+                status_code=503,
+                detail="pi_service_unavailable",
+                headers=_NO_STORE,
+            ) from None
+        return JSONResponse(asdict(status), headers=_NO_STORE)
 
     @app.post(_BIBLIOGRAPHY_PREFIX)
     async def process_bibliography(

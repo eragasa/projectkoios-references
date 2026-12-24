@@ -101,6 +101,11 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 li {
   margin-block: 0.5rem;
 }
@@ -138,6 +143,27 @@ li {
   border-radius: 0.5rem;
   height: min(72rem, 80vh);
   width: 100%;
+}
+
+.passage-preview,
+.pi-response {
+  background: #f4f7fb;
+  border: 1px solid #b8c5d9;
+  border-radius: 0.5rem;
+  margin-block: 1rem;
+  padding: 1rem;
+}
+
+.passage-preview pre,
+.pi-response pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.permission-check {
+  align-items: start;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
 }
 
 [role="alert"] {
