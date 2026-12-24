@@ -1,19 +1,19 @@
 <!-- Generated from specs/json/tasks/projectkoios/references/workflows/documents/pdf/provision.json. -->
 
-# Author the canonical reference-PDF provision Task source
+# Compile the canonical reference-PDF provision selection and plan
 
 > **GENERATED MARKDOWN.**
 > [`specs/json/tasks/projectkoios/references/workflows/documents/pdf/provision.json`](../../../../../../../specs/json/tasks/projectkoios/references/workflows/documents/pdf/provision.json) is authoritative.
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/projectkoios/references/workflows/documents/pdf/provision.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.references.workflows.documents.pdf.provision`
-- Document version: `0.2.0`
+- Document version: `0.3.0`
 - Status: **Draft**
-- Source SHA-256: `ed67bc6553ebe2ea194fe80e1d32a460a08fbe4e1a699c6fa94234cba691dfab`
+- Source SHA-256: `ce396fd1c64cf5e873f921cfc94648f439f2a8b002cbaba13da3283c3acdbbcf`
 
 ## Purpose
 
-Route the first References-owned EEA-4 slice: admit the exact current References baseline and compatible Workflow source-validation artifacts, author and validate one canonical compiler-consumable reference-PDF provision Task source and exact EFFECTFUL method, derive identities only from those values, and retain the earlier synthetic owner fixture as immutable predecessor evidence without selecting an implementation, constructing a binding, or invoking an owner effect.
+Route the second References-owned EEA-4 slice: consume the canonical source and source-derived identities from References commit dfc7bcb713358ef27389fbad36f0712291eef28f, admit the exact merged Workflow compiler artifacts, construct one exact owner implementation selection, and accept only the compiler-emitted binding and closed root plan while preserving historical manual identities as predecessor-only negative evidence and excluding every runtime or owner-effect surface.
 
 ## Identity and graph semantics
 
@@ -25,6 +25,9 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
+| `canonical-pdf-provision-compiled-plan` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/canonical/compiled_plan.py | `80ef101055190ac6cf247fb32ed833816c77d46ed45c5f5607e7373c414854d5` | 22799 |
+| `canonical-compiled-plan-evidence` | experimental/references_workflow/python/tests/references_workflow/documents/pdf/provision/test__reference_pdf_provision_compiled_plan.py | `6ee206dc81761063f01a22693a88190ef2476a746267e5a2d465bf4463f6802a` | 22067 |
+| `canonical-selection-artifact-capture` | experimental/references_workflow/python/tests/references_workflow/documents/pdf/provision/resources/canonical_selection_artifacts.json | `08a7a63395fe4cb9675fc4c2c5f2b63e4be7d81b42e193d72f15178f599b0e03` | 8070 |
 | `canonical-pdf-provision-task-source` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/canonical/task_source.py | `e8333ad9d8e1597d6d2398c9f96d80007802f450d52f6bcb4a2eafea3ab1fcc3` | 37566 |
 | `canonical-task-source-evidence` | experimental/references_workflow/python/tests/references_workflow/documents/pdf/provision/test__reference_pdf_provision_task_source.py | `e9cad5dcb7c803eaaab807d6c5848bb63aa042e1e19616a9b6f81daf0c5b101b` | 27077 |
 | `historical-owner-fixture-contract` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/README.md | `b6cc801bd7fcbb73cecce6e7a506ca969226f38584cb86c4d79f35023f9a3807` | 6355 |
@@ -34,9 +37,111 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 ## Tasks
 
+### `compile-canonical-pdf-provision-selection` — Compile the canonical PDF-provision selection
+
+Construct one exact post-authoring implementation selection from the canonical source-derived identities and admit only the binding and closed root execution plan emitted by the exact Workflow EEA-4 compiler.
+
+- Value: `canonical-compiler-emitted-owner-binding`
+- Estimated size: `medium`
+- Requirements bindings: `canonical-pdf-provision-compiled-plan` (Canonical selection, compiler invocation, and emitted-plan acceptance contract), `canonical-pdf-provision-task-source` (Exact preceding canonical source and source-derived identities), `historical-manual-descriptor` (Exact owner descriptor semantics and predecessor negative identities)
+
+#### Inputs
+
+- References commit dfc7bcb713358ef27389fbad36f0712291eef28f, its canonical Task and method identities, the exact owner descriptor, and Workflow merge 314b5a80147b092bbcf82d4aa10dc141e01822bb.
+
+#### Outputs
+
+- One exact implementation selection and one validated compiler-emitted closure, root plan, compiled CPN definition, and effectful method binding.
+
+#### Changes
+
+- Bind the exact owner descriptor to a manifest whose distribution digest represents the complete admitted References owner-source bundle at commit dfc7bcb713358ef27389fbad36f0712291eef28f.
+- Construct selection Task and method identities only from the canonical source validation result; accept no independent or historical identity input.
+- Invoke WorkflowCompiler with the exact EEA-4 CPN execution profile and compiler descriptor and validate literal closure, plan, compiled-definition, route, transition-provenance, and binding identities.
+- Require WorkflowCompiler to be the sole binding and plan producer and reject compiler outputs lacking EEA-4 routing provenance.
+
+#### Acceptance
+
+- The exact selection contains canonical Task and method identities, the exact descriptor, and the current owner-source manifest rather than the historical fixture manifest.
+- Compilation at Workflow merge 314b5a80147b092bbcf82d4aa10dc141e01822bb emits the independently fixed closure, plan, compiled CPN definition, and binding identities.
+- The emitted binding has the exact root Task path, namespaced provide transition, descriptor, manifest, SDK contract, and source-derived identity correlation.
+- A pre-EEA-4 compiler, alternate source, owner artifact, descriptor, manifest, selection identity, or historical manual identity fails closed.
+
+#### Non-goals
+
+- Prepare or publicly start an owner attempt, mutate a journal, discover or reconcile state, cancel, open staged input, access a provider, execute a PDF effect, or exercise runtime outcome admission.
+- Add Bootstrap wiring, repin dependencies, create or merge a pull request, release, deploy, publish, or claim production adoption.
+
+### `admit-selection-and-compiler-artifacts` — Admit exact selection and compiler artifacts
+
+Capture the complete References owner-source bundle at commit dfc7bcb713358ef27389fbad36f0712291eef28f and complete Workflow compilation package at merge 314b5a80147b092bbcf82d4aa10dc141e01822bb with deterministic per-file and bundle digests.
+
+- Value: `exact-selection-artifact-admission`
+- Estimated size: `small`
+- Requirements bindings: `canonical-selection-artifact-capture` (Exact owner-source and Workflow compiler file capture), `authoritative-consumer-pins` (Unchanged installed consumer pins and dependency boundary)
+
+#### Inputs
+
+- Fresh verified task context task-context:sha256:7256442c1d2cc86b80c2c161629657c7b15335873d8d17ffecd649767c113578 and the exact Git revisions and trees.
+
+#### Outputs
+
+- One immutable artifact capture and exact compiler compatibility record.
+
+#### Changes
+
+- Record sorted repository paths, byte counts, and SHA-256 values for all 14 admitted References source files, the Workflow project metadata, and all 15 Workflow compilation modules.
+- Derive deterministic owner-source and Workflow-compilation bundle SHA-256 values from those captures.
+- Use the owner-source bundle digest as manifest distribution provenance and the Workflow compilation bundle digest as compiler descriptor provenance.
+
+#### Acceptance
+
+- Every captured path, revision, tree, byte count, per-file digest, file count, and bundle digest equals the independently captured artifact.
+- Substituting either compatibility record fails before canonical selection or accepted compiler output.
+- No dependency revision changes.
+
+#### Non-goals
+
+- Treat bundle digests as package publication or deployment evidence.
+- Change the historical fixture or its predecessor provenance.
+
+### `verify-canonical-pdf-provision-compiled-plan` — Verify canonical selection and compiler output
+
+Provide owner-local independent evidence for exact selection semantics, deterministic compiler output, complete EEA-4 routing provenance, historical identity rejection, and the absence of runtime or owner-effect imports.
+
+- Value: `independent-compiler-plan-evidence`
+- Estimated size: `medium`
+- Requirements bindings: `canonical-compiled-plan-evidence` (Exact selection, compiler output, and rejection tests), `canonical-pdf-provision-compiled-plan` (Public compiler-only acceptance boundary), `canonical-selection-artifact-capture` (Independent exact artifact and bundle digest oracle)
+
+#### Inputs
+
+- The canonical source, exact artifact capture, owner descriptor, selected manifest, EEA-4 compiler profile and provenance, and predecessor manual identities.
+
+#### Outputs
+
+- Focused selection and compiler-plan tests that pass against the actual Workflow EEA-4 merge archive.
+
+#### Changes
+
+- Assert literal Task, method, descriptor, manifest, compiler-profile, compiler-descriptor, closure, plan, compiled-definition, route, provenance, and binding identities.
+- Repeat selection and compilation and require identical immutable output.
+- Reject alternate source metadata, compatibility, descriptor, manifest, Task identity, method identity, and all historical manual identity aliases.
+- Prove structurally that the module invokes WorkflowCompiler, never constructs a binding directly, and imports no runtime, owner host, journal, observation, reconciliation, cancellation, provider, or effect surface.
+
+#### Acceptance
+
+- Focused tests pass against Workflow merge 314b5a80147b092bbcf82d4aa10dc141e01822bb and the pinned pre-EEA-4 compiler fails closed for missing routing provenance.
+- Ruff, formatting, strict MyPy, full applicable package suites, generated-document checks, lock checks, wheel smoke, and diff checks pass.
+- Tests perform zero owner preparation or start, journal mutation, discovery, reconciliation, cancellation, provider or staged-stream access, runtime execution, or PDF effect.
+
+#### Non-goals
+
+- Test Workflow runtime intent/outcome admission or EEA-4 engine execution.
+- Use compiler acceptance to authorize an owner effect or establish production readiness.
+
 ### `author-canonical-pdf-provision-task-source` — Author the canonical PDF-provision Task source
 
-Provide one exact immutable Workflow source and one exact EFFECTFUL provide method whose canonical source and method constructors are the sole producers of the identities consumed by a later separately authorized selection slice.
+Provide one exact immutable Workflow source and one exact EFFECTFUL provide method whose canonical source and method constructors are the sole producers of the identities consumed by this separately authorized selection slice.
 
 - Value: `canonical-owner-task-source`
 - Estimated size: `medium`
@@ -171,6 +276,10 @@ Preserve merge ecfffa59d67b0c3d390bac4faba106ef43390373 as immutable evidence fo
 
 | Parent task | Child task | Contribution |
 | --- | --- | --- |
+| `compile-canonical-pdf-provision-selection` | `author-canonical-pdf-provision-task-source` | Provides the exact canonical source and source-derived identities consumed by post-authoring selection. |
+| `compile-canonical-pdf-provision-selection` | `admit-selection-and-compiler-artifacts` | Provides exact immutable owner-source and Workflow compilation artifact provenance for selection and compiler acceptance. |
+| `compile-canonical-pdf-provision-selection` | `verify-canonical-pdf-provision-compiled-plan` | Provides independent exact-output, deterministic-identity, fail-closed, and forbidden-boundary evidence. |
+| `compile-canonical-pdf-provision-selection` | `retain-historical-owner-fixture-evidence` | Preserves predecessor owner behavior while preventing its manual Task, method, and binding identities from becoming canonical selection aliases. |
 | `author-canonical-pdf-provision-task-source` | `admit-exact-owner-artifact` | Provides the exact current owner baseline and byte-compatible Workflow source-validation artifacts required before canonical authoring is admitted. |
 | `author-canonical-pdf-provision-task-source` | `verify-canonical-pdf-provision-task-source` | Provides independent evidence for canonical bytes, deterministic source-derived identities, exact lookup, payload compatibility, and fail-closed substitutions. |
 | `author-canonical-pdf-provision-task-source` | `retain-historical-owner-fixture-evidence` | Preserves the owner-behavior predecessor evidence while preventing its manual identities from becoming canonical aliases. |
@@ -179,6 +288,10 @@ Preserve merge ecfffa59d67b0c3d390bac4faba106ef43390373 as immutable evidence fo
 
 | Prerequisite task | Required output | Dependent task | Consumed input | Rationale |
 | --- | --- | --- | --- | --- |
+| `author-canonical-pdf-provision-task-source` | One canonically serializable root Workflow source, exact Task path, exact EFFECTFUL method, and validated source-derived Task and method-boundary identities. | `compile-canonical-pdf-provision-selection` | References commit dfc7bcb713358ef27389fbad36f0712291eef28f, its canonical Task and method identities, the exact owner descriptor, and Workflow merge 314b5a80147b092bbcf82d4aa10dc141e01822bb. | Selection must consume the exact source-derived identities from the completed authoring slice rather than regenerate or alias them. |
+| `admit-selection-and-compiler-artifacts` | One immutable artifact capture and exact compiler compatibility record. | `compile-canonical-pdf-provision-selection` | References commit dfc7bcb713358ef27389fbad36f0712291eef28f, its canonical Task and method identities, the exact owner descriptor, and Workflow merge 314b5a80147b092bbcf82d4aa10dc141e01822bb. | Selection and compiler descriptor provenance must fail closed on substituted owner or compiler artifacts. |
+| `compile-canonical-pdf-provision-selection` | One exact implementation selection and one validated compiler-emitted closure, root plan, compiled CPN definition, and effectful method binding. | `verify-canonical-pdf-provision-compiled-plan` | The canonical source, exact artifact capture, owner descriptor, selected manifest, EEA-4 compiler profile and provenance, and predecessor manual identities. | Independent owner-local evidence must exercise the exact selected and compiler-emitted values without constructing a binding itself. |
+| `retain-historical-owner-fixture-evidence` | An explicit predecessor-evidence boundary and negative historical identity oracles for canonical source reconstruction. | `verify-canonical-pdf-provision-compiled-plan` | The canonical source, exact artifact capture, owner descriptor, selected manifest, EEA-4 compiler profile and provenance, and predecessor manual identities. | The historical manual Task, method, and binding identities are consumed only as negative selection and plan-acceptance oracles. |
 | `admit-exact-owner-artifact` | One immutable compatibility record containing exact revisions, trees, and byte-identical Workflow Task-source artifact SHA-256 values. | `author-canonical-pdf-provision-task-source` | The exact admitted References baseline, compatible Workflow EEA-4 source-validation artifacts, exact owner descriptor semantics, and immutable historical fixture provenance. | Canonical source authoring must fail closed before accepting a stale owner baseline or incompatible source-validation contract. |
 | `author-canonical-pdf-provision-task-source` | One canonically serializable root Workflow source, exact Task path, exact EFFECTFUL method, and validated source-derived Task and method-boundary identities. | `verify-canonical-pdf-provision-task-source` | The canonical source contract, exact current owner descriptor, admitted compatibility record, and historical manual Task, method, and binding identities. | Independent owner-local tests require the exact authored source but remain before selection and compiler binding construction. |
 | `retain-historical-owner-fixture-evidence` | An explicit predecessor-evidence boundary and negative historical identity oracles for canonical source reconstruction. | `verify-canonical-pdf-provision-task-source` | The canonical source contract, exact current owner descriptor, admitted compatibility record, and historical manual Task, method, and binding identities. | Historical identities are valid only as immutable negative provenance inputs to the canonical source validation tests. |
