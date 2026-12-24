@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.typescript.console.schematic`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `5e743de8a77b9c5bc7b589d2265760cf51cd59c9e852ecb41cbcba5fd634d945`
+- Source SHA-256: `71ea9f968dcafbc935f623e78b086da3e31cd733b3f9315824c2788febde14f7`
 
 ## Reader and progress panel
 
@@ -21,11 +21,16 @@ flowchart LR
     Processor -. future replacement .-> API[Future API adapter]
     Transport -->|Page and source fields| Reader[Document reader]
     Transport -->|Decoded status updates| Progress[Ingestion activity]
-    Chat[Future Pi panel] -->|User request| Transport
+    PiPanel[Pi interaction panel] -->|Exact passage request and bounded result polling| Transport
+    Server --> Facade[Python PiInteraction facade]
+    Facade <-->|bounded JSON-lines RPC| Sidecar[Managed Node Pi sidecar backend]
+    Sidecar --> PiService[Explicit SDK session]
+    PiService --> Tools[Typed intake, binding, and processing tools]
+    Tools -->|owner RPC| Sidecar
     View[App entry point] --> Workspace
     View --> Reader
     View --> Progress
-    View -->|Select passage for chat| Chat
+    View --> PiPanel
 ```
 
 If the progress connection drops, keep the last displayed state and show that it may be stale. On reconnect, replace it with the latest status. Neither connection action changes the ingestion job.

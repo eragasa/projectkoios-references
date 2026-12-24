@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.references.reference-console`
 - Document version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `35ab664db22334e97432fe9435921a54d4571f492fc8a20b762e15345e95abd0`
+- Source SHA-256: `25f424aa038841ed3de4b490cdb0f914f920ff848d9b18b3fc6c2f2507661d9d`
 
 ## Purpose
 
@@ -296,13 +296,16 @@ Let the user ask Pi about the selected passage and use approved reference and in
 
 #### Changes
 
-- Show the selected revision and passage before sending them to Pi. Only attach source text allowed for the selected model provider.
-- Use typed tools for intake, binding, and processing; route progress through the same job status stream. Pi does not use raw database queries, filesystem paths from the browser, or arbitrary shell commands.
+- Show the exact collection binding, selected source revision, and passage before sending them to Pi. Disclose the configured model label and require both server policy and separate operator permission before attaching private source text.
+- Keep browser transport separate from the SDK. FastAPI invokes an application-facing `PiInteraction` facade that owns exact collection membership, private-text policy, standardized domain errors, and bounded result validation. Its server-only backend forwards only bounded fields to a managed Node sidecar over private JSON-lines child-process pipes; an absent facade remains visibly unavailable rather than creating a fallback agent or another browser-accessible listener.
+- Use typed tools for approved intake request IDs, exact collection bindings, and processing; route progress through the same job status stream. Pi does not use raw database queries, filesystem paths from the browser, source URLs, credentials, arbitrary shell commands, or browser-owned workflow execution.
 - Keep citation suggestions, recorded citations, processing status, human review, and claim support distinct.
 
 #### Acceptance
 
-- A browser test with no model call verifies that the selected passage is attached with its exact revision and that the permitted job continues when the chat closes.
+- A browser test with no model call verifies that the selected passage is attached with its exact revision and that independently accepted processing continues when the panel closes.
+- Facade and HTTP tests prove that malformed requests do not echo private text, unknown bindings never reach the backend, a model not approved for private source text is blocked, and only matching bounded lifecycle results reach the browser.
+- Typed-tool and sidecar RPC tests prove that the Pi surface exposes only bounded intake, binding-list, processing, and request-status ports without paths, URLs, credentials, source bytes, raw database access, shell tools, or a second network listener.
 - No private PDF, extracted text, or image is sent to a provider without separate permission. Finding a source or finishing a job does not record support for a claim.
 
 #### Non-goals

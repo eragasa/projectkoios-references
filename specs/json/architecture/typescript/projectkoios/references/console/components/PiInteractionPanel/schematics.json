@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.typescript.console.components.pi-interaction-panel.schematics",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "PiInteractionPanel — schematics",
+  "sections": [
+    {
+      "title": "Bounded passage handoff",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    Binding[Exact collection binding] --> Preview[Attachment preview]\n    Revision[Selected source revision] --> Preview\n    Passage[Selected passage] --> Preview\n    Policy[Configured model disclosure] --> Permission[Separate private-text permission]\n    Preview --> Permission\n    Permission -->|affirmative| Request[Bounded Pi request]\n    Request --> FastAPI[Loopback FastAPI]\n    FastAPI --> Facade[PiInteraction facade]\n    Facade --> Service[Managed Pi backend]\n    Service --> Tools[Typed owner tool ports]\n    Request --> Poll[Matching bounded status polling]\n    Poll --> Response[Final assistant response]\n    Tools --> Progress[Existing processing status stream]"
+        },
+        {
+          "type": "paragraph",
+          "text": "Closing the panel stops browser polling but does not cancel the accepted model request or work already accepted through an independent processing port. The ingestion activity panel remains the processing-status authority."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Component index](index.md)",
+            "[Implementation design](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

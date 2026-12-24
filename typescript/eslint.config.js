@@ -9,6 +9,7 @@ export default tseslint.config(
   {
     files: [
       "src/**/*.{ts,tsx}",
+      "server/**/*.{ts,tsx}",
       "tests/**/*.{ts,tsx}",
       "apps/**/*.{ts,tsx}",
     ],
