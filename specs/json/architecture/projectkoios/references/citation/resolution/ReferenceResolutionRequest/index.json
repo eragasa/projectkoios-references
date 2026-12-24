@@ -1,0 +1,51 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.citation.resolution.referenceresolutionrequest",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class ReferenceResolutionRequest",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Frozen, slotted, keyword-only `DataObjectActionRequest` containing one replay-derived ReferenceDecisionState, a nonempty canonical tuple of unique candidate or reference IDs, and a derived request ID binding that tuple to the replayed state. New code constructs it with `create(decision_state=..., subject_ids=...)` and reads `decision_state` and `subject_ids`."
+        },
+        {
+          "type": "paragraph",
+          "text": "Before deriving the request ID, construction replays candidate and decision records and requires exact equality with the supplied state. Modified derived content cannot retain an earlier state ID."
+        },
+        {
+          "type": "paragraph",
+          "text": "The tuple is lexically sorted and limited to 1,024 items. Validation rejects more than 512 code points before UTF-8 encoding, then enforces the 512-byte, trim, and control-character bounds. IDs remain opaque: the request does not infer authority from a prefix or turn a candidate ID into an accepted-reference ID."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Compatibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The predecessor constructor fields `projection` and `identity_ids`, the `identity_for()` method, the object-ID prefix, and the alias `CitationIdentityProjectionRequest` remain supported."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Evidence",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module implementation](../implementation.md)",
+            "[`test__ReferenceResolution.py`](../../../../../../../tests/package/projectkoios/references/citation/test__ReferenceResolution.py)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

@@ -1,47 +1,32 @@
-# Citation identity projection schematic
+<!-- Generated from specs/json/architecture/projectkoios/references/citation/identity/schematic.json. -->
+
+# Citation identity compatibility schematic
+
+> **GENERATED MARKDOWN.**
+> [`specs/json/architecture/projectkoios/references/citation/identity/schematic.json`](../../../../../../specs/json/architecture/projectkoios/references/citation/identity/schematic.json) is authoritative.
+> Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/projectkoios/references/citation/identity/schematic.json --write`; do not edit it independently.
+
+- Architecture ID: `projectkoios.references.architecture.citation.identity-compatibility.schematic`
+- Architecture version: `0.2.0`
+- Status: **Draft**
+- Source SHA-256: `71cb6c2838e2725c2159f354e153c4d1389c4f917b3f6e6aa6b7d211117d31f1`
+
+## Alias relationships
 
 ```mermaid
-classDiagram
-    class DataObjectActionRequest
-    class DataObjectModel
-    class DataObjectActionResult
-    class DataObjectActionizer
-    class IdentityProjection
-    class CitationIdentityProjectionStatus
-    class CitationIdentityProjectionRequest {
-        +IdentityProjection projection
-        +tuple identity_ids
-        +str request_id
-    }
-    class CitationIdentityProjectionItem {
-        +str requested_identity_id
-        +str projection_id
-        +CitationIdentityProjectionStatus status
-        +Optional canonical_citekey
-        +Optional proposed_citekey
-        +tuple successor_reference_ids
-        +str item_id
-    }
-    class CitationIdentityProjectionResult {
-        +CitationIdentityProjectionRequest request
-        +tuple items
-        +str projection_id
-        +str result_id
-    }
-    class CitationIdentityProjector {
-        +action(request)
-        +project(request)
-    }
-    DataObjectActionRequest <|-- CitationIdentityProjectionRequest
-    CitationIdentityProjectionRequest --> IdentityProjection : replay verifies exact equality
-    DataObjectModel <|-- CitationIdentityProjectionItem
-    DataObjectActionResult <|-- CitationIdentityProjectionResult
-    DataObjectActionizer <|-- CitationIdentityProjector
-    CitationIdentityProjectionItem --> CitationIdentityProjectionStatus
-    CitationIdentityProjectionResult o-- CitationIdentityProjectionItem
-    CitationIdentityProjectionResult --> CitationIdentityProjectionRequest
-    CitationIdentityProjector ..> CitationIdentityProjectionResult : produces
+flowchart LR
+    OS[CitationIdentityProjectionStatus] --> NS[ReferenceResolutionStatus]
+    OQ[CitationIdentityProjectionRequest] --> NQ[ReferenceResolutionRequest]
+    OI[CitationIdentityProjectionItem] --> NO[ReferenceResolutionOutcome]
+    OR[CitationIdentityProjectionResult] --> NR[ReferenceResolutionResult]
+    OP[CitationIdentityProjector] --> NP[ReferenceResolver]
+    OLD[projectkoios.references.citation.identity] --> NEW[projectkoios.references.citation.resolution]
 ```
+
+Every predecessor name is a direct alias of the canonical object. The compatibility module adds no subclass, conversion, alternate state, or independent behavior.
+
+## Navigation
 
 - [Module index](index.md)
 - [Implementation](implementation.md)
+- [Canonical resolution module](../resolution/index.md)
