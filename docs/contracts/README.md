@@ -12,6 +12,7 @@ This directory contains stable contract proposals and accepted contracts owned b
 | `projectkoios.references.source-asset-availability-observation` | [`source-asset-availability-observation.md`](source-asset-availability-observation.md) | Proposed path-free exact-byte availability or unavailability evidence |
 | `projectkoios.references.bibliography-entry-source-asset-link` | [`bibliography-entry-source-asset-link.md`](bibliography-entry-source-asset-link.md) | Proposed exact neutral BibliographyEntry-context-to-SourceAsset correlation with opaque pre-effect-intent lineage |
 | `projectkoios.references.bibliography-entry-source-asset-link-recording` | [`bibliography-entry-source-asset-link-recording.md`](bibliography-entry-source-asset-link-recording.md) | Proposed Request-Recorder-Result action, repository, disposition, failure, and retry boundary |
+| Review evidence, no contract ID | [`bibliography-entry-source-asset-link-verification.md`](bibliography-entry-source-asset-link-verification.md) | Exact Proposed baselines, owner and migration reviews, independent identity oracles, and interaction plan |
 | No durable contract ID | [`bibliography-entry-source-assets.md`](bibliography-entry-source-assets.md) | Informative design summary, authority limits, and predecessor separation for the versioned contracts above |
 | Superseded name | [`citation-document.md`](citation-document.md) | Compatibility pointer separating Document citation semantics from bibliography-entry source-asset linkage |
 

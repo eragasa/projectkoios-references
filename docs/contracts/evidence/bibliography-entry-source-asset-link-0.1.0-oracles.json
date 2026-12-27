@@ -1,0 +1,2035 @@
+{
+  "contract_sha256": {
+    "bibliography_entry_source_asset_link": "61bd7461bc1a8dfb04b8b7d68a9d1cdb3758104d7407a2081f2ec3e1d63ed0b9",
+    "bibliography_entry_source_asset_link_recording": "37706e9e2cdf24a486f325e5f6c05059d24ce9a67e49d1d89e7b3a1176f98938",
+    "source_asset_availability_observation": "933a8c3a240133357231e90ce0110d587e3e4ab5f7ac8be71257acab91e31427"
+  },
+  "contract_version": "0.1.0",
+  "evidence_kind": "independent-proposed-contract-oracles",
+  "interaction_cases": [
+    {
+      "attempted_link_writes": 0,
+      "case": "malformed-request",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "malformed-request",
+      "ordered_repository_interactions": [],
+      "repository_answers": {},
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "repository-unavailable-target-snapshot",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "repository-unavailable/target-snapshot",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "repository-unavailable"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "repository-ambiguous-target-snapshot",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "repository-ambiguous/target-snapshot",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "ambiguous"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "identity-conflict-target-snapshot",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "identity-conflict/target-snapshot",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "malformed-noncanonical-or-identity-conflicting"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "repository-unavailable-reference-resolution",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "repository-unavailable/reference-resolution",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "repository-unavailable",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "repository-ambiguous-reference-resolution",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "repository-ambiguous/reference-resolution",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "ambiguous",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "identity-conflict-reference-resolution",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "identity-conflict/reference-resolution",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "malformed-noncanonical-or-identity-conflicting",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "repository-unavailable-availability-observation",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "repository-unavailable/availability-observation",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "repository-unavailable",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "repository-ambiguous-availability-observation",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "repository-ambiguous/availability-observation",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "ambiguous",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "identity-conflict-availability-observation",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "identity-conflict/availability-observation",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "malformed-noncanonical-or-identity-conflicting",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "repository-unavailable-source-asset-byte-evidence",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "repository-unavailable/source-asset-byte-evidence",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "repository-unavailable",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "repository-ambiguous-source-asset-byte-evidence",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "repository-ambiguous/source-asset-byte-evidence",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "ambiguous",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "identity-conflict-source-asset-byte-evidence",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "identity-conflict/source-asset-byte-evidence",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "malformed-noncanonical-or-identity-conflicting",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "repository-unavailable-existing-link",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "repository-unavailable/existing-link",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "repository-unavailable",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "repository-ambiguous-existing-link",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "repository-ambiguous/existing-link",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "ambiguous",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "identity-conflict-existing-link",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "identity-conflict/existing-link",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "malformed-noncanonical-or-identity-conflicting",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "applicable_read_errors": [
+        "repository-unavailable/target-snapshot",
+        "repository-unavailable/reference-resolution",
+        "repository-unavailable/availability-observation",
+        "repository-unavailable/source-asset-byte-evidence",
+        "repository-unavailable/existing-link"
+      ],
+      "attempted_link_writes": 0,
+      "case": "combined-all-read-roles-unavailable",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "repository-unavailable/target-snapshot",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "precedence_basis": "first role, then first error kind",
+      "repository_answers": {
+        "availability-observation": "repository-unavailable",
+        "existing-link": "repository-unavailable",
+        "reference-resolution": "repository-unavailable",
+        "source-asset-byte-evidence": "repository-unavailable",
+        "target-snapshot": "repository-unavailable"
+      },
+      "scenario_state": []
+    },
+    {
+      "applicable_read_errors": [
+        "identity-conflict/target-snapshot",
+        "repository-unavailable/reference-resolution"
+      ],
+      "attempted_link_writes": 0,
+      "case": "combined-earlier-identity-conflict-over-later-unavailable",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "identity-conflict/target-snapshot",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "precedence_basis": "role order precedes error-kind order across roles",
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "repository-unavailable",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "identity-conflicting"
+      },
+      "scenario_state": []
+    },
+    {
+      "applicable_read_errors": [
+        "repository-ambiguous/reference-resolution",
+        "repository-unavailable/availability-observation"
+      ],
+      "attempted_link_writes": 0,
+      "case": "combined-reference-ambiguity-over-later-availability-unavailable",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "repository-ambiguous/reference-resolution",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "precedence_basis": "earlier repository role",
+      "repository_answers": {
+        "availability-observation": "repository-unavailable",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "ambiguous",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "applicable_read_errors": [
+        "identity-conflict/source-asset-byte-evidence",
+        "source-asset-byte-mismatch/source-asset-byte-evidence"
+      ],
+      "attempted_link_writes": 0,
+      "case": "combined-byte-identity-conflict-over-byte-mismatch",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "identity-conflict/source-asset-byte-evidence",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "precedence_basis": "identity-conflict precedes mismatch within byte evidence",
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "identity-conflicting-and-digest-count-mismatched",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "malformed-request-malformed-id",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "malformed-request",
+      "ordered_repository_interactions": [],
+      "repository_answers": {},
+      "scenario_state": [
+        "noncanonical request field identity"
+      ]
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "malformed-request-duplicate-occurrence",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "malformed-request",
+      "ordered_repository_interactions": [],
+      "repository_answers": {},
+      "scenario_state": [
+        "duplicate literal_key_occurrence_ids in request"
+      ]
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "substituted-target-snapshot",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "result",
+      "expected_outcome_value": "stale-correlation",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "valid-evidence-for-different-snapshot"
+      },
+      "scenario_state": [
+        "supplied owner evidence belongs to a different snapshot"
+      ]
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "stale-reference-resolution-outcome",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "result",
+      "expected_outcome_value": "stale-correlation",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "valid-outcome-disagrees-with-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": [
+        "requested outcome no longer agrees with replayed decision state"
+      ]
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "reordered-owner-occurrences",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "result",
+      "expected_outcome_value": "stale-correlation",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "valid-evidence-with-reordered-occurrences"
+      },
+      "scenario_state": [
+        "owner evidence contains requested IDs in a different order"
+      ]
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "stale-precedes-unavailable-and-over-limit",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "result",
+      "expected_outcome_value": "stale-correlation",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "canonical-unavailable",
+        "existing-link": "over-limit-257-no-exact-link",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "absent"
+      },
+      "scenario_state": [
+        "stale target correlation",
+        "unavailable observation",
+        "257 scoped existing links"
+      ]
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "unavailable-precedes-competition",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "result",
+      "expected_outcome_value": "source-asset-unavailable",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "canonical-unavailable",
+        "existing-link": "complete-tuple-one-competing-link",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": [
+        "unavailable observation",
+        "one competing valid link"
+      ]
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "exact-replay-precedes-over-limit",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "result",
+      "expected_outcome_value": "exact-replay",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "exact-requested-link-plus-over-limit",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": [
+        "exact requested link fully revalidates",
+        "more than 256 scoped links"
+      ]
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "competing-source-assets-lower-bound",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "result",
+      "expected_outcome_value": "competing-source-assets",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "complete-tuple-one-competing-link",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": [
+        "exactly one competing valid link"
+      ]
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "competing-source-assets-upper-bound",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "result",
+      "expected_outcome_value": "competing-source-assets",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "complete-tuple-256-competing-links",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": [
+        "exactly 256 competing valid links in lexical ID order"
+      ]
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "competing-link-set-limit-first-over-bound",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "competing-link-set-limit/existing-link",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "over-limit-257-no-exact-link",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": [
+        "exactly 257 valid scoped links and no exact replay"
+      ]
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "source-asset-byte-mismatch",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "source-asset-byte-mismatch/source-asset-byte-evidence",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "digest-or-count-mismatch",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "exact-replay",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "result",
+      "expected_outcome_value": "exact-replay",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "exact-requested-link",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "stale-correlation",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "result",
+      "expected_outcome_value": "stale-correlation",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "absent"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "source-asset-unavailable-observation",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "result",
+      "expected_outcome_value": "source-asset-unavailable",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "canonical-unavailable",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "source-asset-unavailable-byte-no-match",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "result",
+      "expected_outcome_value": "source-asset-unavailable",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "no-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "competing-source-assets",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "result",
+      "expected_outcome_value": "competing-source-assets",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "complete-tuple-two-competing-links",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "competing-link-set-limit",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "competing-link-set-limit/existing-link",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "over-limit-more-than-256-no-exact-link",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "link-write-unavailable-before-attempt",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "repository-unavailable/link-write",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link",
+        "link-write"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "link-write": "repository-unavailable-before-attempt",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 1,
+      "case": "link-recorded",
+      "confirmed_durable_link_writes": 1,
+      "expected_outcome_kind": "result",
+      "expected_outcome_value": "link-recorded",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link",
+        "link-write"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "link-write": "confirmed-created",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 1,
+      "case": "persistence-conflict",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "persistence-conflict/link-write",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link",
+        "link-write"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "link-write": "confirmed-not-applied-conflict",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 1,
+      "case": "persistence-indeterminate",
+      "confirmed_durable_link_writes": null,
+      "expected_outcome_kind": "error",
+      "expected_outcome_value": "persistence-indeterminate/link-write",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link",
+        "link-write"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "absent-empty-scope",
+        "link-write": "indeterminate-after-attempt",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    },
+    {
+      "attempted_link_writes": 0,
+      "case": "explicit-retry-exact-replay",
+      "confirmed_durable_link_writes": 0,
+      "expected_outcome_kind": "result",
+      "expected_outcome_value": "exact-replay",
+      "ordered_repository_interactions": [
+        "target-snapshot",
+        "reference-resolution",
+        "availability-observation",
+        "source-asset-byte-evidence",
+        "existing-link"
+      ],
+      "repository_answers": {
+        "availability-observation": "exact-canonical-available-observation",
+        "existing-link": "exact-link-created-by-prior-indeterminate-call",
+        "reference-resolution": "exact-replay-valid-outcome-and-state",
+        "source-asset-byte-evidence": "exact-match",
+        "target-snapshot": "exact-replay-valid-owner-evidence"
+      },
+      "scenario_state": []
+    }
+  ],
+  "read_error_precedence": {
+    "repository_role_order": [
+      "target-snapshot",
+      "reference-resolution",
+      "availability-observation",
+      "source-asset-byte-evidence",
+      "existing-link"
+    ],
+    "selection": "select the first applicable error by repository-role order, then by within-role order; ignore later errors for response selection",
+    "source_asset_byte_evidence_additional_last_error": "source-asset-byte-mismatch",
+    "within_role_order": [
+      "repository-unavailable",
+      "repository-ambiguous",
+      "identity-conflict"
+    ]
+  },
+  "records": [
+    {
+      "canonical_wire_byte_count": 1083,
+      "canonical_wire_sha256": "4f43a34dacc3fbe3332172575117d2d338bfe2b789873b573a95738749daba68",
+      "identity": "source-asset-availability-observation:sha256:c0bbae29608a8586a2cfcba581346d6faa7fc70e30977470dfdfb84895e07a45",
+      "identity_payload": {
+        "availability_status": "available",
+        "contract_id": "projectkoios.references.source-asset-availability-observation",
+        "contract_version": "0.1.0",
+        "limitations": [
+          "not-authoring-fitness",
+          "not-canonical-reference-acceptance",
+          "not-continuing-availability",
+          "not-contract-acceptance",
+          "not-human-review",
+          "not-ingestion-status",
+          "not-neutral-source-asset-link",
+          "not-processing-admission",
+          "not-publication-authorization",
+          "not-rights-clearance",
+          "not-scientific-support",
+          "not-search-admission",
+          "not-source-asset-selection",
+          "not-source-custody"
+        ],
+        "observation_basis": "exact-bytes-observed",
+        "observation_scope_id": "source-asset-scope:verification",
+        "observed_at_utc": "2026-12-27T00:00:00Z",
+        "observer_id": "references-observer:verification",
+        "source_asset_byte_count": 26,
+        "source_asset_sha256": "0248afb1e7f5689f6fcf8382c84d1d1c673dc127f8e1cc41cb75a5be1e4fae2c"
+      },
+      "name": "observation-available",
+      "record": {
+        "availability_status": "available",
+        "contract_id": "projectkoios.references.source-asset-availability-observation",
+        "contract_version": "0.1.0",
+        "limitations": [
+          "not-authoring-fitness",
+          "not-canonical-reference-acceptance",
+          "not-continuing-availability",
+          "not-contract-acceptance",
+          "not-human-review",
+          "not-ingestion-status",
+          "not-neutral-source-asset-link",
+          "not-processing-admission",
+          "not-publication-authorization",
+          "not-rights-clearance",
+          "not-scientific-support",
+          "not-search-admission",
+          "not-source-asset-selection",
+          "not-source-custody"
+        ],
+        "observation_basis": "exact-bytes-observed",
+        "observation_id": "source-asset-availability-observation:sha256:c0bbae29608a8586a2cfcba581346d6faa7fc70e30977470dfdfb84895e07a45",
+        "observation_scope_id": "source-asset-scope:verification",
+        "observed_at_utc": "2026-12-27T00:00:00Z",
+        "observer_id": "references-observer:verification",
+        "source_asset_byte_count": 26,
+        "source_asset_sha256": "0248afb1e7f5689f6fcf8382c84d1d1c673dc127f8e1cc41cb75a5be1e4fae2c"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 1096,
+      "canonical_wire_sha256": "4bb47b45865edde180540b244ef4b94f3c3f7cc5ac4a31d299946fdeb35b42e7",
+      "identity": "source-asset-availability-observation:sha256:dd3f8f674d0879f6c5296a2417827ff743120b0f6a704498c1cd1772b58a1276",
+      "identity_payload": {
+        "availability_status": "unavailable",
+        "contract_id": "projectkoios.references.source-asset-availability-observation",
+        "contract_version": "0.1.0",
+        "limitations": [
+          "not-authoring-fitness",
+          "not-canonical-reference-acceptance",
+          "not-continuing-availability",
+          "not-contract-acceptance",
+          "not-human-review",
+          "not-ingestion-status",
+          "not-neutral-source-asset-link",
+          "not-processing-admission",
+          "not-publication-authorization",
+          "not-rights-clearance",
+          "not-scientific-support",
+          "not-search-admission",
+          "not-source-asset-selection",
+          "not-source-custody"
+        ],
+        "observation_basis": "bounded-scope-no-matching-bytes",
+        "observation_scope_id": "source-asset-scope:verification",
+        "observed_at_utc": "2026-12-27T00:01:00Z",
+        "observer_id": "references-observer:verification",
+        "source_asset_byte_count": 26,
+        "source_asset_sha256": "0248afb1e7f5689f6fcf8382c84d1d1c673dc127f8e1cc41cb75a5be1e4fae2c"
+      },
+      "name": "observation-unavailable",
+      "record": {
+        "availability_status": "unavailable",
+        "contract_id": "projectkoios.references.source-asset-availability-observation",
+        "contract_version": "0.1.0",
+        "limitations": [
+          "not-authoring-fitness",
+          "not-canonical-reference-acceptance",
+          "not-continuing-availability",
+          "not-contract-acceptance",
+          "not-human-review",
+          "not-ingestion-status",
+          "not-neutral-source-asset-link",
+          "not-processing-admission",
+          "not-publication-authorization",
+          "not-rights-clearance",
+          "not-scientific-support",
+          "not-search-admission",
+          "not-source-asset-selection",
+          "not-source-custody"
+        ],
+        "observation_basis": "bounded-scope-no-matching-bytes",
+        "observation_id": "source-asset-availability-observation:sha256:dd3f8f674d0879f6c5296a2417827ff743120b0f6a704498c1cd1772b58a1276",
+        "observation_scope_id": "source-asset-scope:verification",
+        "observed_at_utc": "2026-12-27T00:01:00Z",
+        "observer_id": "references-observer:verification",
+        "source_asset_byte_count": 26,
+        "source_asset_sha256": "0248afb1e7f5689f6fcf8382c84d1d1c673dc127f8e1cc41cb75a5be1e4fae2c"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 1859,
+      "canonical_wire_sha256": "284967e625263717bb7ce39b15cad2aa592949e36a9ac04bbe394ea1fdc0702e",
+      "identity": "bibliography-entry-source-asset-link:sha256:1b1873a77b1f5b8389252911d7ac6b02a3d7f5d9f51ba5f94e7c288f2b178d88",
+      "identity_payload": {
+        "availability_observation_id": "source-asset-availability-observation:sha256:c0bbae29608a8586a2cfcba581346d6faa7fc70e30977470dfdfb84895e07a45",
+        "bibliography_entry_id": "citation-entry:5555555555555555555555555555555555555555555555555555555555555555",
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link",
+        "contract_version": "0.1.0",
+        "limitations": [
+          "not-authoring-fitness",
+          "not-canonical-reference-acceptance",
+          "not-continuing-availability",
+          "not-contract-acceptance",
+          "not-human-review",
+          "not-ingestion-status",
+          "not-processing-admission",
+          "not-publication-authorization",
+          "not-rights-clearance",
+          "not-scientific-support",
+          "not-search-admission",
+          "not-source-asset-selection",
+          "not-source-custody"
+        ],
+        "literal_key_group_id": "citation-group:2222222222222222222222222222222222222222222222222222222222222222",
+        "literal_key_occurrence_ids": [
+          "citation-occurrence:3333333333333333333333333333333333333333333333333333333333333333",
+          "citation-occurrence:4444444444444444444444444444444444444444444444444444444444444444"
+        ],
+        "pre_effect_intent_id": "citation-document-ingestion-intent:sha256:7777777777777777777777777777777777777777777777777777777777777777",
+        "reference_resolution_outcome_id": "citation-identity-projection-item:sha256:6666666666666666666666666666666666666666666666666666666666666666",
+        "source_asset_byte_count": 26,
+        "source_asset_sha256": "0248afb1e7f5689f6fcf8382c84d1d1c673dc127f8e1cc41cb75a5be1e4fae2c",
+        "target_owner_snapshot_id": "citation-snapshot:verification",
+        "target_snapshot_record_id": "citation-target-projection:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "name": "link",
+      "record": {
+        "availability_observation_id": "source-asset-availability-observation:sha256:c0bbae29608a8586a2cfcba581346d6faa7fc70e30977470dfdfb84895e07a45",
+        "bibliography_entry_id": "citation-entry:5555555555555555555555555555555555555555555555555555555555555555",
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link",
+        "contract_version": "0.1.0",
+        "limitations": [
+          "not-authoring-fitness",
+          "not-canonical-reference-acceptance",
+          "not-continuing-availability",
+          "not-contract-acceptance",
+          "not-human-review",
+          "not-ingestion-status",
+          "not-processing-admission",
+          "not-publication-authorization",
+          "not-rights-clearance",
+          "not-scientific-support",
+          "not-search-admission",
+          "not-source-asset-selection",
+          "not-source-custody"
+        ],
+        "link_id": "bibliography-entry-source-asset-link:sha256:1b1873a77b1f5b8389252911d7ac6b02a3d7f5d9f51ba5f94e7c288f2b178d88",
+        "literal_key_group_id": "citation-group:2222222222222222222222222222222222222222222222222222222222222222",
+        "literal_key_occurrence_ids": [
+          "citation-occurrence:3333333333333333333333333333333333333333333333333333333333333333",
+          "citation-occurrence:4444444444444444444444444444444444444444444444444444444444444444"
+        ],
+        "pre_effect_intent_id": "citation-document-ingestion-intent:sha256:7777777777777777777777777777777777777777777777777777777777777777",
+        "reference_resolution_outcome_id": "citation-identity-projection-item:sha256:6666666666666666666666666666666666666666666666666666666666666666",
+        "source_asset_byte_count": 26,
+        "source_asset_sha256": "0248afb1e7f5689f6fcf8382c84d1d1c673dc127f8e1cc41cb75a5be1e4fae2c",
+        "target_owner_snapshot_id": "citation-snapshot:verification",
+        "target_snapshot_record_id": "citation-target-projection:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 1453,
+      "canonical_wire_sha256": "0a65e220d27bc3fb0bbaf5bf1f915142daab416e5519a9389acf390eb85fc25f",
+      "identity": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8",
+      "identity_payload": {
+        "availability_observation_id": "source-asset-availability-observation:sha256:c0bbae29608a8586a2cfcba581346d6faa7fc70e30977470dfdfb84895e07a45",
+        "bibliography_entry_id": "citation-entry:5555555555555555555555555555555555555555555555555555555555555555",
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "literal_key_group_id": "citation-group:2222222222222222222222222222222222222222222222222222222222222222",
+        "literal_key_occurrence_ids": [
+          "citation-occurrence:3333333333333333333333333333333333333333333333333333333333333333",
+          "citation-occurrence:4444444444444444444444444444444444444444444444444444444444444444"
+        ],
+        "pre_effect_intent_id": "citation-document-ingestion-intent:sha256:7777777777777777777777777777777777777777777777777777777777777777",
+        "reference_resolution_outcome_id": "citation-identity-projection-item:sha256:6666666666666666666666666666666666666666666666666666666666666666",
+        "source_asset_byte_count": 26,
+        "source_asset_sha256": "0248afb1e7f5689f6fcf8382c84d1d1c673dc127f8e1cc41cb75a5be1e4fae2c",
+        "target_owner_snapshot_id": "citation-snapshot:verification",
+        "target_snapshot_record_id": "citation-target-projection:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "name": "request",
+      "record": {
+        "availability_observation_id": "source-asset-availability-observation:sha256:c0bbae29608a8586a2cfcba581346d6faa7fc70e30977470dfdfb84895e07a45",
+        "bibliography_entry_id": "citation-entry:5555555555555555555555555555555555555555555555555555555555555555",
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "literal_key_group_id": "citation-group:2222222222222222222222222222222222222222222222222222222222222222",
+        "literal_key_occurrence_ids": [
+          "citation-occurrence:3333333333333333333333333333333333333333333333333333333333333333",
+          "citation-occurrence:4444444444444444444444444444444444444444444444444444444444444444"
+        ],
+        "pre_effect_intent_id": "citation-document-ingestion-intent:sha256:7777777777777777777777777777777777777777777777777777777777777777",
+        "reference_resolution_outcome_id": "citation-identity-projection-item:sha256:6666666666666666666666666666666666666666666666666666666666666666",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8",
+        "source_asset_byte_count": 26,
+        "source_asset_sha256": "0248afb1e7f5689f6fcf8382c84d1d1c673dc127f8e1cc41cb75a5be1e4fae2c",
+        "target_owner_snapshot_id": "citation-snapshot:verification",
+        "target_snapshot_record_id": "citation-target-projection:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 3838,
+      "canonical_wire_sha256": "a3168e3693aa7ba0d4a11145b1344885032cd27ef01cefe04ab094d52220630d",
+      "identity": "bibliography-entry-source-asset-link-result:sha256:c3dff93bae367cc45334bcbc6e4a7e7e797b08e5134c849e6c0a3e684d516325",
+      "identity_payload": {
+        "competing_link_ids": [],
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "disposition": "link-recorded",
+        "link_id": "bibliography-entry-source-asset-link:sha256:1b1873a77b1f5b8389252911d7ac6b02a3d7f5d9f51ba5f94e7c288f2b178d88",
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "result-link-recorded",
+      "record": {
+        "competing_link_ids": [],
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "disposition": "link-recorded",
+        "link": {
+          "availability_observation_id": "source-asset-availability-observation:sha256:c0bbae29608a8586a2cfcba581346d6faa7fc70e30977470dfdfb84895e07a45",
+          "bibliography_entry_id": "citation-entry:5555555555555555555555555555555555555555555555555555555555555555",
+          "contract_id": "projectkoios.references.bibliography-entry-source-asset-link",
+          "contract_version": "0.1.0",
+          "limitations": [
+            "not-authoring-fitness",
+            "not-canonical-reference-acceptance",
+            "not-continuing-availability",
+            "not-contract-acceptance",
+            "not-human-review",
+            "not-ingestion-status",
+            "not-processing-admission",
+            "not-publication-authorization",
+            "not-rights-clearance",
+            "not-scientific-support",
+            "not-search-admission",
+            "not-source-asset-selection",
+            "not-source-custody"
+          ],
+          "link_id": "bibliography-entry-source-asset-link:sha256:1b1873a77b1f5b8389252911d7ac6b02a3d7f5d9f51ba5f94e7c288f2b178d88",
+          "literal_key_group_id": "citation-group:2222222222222222222222222222222222222222222222222222222222222222",
+          "literal_key_occurrence_ids": [
+            "citation-occurrence:3333333333333333333333333333333333333333333333333333333333333333",
+            "citation-occurrence:4444444444444444444444444444444444444444444444444444444444444444"
+          ],
+          "pre_effect_intent_id": "citation-document-ingestion-intent:sha256:7777777777777777777777777777777777777777777777777777777777777777",
+          "reference_resolution_outcome_id": "citation-identity-projection-item:sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "source_asset_byte_count": 26,
+          "source_asset_sha256": "0248afb1e7f5689f6fcf8382c84d1d1c673dc127f8e1cc41cb75a5be1e4fae2c",
+          "target_owner_snapshot_id": "citation-snapshot:verification",
+          "target_snapshot_record_id": "citation-target-projection:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "request": {
+          "availability_observation_id": "source-asset-availability-observation:sha256:c0bbae29608a8586a2cfcba581346d6faa7fc70e30977470dfdfb84895e07a45",
+          "bibliography_entry_id": "citation-entry:5555555555555555555555555555555555555555555555555555555555555555",
+          "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+          "contract_version": "0.1.0",
+          "literal_key_group_id": "citation-group:2222222222222222222222222222222222222222222222222222222222222222",
+          "literal_key_occurrence_ids": [
+            "citation-occurrence:3333333333333333333333333333333333333333333333333333333333333333",
+            "citation-occurrence:4444444444444444444444444444444444444444444444444444444444444444"
+          ],
+          "pre_effect_intent_id": "citation-document-ingestion-intent:sha256:7777777777777777777777777777777777777777777777777777777777777777",
+          "reference_resolution_outcome_id": "citation-identity-projection-item:sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8",
+          "source_asset_byte_count": 26,
+          "source_asset_sha256": "0248afb1e7f5689f6fcf8382c84d1d1c673dc127f8e1cc41cb75a5be1e4fae2c",
+          "target_owner_snapshot_id": "citation-snapshot:verification",
+          "target_snapshot_record_id": "citation-target-projection:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "result_id": "bibliography-entry-source-asset-link-result:sha256:c3dff93bae367cc45334bcbc6e4a7e7e797b08e5134c849e6c0a3e684d516325"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 3837,
+      "canonical_wire_sha256": "65b9160286f757d9e88806f4f1747a20d4c0e1e48492ec526f266b9b2dcdf2c3",
+      "identity": "bibliography-entry-source-asset-link-result:sha256:584b79d6cca78630daf5a4ace45fe6e115e215556acc484928ac07afa6a3a3b5",
+      "identity_payload": {
+        "competing_link_ids": [],
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "disposition": "exact-replay",
+        "link_id": "bibliography-entry-source-asset-link:sha256:1b1873a77b1f5b8389252911d7ac6b02a3d7f5d9f51ba5f94e7c288f2b178d88",
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "result-exact-replay",
+      "record": {
+        "competing_link_ids": [],
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "disposition": "exact-replay",
+        "link": {
+          "availability_observation_id": "source-asset-availability-observation:sha256:c0bbae29608a8586a2cfcba581346d6faa7fc70e30977470dfdfb84895e07a45",
+          "bibliography_entry_id": "citation-entry:5555555555555555555555555555555555555555555555555555555555555555",
+          "contract_id": "projectkoios.references.bibliography-entry-source-asset-link",
+          "contract_version": "0.1.0",
+          "limitations": [
+            "not-authoring-fitness",
+            "not-canonical-reference-acceptance",
+            "not-continuing-availability",
+            "not-contract-acceptance",
+            "not-human-review",
+            "not-ingestion-status",
+            "not-processing-admission",
+            "not-publication-authorization",
+            "not-rights-clearance",
+            "not-scientific-support",
+            "not-search-admission",
+            "not-source-asset-selection",
+            "not-source-custody"
+          ],
+          "link_id": "bibliography-entry-source-asset-link:sha256:1b1873a77b1f5b8389252911d7ac6b02a3d7f5d9f51ba5f94e7c288f2b178d88",
+          "literal_key_group_id": "citation-group:2222222222222222222222222222222222222222222222222222222222222222",
+          "literal_key_occurrence_ids": [
+            "citation-occurrence:3333333333333333333333333333333333333333333333333333333333333333",
+            "citation-occurrence:4444444444444444444444444444444444444444444444444444444444444444"
+          ],
+          "pre_effect_intent_id": "citation-document-ingestion-intent:sha256:7777777777777777777777777777777777777777777777777777777777777777",
+          "reference_resolution_outcome_id": "citation-identity-projection-item:sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "source_asset_byte_count": 26,
+          "source_asset_sha256": "0248afb1e7f5689f6fcf8382c84d1d1c673dc127f8e1cc41cb75a5be1e4fae2c",
+          "target_owner_snapshot_id": "citation-snapshot:verification",
+          "target_snapshot_record_id": "citation-target-projection:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "request": {
+          "availability_observation_id": "source-asset-availability-observation:sha256:c0bbae29608a8586a2cfcba581346d6faa7fc70e30977470dfdfb84895e07a45",
+          "bibliography_entry_id": "citation-entry:5555555555555555555555555555555555555555555555555555555555555555",
+          "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+          "contract_version": "0.1.0",
+          "literal_key_group_id": "citation-group:2222222222222222222222222222222222222222222222222222222222222222",
+          "literal_key_occurrence_ids": [
+            "citation-occurrence:3333333333333333333333333333333333333333333333333333333333333333",
+            "citation-occurrence:4444444444444444444444444444444444444444444444444444444444444444"
+          ],
+          "pre_effect_intent_id": "citation-document-ingestion-intent:sha256:7777777777777777777777777777777777777777777777777777777777777777",
+          "reference_resolution_outcome_id": "citation-identity-projection-item:sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8",
+          "source_asset_byte_count": 26,
+          "source_asset_sha256": "0248afb1e7f5689f6fcf8382c84d1d1c673dc127f8e1cc41cb75a5be1e4fae2c",
+          "target_owner_snapshot_id": "citation-snapshot:verification",
+          "target_snapshot_record_id": "citation-target-projection:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "result_id": "bibliography-entry-source-asset-link-result:sha256:584b79d6cca78630daf5a4ace45fe6e115e215556acc484928ac07afa6a3a3b5"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 1931,
+      "canonical_wire_sha256": "be66e93787a47bcddd8b2efb130814c8e475086e44afbc724aeb485773d67e8f",
+      "identity": "bibliography-entry-source-asset-link-result:sha256:c1b73f8f37d90b942280da2150be2f6fadbcd88e17842e2c6c5e2edea196a29d",
+      "identity_payload": {
+        "competing_link_ids": [],
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "disposition": "source-asset-unavailable",
+        "link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "result-source-asset-unavailable",
+      "record": {
+        "competing_link_ids": [],
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "disposition": "source-asset-unavailable",
+        "link": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "request": {
+          "availability_observation_id": "source-asset-availability-observation:sha256:c0bbae29608a8586a2cfcba581346d6faa7fc70e30977470dfdfb84895e07a45",
+          "bibliography_entry_id": "citation-entry:5555555555555555555555555555555555555555555555555555555555555555",
+          "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+          "contract_version": "0.1.0",
+          "literal_key_group_id": "citation-group:2222222222222222222222222222222222222222222222222222222222222222",
+          "literal_key_occurrence_ids": [
+            "citation-occurrence:3333333333333333333333333333333333333333333333333333333333333333",
+            "citation-occurrence:4444444444444444444444444444444444444444444444444444444444444444"
+          ],
+          "pre_effect_intent_id": "citation-document-ingestion-intent:sha256:7777777777777777777777777777777777777777777777777777777777777777",
+          "reference_resolution_outcome_id": "citation-identity-projection-item:sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8",
+          "source_asset_byte_count": 26,
+          "source_asset_sha256": "0248afb1e7f5689f6fcf8382c84d1d1c673dc127f8e1cc41cb75a5be1e4fae2c",
+          "target_owner_snapshot_id": "citation-snapshot:verification",
+          "target_snapshot_record_id": "citation-target-projection:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "result_id": "bibliography-entry-source-asset-link-result:sha256:c1b73f8f37d90b942280da2150be2f6fadbcd88e17842e2c6c5e2edea196a29d"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 1924,
+      "canonical_wire_sha256": "86f192c8735d013f2d8664cea9a5588594ffeefc20a7d4d50c91e20f6bece4f5",
+      "identity": "bibliography-entry-source-asset-link-result:sha256:227bb219fbbdb8666b0f9b83e80bcf4c05fa0c2e0e107a4204fdb95e1be1d5a4",
+      "identity_payload": {
+        "competing_link_ids": [],
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "disposition": "stale-correlation",
+        "link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "result-stale-correlation",
+      "record": {
+        "competing_link_ids": [],
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "disposition": "stale-correlation",
+        "link": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "request": {
+          "availability_observation_id": "source-asset-availability-observation:sha256:c0bbae29608a8586a2cfcba581346d6faa7fc70e30977470dfdfb84895e07a45",
+          "bibliography_entry_id": "citation-entry:5555555555555555555555555555555555555555555555555555555555555555",
+          "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+          "contract_version": "0.1.0",
+          "literal_key_group_id": "citation-group:2222222222222222222222222222222222222222222222222222222222222222",
+          "literal_key_occurrence_ids": [
+            "citation-occurrence:3333333333333333333333333333333333333333333333333333333333333333",
+            "citation-occurrence:4444444444444444444444444444444444444444444444444444444444444444"
+          ],
+          "pre_effect_intent_id": "citation-document-ingestion-intent:sha256:7777777777777777777777777777777777777777777777777777777777777777",
+          "reference_resolution_outcome_id": "citation-identity-projection-item:sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8",
+          "source_asset_byte_count": 26,
+          "source_asset_sha256": "0248afb1e7f5689f6fcf8382c84d1d1c673dc127f8e1cc41cb75a5be1e4fae2c",
+          "target_owner_snapshot_id": "citation-snapshot:verification",
+          "target_snapshot_record_id": "citation-target-projection:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "result_id": "bibliography-entry-source-asset-link-result:sha256:227bb219fbbdb8666b0f9b83e80bcf4c05fa0c2e0e107a4204fdb95e1be1d5a4"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 2164,
+      "canonical_wire_sha256": "f3f2e916b6810e99155bd62328bd984a9004db5deffbb9a9d41d5670e2da7875",
+      "identity": "bibliography-entry-source-asset-link-result:sha256:bdb0fb367691a846e7f6c2a94782f00ea077b3730ca2054451ae842b6397a290",
+      "identity_payload": {
+        "competing_link_ids": [
+          "bibliography-entry-source-asset-link:sha256:8888888888888888888888888888888888888888888888888888888888888888",
+          "bibliography-entry-source-asset-link:sha256:9999999999999999999999999999999999999999999999999999999999999999"
+        ],
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "disposition": "competing-source-assets",
+        "link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "result-competing-source-assets",
+      "record": {
+        "competing_link_ids": [
+          "bibliography-entry-source-asset-link:sha256:8888888888888888888888888888888888888888888888888888888888888888",
+          "bibliography-entry-source-asset-link:sha256:9999999999999999999999999999999999999999999999999999999999999999"
+        ],
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "disposition": "competing-source-assets",
+        "link": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "request": {
+          "availability_observation_id": "source-asset-availability-observation:sha256:c0bbae29608a8586a2cfcba581346d6faa7fc70e30977470dfdfb84895e07a45",
+          "bibliography_entry_id": "citation-entry:5555555555555555555555555555555555555555555555555555555555555555",
+          "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+          "contract_version": "0.1.0",
+          "literal_key_group_id": "citation-group:2222222222222222222222222222222222222222222222222222222222222222",
+          "literal_key_occurrence_ids": [
+            "citation-occurrence:3333333333333333333333333333333333333333333333333333333333333333",
+            "citation-occurrence:4444444444444444444444444444444444444444444444444444444444444444"
+          ],
+          "pre_effect_intent_id": "citation-document-ingestion-intent:sha256:7777777777777777777777777777777777777777777777777777777777777777",
+          "reference_resolution_outcome_id": "citation-identity-projection-item:sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8",
+          "source_asset_byte_count": 26,
+          "source_asset_sha256": "0248afb1e7f5689f6fcf8382c84d1d1c673dc127f8e1cc41cb75a5be1e4fae2c",
+          "target_owner_snapshot_id": "citation-snapshot:verification",
+          "target_snapshot_record_id": "citation-target-projection:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "result_id": "bibliography-entry-source-asset-link-result:sha256:bdb0fb367691a846e7f6c2a94782f00ea077b3730ca2054451ae842b6397a290"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 463,
+      "canonical_wire_sha256": "3e769daacb15c698967080b065e62c4095901402f31f92c1b40e4daaf8a04ff8",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:2ab8236ae7271a0771ec7dad09fd4e549c0b0ec83ddd930c43a7182f3375a511",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "malformed-request",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": null,
+        "request_id": null
+      },
+      "name": "error-malformed-request-none",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "malformed-request",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:2ab8236ae7271a0771ec7dad09fd4e549c0b0ec83ddd930c43a7182f3375a511",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": null,
+        "request_id": null
+      }
+    },
+    {
+      "canonical_wire_byte_count": 595,
+      "canonical_wire_sha256": "098e6118b6a3ca40298e1690c910166fb2f536cc1f8545c0dec358acafd8de9e",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:c4f565ea26dfa1e278a22dde13eb1afa172926eb66303b0927b7b43dea3bbfc4",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-unavailable",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "target-snapshot",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-repository-unavailable-target-snapshot",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-unavailable",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:c4f565ea26dfa1e278a22dde13eb1afa172926eb66303b0927b7b43dea3bbfc4",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "target-snapshot",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 593,
+      "canonical_wire_sha256": "b93a2ecbaeaa71fe81306505ae86dcea613d630cfc1f9a60fef9a9cbb03a2e29",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:da27117f9a903d75b34147c44ffa46aeabf505eabdeecf4cb8c1975ee4de39b0",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-ambiguous",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "target-snapshot",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-repository-ambiguous-target-snapshot",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-ambiguous",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:da27117f9a903d75b34147c44ffa46aeabf505eabdeecf4cb8c1975ee4de39b0",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "target-snapshot",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 590,
+      "canonical_wire_sha256": "b2875d7ad0b743a26b3801f25e16e6c3e4de6979234d51eb36c8a7bad808b0fd",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:b68b684bcddcc754437a9ea67704837849b7a0ac22a3fc4e6d2ea5221f1a5570",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "identity-conflict",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "target-snapshot",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-identity-conflict-target-snapshot",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "identity-conflict",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:b68b684bcddcc754437a9ea67704837849b7a0ac22a3fc4e6d2ea5221f1a5570",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "target-snapshot",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 600,
+      "canonical_wire_sha256": "3f016bc5f03d682e15f858b6b0ce388013c31927c0f50520209c7f92aad97038",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:e890bb7cae36f135191602cbaadc5aa68ff49dc5ae07485d18dcd1b2ce2c5fb8",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-unavailable",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "reference-resolution",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-repository-unavailable-reference-resolution",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-unavailable",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:e890bb7cae36f135191602cbaadc5aa68ff49dc5ae07485d18dcd1b2ce2c5fb8",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "reference-resolution",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 598,
+      "canonical_wire_sha256": "0a23e409ca17a05fa92926a0a72e3488b242f97a1e19b12a22ba84bacd0fc586",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:1af5bcf7c6d38937d8504aaf9e6a1c2b83eba6b1c2740d9ac1856b6d693bc4f3",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-ambiguous",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "reference-resolution",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-repository-ambiguous-reference-resolution",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-ambiguous",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:1af5bcf7c6d38937d8504aaf9e6a1c2b83eba6b1c2740d9ac1856b6d693bc4f3",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "reference-resolution",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 595,
+      "canonical_wire_sha256": "c01ea6834b41089ca8c1d3f31ae1b3fbe120e69969a0caa732069011d805982a",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:8241c11e4f3c823c3caf5a21161ceb7e71e7ef209beaa88896e9786f947e6f75",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "identity-conflict",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "reference-resolution",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-identity-conflict-reference-resolution",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "identity-conflict",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:8241c11e4f3c823c3caf5a21161ceb7e71e7ef209beaa88896e9786f947e6f75",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "reference-resolution",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 604,
+      "canonical_wire_sha256": "104baed39e5ce15ee588834d74c721d39b0b3020e5a280c8bdb1b7c24f29b9ce",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:fc6faaf125aed37dafea2d97f22a0e160f7924227bc984b660846162f5c7473d",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-unavailable",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "availability-observation",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-repository-unavailable-availability-observation",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-unavailable",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:fc6faaf125aed37dafea2d97f22a0e160f7924227bc984b660846162f5c7473d",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "availability-observation",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 602,
+      "canonical_wire_sha256": "25f2456a454787b7ac0d5356f7b4c327d059a43c49501036771f57fb1cdf0cb4",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:56bb645cc4cf20147175ca471f0c927b579aad6ce19e865b017ea55cf384e04d",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-ambiguous",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "availability-observation",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-repository-ambiguous-availability-observation",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-ambiguous",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:56bb645cc4cf20147175ca471f0c927b579aad6ce19e865b017ea55cf384e04d",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "availability-observation",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 599,
+      "canonical_wire_sha256": "c0d5f9a6f03747f30fbe686f05f625e0663b01f4e5ef241211664eab8dafc4c2",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:c1cdf1efe8a42aadaf273aed3123b3c3750dbf6ea992e8bb139fb1cb3e46564f",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "identity-conflict",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "availability-observation",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-identity-conflict-availability-observation",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "identity-conflict",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:c1cdf1efe8a42aadaf273aed3123b3c3750dbf6ea992e8bb139fb1cb3e46564f",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "availability-observation",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 606,
+      "canonical_wire_sha256": "14815af3f628f2a74bc49cb98e667fa13009ee42d1770decb66e0c0af53fc82f",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:3311232ab105790864bb2803dafebb0aa1d8a8583358eb5155b0ebdfad808241",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-unavailable",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "source-asset-byte-evidence",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-repository-unavailable-source-asset-byte-evidence",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-unavailable",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:3311232ab105790864bb2803dafebb0aa1d8a8583358eb5155b0ebdfad808241",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "source-asset-byte-evidence",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 604,
+      "canonical_wire_sha256": "30b7ffab948dbf903e714394aa88ddb5253128357ee7cd4c4f6a587038e6d970",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:cf524aec5e64cd535d99a08174d19d2013dfd3e39baf0fb33484b48641848aff",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-ambiguous",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "source-asset-byte-evidence",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-repository-ambiguous-source-asset-byte-evidence",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-ambiguous",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:cf524aec5e64cd535d99a08174d19d2013dfd3e39baf0fb33484b48641848aff",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "source-asset-byte-evidence",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 601,
+      "canonical_wire_sha256": "c517db2e3bbdb5362955cc068ccb229d7b43e96cb7bd384f4044d6d67f0c44f6",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:6356551864a5f18d1b2a3a45674553f387be0d96255b19c654c30b8094bcd64a",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "identity-conflict",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "source-asset-byte-evidence",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-identity-conflict-source-asset-byte-evidence",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "identity-conflict",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:6356551864a5f18d1b2a3a45674553f387be0d96255b19c654c30b8094bcd64a",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "source-asset-byte-evidence",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 593,
+      "canonical_wire_sha256": "da2986fc37d668b0e9e1f11320f9dc44bad8925c62ac00be6795ab0a142dc62e",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:401930578efcec2f30aa534d56e282872c6aca500c86cf3e604c27355694bbfb",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-unavailable",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "existing-link",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-repository-unavailable-existing-link",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-unavailable",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:401930578efcec2f30aa534d56e282872c6aca500c86cf3e604c27355694bbfb",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "existing-link",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 591,
+      "canonical_wire_sha256": "45bdec983b535520533e9a68fc96ae903493af0215a552a7e2c05411fb1c702f",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:de55845d8a20a0002a4b7e8da6f942edfa1a3d49f17d33207397ce59f7cc0b63",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-ambiguous",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "existing-link",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-repository-ambiguous-existing-link",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-ambiguous",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:de55845d8a20a0002a4b7e8da6f942edfa1a3d49f17d33207397ce59f7cc0b63",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "existing-link",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 588,
+      "canonical_wire_sha256": "c08aef713d6bbc19b7fae7703689932f61e10dd8f7d525a1430d1e8d29e6a47f",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:4f9a54d99230bd9f29a56cc924f2b5ed51569cfb5d597863fe5631ed634e10c8",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "identity-conflict",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "existing-link",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-identity-conflict-existing-link",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "identity-conflict",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:4f9a54d99230bd9f29a56cc924f2b5ed51569cfb5d597863fe5631ed634e10c8",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "existing-link",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 696,
+      "canonical_wire_sha256": "03057c76ee9c14e1d669a265a68d8ca6b9bfbadae016085b6b34430178ca762a",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:0f129d9b03a81f1ac29281c02ba51d7261aab96e9fadd21f21252ecf93ddd516",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-unavailable",
+        "proposed_link_id": "bibliography-entry-source-asset-link:sha256:1b1873a77b1f5b8389252911d7ac6b02a3d7f5d9f51ba5f94e7c288f2b178d88",
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "link-write",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-repository-unavailable-link-write",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "repository-unavailable",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:0f129d9b03a81f1ac29281c02ba51d7261aab96e9fadd21f21252ecf93ddd516",
+        "proposed_link_id": "bibliography-entry-source-asset-link:sha256:1b1873a77b1f5b8389252911d7ac6b02a3d7f5d9f51ba5f94e7c288f2b178d88",
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "link-write",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 595,
+      "canonical_wire_sha256": "850a89eb65deb0380047f05c463d70b2dc296c06e65013a67540814724e1c06d",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:f70922495149d64cdbbd424cde53b132e8eea6fbd9021f0f75664f841bb3ebb1",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "competing-link-set-limit",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "existing-link",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-competing-link-set-limit-existing-link",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "competing-link-set-limit",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:f70922495149d64cdbbd424cde53b132e8eea6fbd9021f0f75664f841bb3ebb1",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "existing-link",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 610,
+      "canonical_wire_sha256": "e5396b90c0bddfc4700ab7baedfb5c838163c0bf44bd3b78cf83dde66ae44d3c",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:972a1c7a31c38bcdc2119c63b1fb8b48938d1af4138b32a5ab55b1b606229891",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "source-asset-byte-mismatch",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "source-asset-byte-evidence",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-source-asset-byte-mismatch-source-asset-byte-evidence",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "source-asset-byte-mismatch",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:972a1c7a31c38bcdc2119c63b1fb8b48938d1af4138b32a5ab55b1b606229891",
+        "proposed_link_id": null,
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "source-asset-byte-evidence",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 694,
+      "canonical_wire_sha256": "79e108dce5bed490f6fd01a9de7237bb8b3c63a475b1549c9d2935aa0868423e",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:676088e3ad6cb24161ac32cf06b0ba17c65c6c4fc5a7822ca046d9eff8166180",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "persistence-conflict",
+        "proposed_link_id": "bibliography-entry-source-asset-link:sha256:1b1873a77b1f5b8389252911d7ac6b02a3d7f5d9f51ba5f94e7c288f2b178d88",
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "link-write",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-persistence-conflict-link-write",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "persistence-conflict",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:676088e3ad6cb24161ac32cf06b0ba17c65c6c4fc5a7822ca046d9eff8166180",
+        "proposed_link_id": "bibliography-entry-source-asset-link:sha256:1b1873a77b1f5b8389252911d7ac6b02a3d7f5d9f51ba5f94e7c288f2b178d88",
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "link-write",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    },
+    {
+      "canonical_wire_byte_count": 699,
+      "canonical_wire_sha256": "65983189ea96f957735d7170d82da4f52f15b0fdff75780c9e7dc177cf5d034e",
+      "identity": "bibliography-entry-source-asset-link-recording-error:sha256:9258329ca6ef61557d9e8e3509f5bb61b5cc11d90aa4dffb33d8f2c073555d55",
+      "identity_payload": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "persistence-indeterminate",
+        "proposed_link_id": "bibliography-entry-source-asset-link:sha256:1b1873a77b1f5b8389252911d7ac6b02a3d7f5d9f51ba5f94e7c288f2b178d88",
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "link-write",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      },
+      "name": "error-persistence-indeterminate-link-write",
+      "record": {
+        "contract_id": "projectkoios.references.bibliography-entry-source-asset-link-recording",
+        "contract_version": "0.1.0",
+        "error_code": "persistence-indeterminate",
+        "error_id": "bibliography-entry-source-asset-link-recording-error:sha256:9258329ca6ef61557d9e8e3509f5bb61b5cc11d90aa4dffb33d8f2c073555d55",
+        "proposed_link_id": "bibliography-entry-source-asset-link:sha256:1b1873a77b1f5b8389252911d7ac6b02a3d7f5d9f51ba5f94e7c288f2b178d88",
+        "recorder": "projectkoios.references.BibliographyEntrySourceAssetLinkRecorder",
+        "repository_role": "link-write",
+        "request_id": "bibliography-entry-source-asset-link-request:sha256:bdaf87c7eb2b828a29bab1d0d61ebc825814c5160d9975c23b1902edc22cc6d8"
+      }
+    }
+  ]
+}

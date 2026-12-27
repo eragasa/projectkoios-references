@@ -87,7 +87,7 @@ The recorder MUST depend on explicit References-hosted ports with the following 
 
 | Repository role | Required operation and response |
 |---|---|
-| `target-snapshot` | Reconstruct exactly one replay-valid target snapshot, group, complete ordered occurrences, BibliographyEntry, and exact bibliography-observation binding for `target_snapshot_record_id`; return exact evidence, absent, repository-unavailable, or ambiguous |
+| `target-snapshot` | Replay already-supplied immutable owner evidence to reconstruct exactly one target snapshot, group, complete ordered occurrences, BibliographyEntry, source gaps, and exact bibliography-observation binding for `target_snapshot_record_id`; return exact evidence, absent, repository-unavailable, or ambiguous; never open, scan, parse, or rederive from Document-owner files or sources |
 | `reference-resolution` | Reconstruct exactly one identity-valid ReferenceResolutionOutcome and its complete replayed ReferenceDecisionState; return exact evidence, absent, repository-unavailable, or ambiguous |
 | `source-asset-byte-evidence` | Independently evaluate the requested digest and byte count inside its authorized scope and return path-free exact-match, no-match, mismatch, repository-unavailable, or ambiguous evidence; the recorder receives no bytes or locator |
 | `availability-observation` | Reconstruct exactly one canonical SourceAssetAvailabilityObservation by ID; return exact record, absent, repository-unavailable, or ambiguous |
@@ -253,7 +253,7 @@ A conforming recorder and Result establish only the bounded neutral-link outcome
 - authoring fitness, scientific support, human review, contract acceptance, publication authorization, or deployment evidence; or
 - Workflow planning, dispatch, execution, retry, recovery, or reconciliation authority.
 
-The recorder MUST NOT invoke Workflow, Ingestion, Search, a provider, an Applications service, or a SourceAsset processor. It MUST NOT mutate the target snapshot, BibliographyEntry, bibliography observation, ReferenceDecisionState, ReferenceResolutionOutcome, SourceAsset, availability observation, Applications intent, or any competing link.
+The recorder MUST NOT invoke Workflow, Ingestion, Search, a provider, an Applications service, or a SourceAsset processor. It MUST NOT open, scan, parse, or rederive from Document-owner files or sources. It MUST NOT mutate any target-owner snapshot record, literal-key group, occurrence, BibliographyEntry, source gap, associated supplied owner evidence, bibliography observation, ReferenceDecisionState, ReferenceResolutionOutcome, SourceAsset, availability observation, Applications intent, or competing link.
 
 ## Compatibility and migration
 
@@ -269,7 +269,7 @@ The conformance subjects are:
 
 1. **Request producer and parser** — MUST enforce the exact request inventory, bounds, canonical bytes, identity, and opaque-intent boundary.
 2. **Recorder** — MUST apply the exact decision order, reconstruct every dependency, and perform only the permitted repository interactions.
-3. **Repository adapters** — MUST preserve absent, unavailable, ambiguous, exact, conflict, confirmed-write, and indeterminate meanings without silent selection or authority transfer.
+3. **Repository adapters** — MUST preserve absent, unavailable, ambiguous, exact, conflict, confirmed-write, and indeterminate meanings without silent selection or authority transfer; the target-snapshot adapter MUST only replay already-supplied immutable owner evidence and MUST perform no owner-source I/O.
 4. **Result and error serializers/parsers** — MUST enforce exact closed payload combinations, canonical bytes, identities, and safe error content.
 5. **Result consumers** — MUST preserve the disposition, exact link or competing IDs, limitations, and excluded authority without promoting a non-writing outcome to success.
 
@@ -283,7 +283,7 @@ Before implementation conformance may be claimed, evidence MUST identify this co
 - interaction traces proving zero writes for every read-side error, `competing-link-set-limit`, link-write unavailable-before-attempt, and every non-writing disposition; exactly one confirmed write for `link-recorded`; one attempted and confirmed-not-applied write for `persistence-conflict`; and one attempted write with unknown durable effect for `persistence-indeterminate`;
 - explicit-retry evidence proving read-first reconciliation and exact-replay after a prior indeterminate write when the exact link exists;
 - boundary tests for every ID, Unicode edge, occurrence, competing-link, SourceAsset, nested-record, identity-payload, and canonical-wire limit;
-- tests proving no Applications query/import, path or stream input, byte storage, provider, Workflow, Ingestion, Search, SourceAsset processing, or owner-record mutation;
+- interaction traces proving zero opening, scanning, parsing, or rederivation of Document-owner files/sources; zero writes to target snapshots, groups, occurrences, BibliographyEntries, source gaps, or associated owner evidence; and no Applications query/import, path or stream input, byte storage, provider, Workflow, Ingestion, Search, or SourceAsset processing;
 - migration tests proving predecessor records are rejected unless every exact field and current correlation is independently reconstructed; and
 - References-owner, Applications semantic-owner, target-snapshot or Document-owner, migration-seam, and independent technical review mapped to the same immutable Proposed specification revision.
 
