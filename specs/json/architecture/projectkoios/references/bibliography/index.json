@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.references.architecture.bibliography",
-  "architecture_version": "0.1.0",
+  "architecture_version": "0.3.0",
   "status": "Draft",
   "title": "References bibliography",
   "sections": [
@@ -11,7 +11,38 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "References owns exact BibLaTeX source observation, noncanonical candidate projection, bounded processing diagnostics, stable processing identities, private rendering and export, and citation-to-observation binding. Third-party parsing and rendering are delegated to `projectkoios.integration.pybtex`."
+          "text": "References owns exact BibLaTeX source observation, noncanonical candidate derivation, bounded processing diagnostics, stable processing IDs, private rendering and export, and citation-to-observation binding. Third-party parsing and rendering are delegated to `projectkoios.integration.pybtex`."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Document vocabulary",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "A `Document` is the semantic authored or represented work.",
+            "A `Bibliography` is the existing Project Koios semantic object containing ordered `BibliographyEntry` values; the References bibliography package observes and processes exact source representations rather than introducing a second Bibliography aggregate.",
+            "A `BibliographyEntry` is one BibTeX- or BibLaTeX-compatible entry with a stable entry ID.",
+            "A `Citation` is the existing Project Koios semantic record for cited references at one semantic content location and contains ordered `CitationItem` values that refer to BibliographyEntry IDs.",
+            "A target citation occurrence is lower-level source evidence for one literal key in one citation call and may resolve to zero or one exact BibliographyEntry.",
+            "A literal-key group is a derived aggregate of target occurrences; it is not a Citation, BibliographyEntry, or accepted reference."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Current target-snapshot types retain predecessor names until an implementation migration is separately authorized. `CitationTargetBibliographyEntry` represents a target-owned BibliographyEntry record, `CitationTargetOccurrence` represents one literal-key source occurrence, and `CitationTargetGroup` groups occurrences by literal key. `CitationIdentityProjectionItem` remains a supported compatibility alias of `ReferenceResolutionOutcome`; only its unqualified `Identity` and `Projection` terminology is deprecated for new architecture. The existing `projectkoios.references.citation.closure.CitationUse` already aggregates one citekey and its source locators and is not redefined here."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Deprecated compatibility terminology",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The unqualified `Identity` and `Projection` terms are deprecated in this boundary. Canonical APIs now use `ReferenceDecisionState`, `ReferenceResolutionStatus`, `ReferenceResolutionRequest`, `ReferenceResolutionOutcome`, `ReferenceResolutionResult`, and `ReferenceResolver`; the reference-resolution classes live in `projectkoios.references.citation.resolution`. Existing import paths, aliases, compatibility fields, object-ID prefixes, authority labels, and serialized values remain supported without runtime warnings. `target_projection_id` remains a supported compatibility field whose semantic role is the canonical snapshot-record ID."
         }
       ],
       "sections": []
@@ -59,7 +90,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Imports and content processing retain exact source bytes and produce observations, noncanonical candidates, stable identities, and bounded review diagnostics. `BibliographyProcessor` is the injected console boundary; its repository identifier, path, and revision are operator-asserted context, not verified repository provenance. The local adapter composes the same owner behavior without filesystem or catalog mutation. Rendering and export remain private drafting operations. Exact bindings associate citation targets with source observations. None of these operations accepts a reference, grants rights, or authorizes publication."
+          "text": "Imports and content processing retain exact source bytes and produce observations, noncanonical candidates, stable record IDs, and bounded review diagnostics. `BibliographyProcessor` is the injected console boundary; its repository identifier, path, and revision are operator-asserted context, not verified repository provenance. The local adapter composes the same owner behavior without filesystem or catalog mutation. Rendering and export remain private drafting operations. Exact bindings associate target-owned BibliographyEntry records with source observations. A neutral source-asset link is a separate immutable fact and never follows from citekey equality, observation binding, or reference resolution alone. None of these operations accepts a reference, grants rights, authorizes source-asset processing, or authorizes publication."
         }
       ],
       "sections": []
@@ -72,6 +103,8 @@
           "items": [
             "[Schematic](schematic.md)",
             "[Implementation](implementation.md)",
+            "[Document citations contract](../../../../contracts/document-citations.md)",
+            "[Bibliography-entry source-asset contract](../../../../contracts/bibliography-entry-source-assets.md)",
             "source: [`bibliography/`](../../../../../src/python/projectkoios/references/bibliography)",
             "tests: [`test__BibLaTeXImport.py`](../../../../../tests/test__BibLaTeXImport.py), [`test__BibliographyProcessing.py`](../../../../../tests/package/projectkoios/references/bibliography/test__BibliographyProcessing.py), [`test__CandidateBibliographyExport.py`](../../../../../tests/test__CandidateBibliographyExport.py), and [`test__CitationBibliographyBinding.py`](../../../../../tests/test__CitationBibliographyBinding.py)",
             "[Package index](../index.md)"

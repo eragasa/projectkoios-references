@@ -1,0 +1,39 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.citation.resolution.schematic",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Citation reference-resolution schematic",
+  "sections": [
+    {
+      "title": "Class relationships",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "classDiagram\n    class DataObjectActionRequest\n    class DataObjectModel\n    class DataObjectActionResult\n    class DataObjectActionizer\n    class ReferenceDecisionState\n    class ReferenceResolutionStatus\n    class ReferenceResolutionRequest {\n        +ReferenceDecisionState decision_state\n        +tuple subject_ids\n        +str request_id\n    }\n    class ReferenceResolutionOutcome {\n        +str requested_subject_id\n        +str decision_state_id\n        +ReferenceResolutionStatus status\n        +Optional canonical_citekey\n        +Optional proposed_citekey\n        +tuple successor_reference_ids\n        +str outcome_id\n    }\n    class ReferenceResolutionResult {\n        +ReferenceResolutionRequest request\n        +tuple outcomes\n        +str decision_state_id\n        +str result_id\n    }\n    class ReferenceResolver {\n        +action(request)\n        +resolve(request)\n    }\n    DataObjectActionRequest <|-- ReferenceResolutionRequest\n    ReferenceResolutionRequest --> ReferenceDecisionState : replay verifies exact equality\n    DataObjectModel <|-- ReferenceResolutionOutcome\n    DataObjectActionResult <|-- ReferenceResolutionResult\n    DataObjectActionizer <|-- ReferenceResolver\n    ReferenceResolutionOutcome --> ReferenceResolutionStatus\n    ReferenceResolutionResult o-- ReferenceResolutionOutcome\n    ReferenceResolutionResult --> ReferenceResolutionRequest\n    ReferenceResolver ..> ReferenceResolutionResult : produces"
+        },
+        {
+          "type": "paragraph",
+          "text": "The schematic uses current semantic accessors. Compatibility fields and object-ID prefixes remain present in the Python records but are not the vocabulary for new architecture."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module index](index.md)",
+            "[Implementation](implementation.md)",
+            "[Predecessor import compatibility](../identity/index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

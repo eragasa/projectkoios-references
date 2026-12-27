@@ -5,7 +5,7 @@ import json
 import re
 from dataclasses import dataclass, fields, is_dataclass
 from enum import StrEnum
-from typing import Any, Self, cast
+from typing import Any, Self, TypeAlias, cast
 
 from projectkoios.references.citation.key.validation import validate_citekey
 from projectkoios.references.filesystem.path.validation import (
@@ -1147,6 +1147,16 @@ class ReferenceSupersession(_ReplayDerived):
 
 @dataclass(frozen=True, init=False)
 class IdentityProjection(_ReplayDerived):
+    """Replay-derived reference-decision state under a compatibility name.
+
+    For new citation-resolution architecture, the unqualified ``Identity`` and
+    ``Projection`` terms are deprecated terminology and
+    ``ReferenceDecisionState`` is the semantic name. This class remains
+    supported for citation and non-citation consumers and is not formally
+    deprecated in this slice. Its fields, authority label, serialized form, and
+    object-ID prefix are unchanged.
+    """
+
     schema_version: int
     authority_kind: str
     candidates: tuple[ReferenceCandidate, ...]
@@ -1241,6 +1251,12 @@ class IdentityProjection(_ReplayDerived):
 
     def to_json(self) -> str:
         return _pretty_json(self)
+
+
+# Assignment preserves runtime class identity; a ``type`` statement would
+# create a TypeAliasType wrapper rather than the supported direct alias.
+ReferenceDecisionState: TypeAlias = IdentityProjection  # noqa: UP040
+"""Semantic name for the supported compatibility replay-state class."""
 
 
 def replay_identity_decisions(

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.citation.resolution.referenceresolutionresult",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class ReferenceResolutionResult",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Frozen, slotted, keyword-only `DataObjectActionResult` binding one exact request to ordered ReferenceResolutionOutcome values. New code reads `outcomes` and `decision_state_id`."
+        },
+        {
+          "type": "paragraph",
+          "text": "Construction requires outcome IDs to appear in the same order as the request's subject IDs and requires every outcome to carry the request's replayed-state ID. Duplicate outcome IDs fail closed. The derived result ID binds request ID, replayed-state ID, and ordered outcome IDs."
+        },
+        {
+          "type": "paragraph",
+          "text": "The result is a deterministic in-memory action result, not a serialization contract, database record, target-bibliography assertion, or citation decision."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Compatibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The predecessor fields `items` and `projection_id`, the `identity_for()` method, the object-ID prefix, and the alias `CitationIdentityProjectionResult` remain supported."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Evidence",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module implementation](../implementation.md)",
+            "[`test__ReferenceResolution.py`](../../../../../../../tests/package/projectkoios/references/citation/test__ReferenceResolution.py)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

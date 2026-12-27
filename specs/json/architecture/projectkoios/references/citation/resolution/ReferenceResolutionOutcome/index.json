@@ -1,0 +1,56 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.citation.resolution.referenceresolutionoutcome",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class ReferenceResolutionOutcome",
+  "sections": [
+    {
+      "title": "Current contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Frozen, slotted, keyword-only `DataObjectModel` for exactly one requested candidate or reference ID. New code reads `requested_subject_id`, `decision_state_id`, and `outcome_id`."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "Active accepted outcomes carry `reference_id` and `canonical_citekey` only.",
+            "Candidate outcomes carry `proposed_citekey` but no accepted `reference_id` or canonical key.",
+            "Superseded outcomes carry their reference ID and canonical successor IDs.",
+            "Accepted-without-name and unresolved outcomes carry no citekey."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The outcome ID binds all fields with a canonical in-memory digest. It is not a persistence or interchange schema."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Compatibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The predecessor fields `requested_identity_id`, `projection_id`, and `item_id`, the `identity_for()` method, the object-ID prefix, and the alias `CitationIdentityProjectionItem` remain supported."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Evidence",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module implementation](../implementation.md)",
+            "[`test__ReferenceResolution.py`](../../../../../../../tests/package/projectkoios/references/citation/test__ReferenceResolution.py)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

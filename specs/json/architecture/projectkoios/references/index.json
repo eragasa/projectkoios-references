@@ -1,0 +1,106 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.package",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Package projectkoios.references",
+  "sections": [
+    {
+      "title": "Current responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "This package owns reference management and citation handling. It distinguishes bibliography observations and candidates, replayed reference decisions, accepted references, source assets, and deterministic derived records without deciding scientific support, manuscript use, rights clearance, or publication acceptance."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Documented modules",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[`asset.application`](asset/application/index.md) — runtime-neutral, indivisible authorized asset application and optional catalog recording.",
+            "[`citations`](citations/index.md) — canonical target citation inventory.",
+            "[`bibliography`](bibliography/index.md) — exact bibliography evidence binding and membership state.",
+            "[`citation.resolution`](citation/resolution/index.md) — bounded reference-status resolution from replayed reference decisions.",
+            "[`citation.identity`](citation/identity/index.md) — predecessor import and class-name aliases for citation resolution.",
+            "[`document.reference`](document/reference/index.md) — independent document and reference records, custody, collection requirements, and predecessor neutral binding."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Parallel document and reference adapters",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The optional `projectkoios-integration-pybtex` distribution is the sole Pybtex owner. References maps its immutable transfer values through the documented bibliography and document/reference boundaries."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[`document_reference_schema`](adapters/sql/sqlite/document_reference_schema/index.md) — executable empty SQLite schema.",
+            "[`document_reference_store`](adapters/sql/sqlite/document_reference_store/index.md) — idempotent collection, receipt, missing-query, and binding persistence.",
+            "[`local_pdf_object_store`](adapters/filesystem/local_pdf_object_store/index.md) — bounded no-replace content-addressed PDF reads and writes.",
+            "[Focused operator contract](../../../document-reference-operations.md)"
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Partially documented modules",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[`ReferenceIOLimits`](io_limits/ReferenceIOLimits/index.md) and [`ReferenceIOLimitError`](io_limits/ReferenceIOLimitError/index.md).",
+            "[`GraphImportLimits`](graph/GraphImportLimits/index.md) and [`CitationGraphLimitError`](graph/CitationGraphLimitError/index.md)."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The repository navigator still lists `io_limits` and `graph` as unmigrated modules; these pages cover only their limits and diagnostics."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Existing authority surfaces",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The documented modules consume existing reference-decision records rather than redefining their authority."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Reference identity and authority](../../../reference-identity.md)",
+            "[Reference evidence contracts](../../../contracts/reference-evidence.md)",
+            "[Document citations contract](../../../contracts/document-citations.md)",
+            "[Bibliography-entry source-asset contract](../../../contracts/bibliography-entry-source-assets.md)"
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Detail",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematic](schematic.md)",
+            "[Implementation](implementation.md)",
+            "[`projectkoios` namespace](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

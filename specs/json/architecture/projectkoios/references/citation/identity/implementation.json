@@ -1,0 +1,43 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.citation.identity-compatibility.implementation",
+  "architecture_version": "0.3.0",
+  "status": "Draft",
+  "title": "Citation identity compatibility implementation",
+  "sections": [
+    {
+      "title": "Implementation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`citation/identity.py` imports the canonical constants and classes from `citation/resolution.py`, assigns the predecessor names as direct aliases, and publishes the compatibility surface through `__all__`. It contains no resolver implementation and creates no second class hierarchy."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    C[Existing caller imports citation.identity] --> A[Compatibility alias]\n    A --> R[Canonical citation.resolution class]\n    R --> D[Retained constructors, fields, values, methods, limits, and object IDs]\n    R --> M[Canonical module and class metadata]"
+        },
+        {
+          "type": "paragraph",
+          "text": "Removal requires a separately authorized migration after known consumers use the canonical module and semantic names. Until then, focused tests cover retained constructors, fields, enum values, methods, limits, dispatch, serialized values, and fixed historical object IDs. Because aliases are the canonical class objects, their `__module__`, `__name__`, repr qualification, introspection, and newly written pickle globals use canonical metadata rather than predecessor metadata."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module index](index.md)",
+            "[Schematic](schematic.md)",
+            "[Canonical resolution implementation](../resolution/implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "artifact_sets": [
+    {
+      "artifact_set": "references_owner_source",
+      "revision": "dfc7bcb713358ef27389fbad36f0712291eef28f",
+      "tree": "a92a0fa71a273b5c0e1c9e957eadb1d39df8c7af",
+      "bundle_algorithm": "sha256(path + NUL + decimal-byte-count + NUL + file-sha256 + LF) for sorted paths",
+      "bundle_sha256": "c4f7bac2404750554d79a7a76880fa1a1855ab2dd52c0bfbbfe0b9c40335d8a1",
+      "files": [
+        {
+          "path": "experimental/references_workflow/python/src/references_workflow/__init__.py",
+          "byte_count": 53,
+          "sha256": "4ae6a405b38f9f9d34acd2f4403166cde3a7c299389cfab281295d32bffe125e"
+        },
+        {
+          "path": "experimental/references_workflow/python/src/references_workflow/documents/__init__.py",
+          "byte_count": 38,
+          "sha256": "2b8d63f80cb539482c2ea7173e5d241d2826a5508908b3adf9b1669b6e49e959"
+        },
+        {
+          "path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/__init__.py",
+          "byte_count": 33,
+          "sha256": "af85e54fe2e548eee1bc2d274e9decf16ed5d3dcf6863b1c6e0e4fbf0d4ab178"
+        },
+        {
+          "path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/README.md",
+          "byte_count": 6355,
+          "sha256": "b6cc801bd7fcbb73cecce6e7a506ca969226f38584cb86c4d79f35023f9a3807"
+        },
+        {
+          "path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/__init__.py",
+          "byte_count": 52,
+          "sha256": "52719aa68ea3b9d63252255bbf0616f546492facfb625f320102c986823e7c5f"
+        },
+        {
+          "path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/backend.py",
+          "byte_count": 2469,
+          "sha256": "b7f18cbcdde9b4e82b28d42361941173272294c9b5ea4a1a58ffd6677e342135"
+        },
+        {
+          "path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/canonical/__init__.py",
+          "byte_count": 71,
+          "sha256": "ce0769f8c93f69fce98b660c7fcf0db43ddf726128e3c26557bb6b94ab1564a6"
+        },
+        {
+          "path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/canonical/task_source.py",
+          "byte_count": 37566,
+          "sha256": "e8333ad9d8e1597d6d2398c9f96d80007802f450d52f6bcb4a2eafea3ab1fcc3"
+        },
+        {
+          "path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/contracts.py",
+          "byte_count": 32702,
+          "sha256": "fc122589ab43bb91ea5e230be36925d044af5b7b424bacb95e7b48ba07249a98"
+        },
+        {
+          "path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/descriptor.py",
+          "byte_count": 9260,
+          "sha256": "bd850e4a3fd1c750927d1533039a890c968282e711bc7d65a314e5bffe46224c"
+        },
+        {
+          "path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/host.py",
+          "byte_count": 28202,
+          "sha256": "8fab68ce88f20d63b9cef37f958eaf16c86c4410c038b31c8cc707345b2869a6"
+        },
+        {
+          "path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/observation.py",
+          "byte_count": 8914,
+          "sha256": "6994b42095f65863ff85fd2283e35404bbbfa01c1b2e1636598dc72163611f8c"
+        },
+        {
+          "path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/persistence.py",
+          "byte_count": 26394,
+          "sha256": "d8c016063014535ccc988dcaa6e73a2b934a93ae3a067309c73a64d5c10d949c"
+        },
+        {
+          "path": "experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/semantics.py",
+          "byte_count": 15507,
+          "sha256": "f05910c7c8a5ca0fc35e05bdda2a8b4ef88adb6a08771d012ed7fd8868375c35"
+        }
+      ]
+    },
+    {
+      "artifact_set": "workflow_eea4_compilation",
+      "revision": "314b5a80147b092bbcf82d4aa10dc141e01822bb",
+      "tree": "927bcf47974626e794f8b01c90ea2ca7821b5051",
+      "bundle_algorithm": "sha256(path + NUL + decimal-byte-count + NUL + file-sha256 + LF) for sorted paths",
+      "bundle_sha256": "c6b851a6edb84c05d71aee16030289ee91d9b0f3fb72c5e39ff7c3220595ad56",
+      "files": [
+        {
+          "path": "pyproject.toml",
+          "byte_count": 1935,
+          "sha256": "0a85a1f2ef3e573ee6628e4cc3780bec8a8df9b5cbaf81bd7171172db6a2adaf"
+        },
+        {
+          "path": "src/python/projectkoios/workflow/compilation/__init__.py",
+          "byte_count": 2307,
+          "sha256": "aef2922f0f763fd288b2ca9e1ec0e210cdf3ac7c96349ac09bb43e0ed2852693"
+        },
+        {
+          "path": "src/python/projectkoios/workflow/compilation/_cpn_representation.py",
+          "byte_count": 4294,
+          "sha256": "4653b951de6fa0786a01569a5d9d3f884d2c9a3299a700ed3c205f970f5687fb"
+        },
+        {
+          "path": "src/python/projectkoios/workflow/compilation/_execution_plan_validation.py",
+          "byte_count": 3312,
+          "sha256": "511d526c3a78b713003ce5c2d2980905f674d25bb49b6bde2d05c9e7febf618e"
+        },
+        {
+          "path": "src/python/projectkoios/workflow/compilation/compiler_descriptor.py",
+          "byte_count": 2352,
+          "sha256": "8f0ae6ada2364de70442565e270dde8e59e7be27b58651ac56a1e10bf55007d1"
+        },
+        {
+          "path": "src/python/projectkoios/workflow/compilation/cpn_execution_profile.py",
+          "byte_count": 8375,
+          "sha256": "82b68453fe60aa5f862990f2c71ab72eab2ae83997c46eb368d9fce2acb19475"
+        },
+        {
+          "path": "src/python/projectkoios/workflow/compilation/deployment_bindings.py",
+          "byte_count": 17058,
+          "sha256": "6eb6420c3349fbbaf4c9d411643fa54bf1fb29112838d2cd6f7f554f529f117c"
+        },
+        {
+          "path": "src/python/projectkoios/workflow/compilation/execution_plan.py",
+          "byte_count": 27708,
+          "sha256": "302082c46d42843c29f8ab9332f7ee7ee9c2c85c8a6058e1f2827ea3484d366e"
+        },
+        {
+          "path": "src/python/projectkoios/workflow/compilation/execution_plan_bindings.py",
+          "byte_count": 9844,
+          "sha256": "9ebcf5566e8dd5e49b0924738a99950fc55a562dfe0477a47e4f728a03e5abf1"
+        },
+        {
+          "path": "src/python/projectkoios/workflow/compilation/implementation_selections.py",
+          "byte_count": 3568,
+          "sha256": "49b54d9763893ca2a807e53ed4ff9c4b129bc480ec2b1b6c68f976b2c947b684"
+        },
+        {
+          "path": "src/python/projectkoios/workflow/compilation/pure_action.py",
+          "byte_count": 7308,
+          "sha256": "61422fdbce20203c0e2e8da849d447206a44620dfc4905105402583956ccd65a"
+        },
+        {
+          "path": "src/python/projectkoios/workflow/compilation/pure_action_cpn.py",
+          "byte_count": 12384,
+          "sha256": "55443eed5b0e64249130734a8f21ca1b55ddbde668e294f4650b25c513488b54"
+        },
+        {
+          "path": "src/python/projectkoios/workflow/compilation/pure_action_cpn_marking_representation.py",
+          "byte_count": 5327,
+          "sha256": "3d11fd87786abc55c44b8b5ce24ecc7efd837e66362d42fe50175ea0abba317f"
+        },
+        {
+          "path": "src/python/projectkoios/workflow/compilation/pure_action_cpn_representation.py",
+          "byte_count": 21130,
+          "sha256": "bc7fd237dc47665a4512384be1f8eef6aa757071aaeeaac1fb8d40829461e8e8"
+        },
+        {
+          "path": "src/python/projectkoios/workflow/compilation/pure_action_inputs.py",
+          "byte_count": 7226,
+          "sha256": "c75953f10fa6f044e88aeb6b31eb64246ece35eb1d6e272e37eb69061862b969"
+        },
+        {
+          "path": "src/python/projectkoios/workflow/compilation/workflow_compiler.py",
+          "byte_count": 39664,
+          "sha256": "177cd7928a65958d8fc120409c8565c019576a526c7263380aef0c488873c89f"
+        }
+      ]
+    }
+  ]
+}
