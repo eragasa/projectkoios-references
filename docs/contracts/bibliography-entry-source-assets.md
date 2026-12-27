@@ -41,9 +41,9 @@ One literal-key group may have zero, one, or multiple observed SourceAsset byte 
 
 ## Operation boundary
 
-No actionizer API is accepted by this proposal yet. Before implementation, an owner task must define one complete immutable request, one accurately named References actionizer, and one closed immutable result under the Project Koios Python object model. That review must decide the exact expected outcomes for new link, exact replay, unavailable evidence, stale correlation, and competing SourceAssets.
+The complete Proposed action boundary is [`projectkoios.references.bibliography-entry-source-asset-link-recording@0.1.0`](bibliography-entry-source-asset-link-recording.md). It defines one immutable request, `BibliographyEntrySourceAssetLinkRecorder`, one closed immutable result, exact non-writing dispositions for replay, unavailable evidence, stale correlation, and competing SourceAssets, and explicit fail-closed persistence errors. The Proposed contract is not Accepted and does not authorize implementation or persistence.
 
-The operation must consume represented record IDs and explicit owner repositories. It must reconstruct and validate the snapshot, literal-key group, BibliographyEntry, ReferenceResolutionOutcome, SourceAsset bytes, availability observation, and pre-effect-intent correlation before any write. It must not receive a stream, store PDF bytes, query private Applications state, invoke Workflow, infer processing authority, or combine receipt custody and linkage into one effect.
+The proposed operation consumes represented record IDs and explicit owner repositories. It reconstructs and validates the snapshot, literal-key group, BibliographyEntry, ReferenceResolutionOutcome, SourceAsset byte evidence, availability observation, and unchanged opaque pre-effect-intent lineage before any write. It receives no stream, stores no PDF bytes, queries no private Applications state, invokes no Workflow or provider, infers no processing authority, and does not combine receipt custody and linkage into one effect.
 
 ## Predecessor boundary
 

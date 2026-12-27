@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/projectkoios/references/bibliography-entry-source-asset-link.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.references.bibliography-entry-source-asset-link`
-- Document version: `0.2.0`
+- Document version: `0.3.0`
 - Status: **Draft**
-- Source SHA-256: `6b9c8bf10d8c89c68941898eec0dac1c8e2765f0dd549f14fd8fc132c5b599ae`
+- Source SHA-256: `aa16d03779f26ff643d77b92ec614c1f15b9ade6718284f3a9544c2eed1fe9fc`
 
 ## Purpose
 
@@ -25,7 +25,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
-| `proposed-neutral-link-contract` | docs/contracts/bibliography-entry-source-assets.md | `62d7f782ef1ddddaf131564b82494a83a66cd3f5625cdf5a6240d7aec8699dd6` | 5739 |
+| `proposed-neutral-link-contract` | docs/contracts/bibliography-entry-source-assets.md | `f7bd583d953f5c923d869b59bfe2b50a9f47a3b00c900e92c76e49ea396e8fcf` | 5921 |
 | `document-citation-separation-contract` | docs/contracts/document-citations.md | `458e95ff0b5c1cac72e826d48a22f3610427d248ef9002057ba138c51599bedb` | 8351 |
 | `bibliography-link-architecture-proposal` | specs/json/architecture/projectkoios/references/bibliography/implementation.json | `14265331a8d29946c3bed3ad49b20c8ffb6728e61b0bfcc3acf28e880c7d5cf3` | 4743 |
 | `predecessor-pdf-provision-evidence` | specs/json/tasks/projectkoios/references/workflows/documents/pdf/provision.json | `7880e56964832434c02eea99e3aa3fd4f6522aaf49e0cf0462a1d641fc4bc1c0` | 42952 |
@@ -38,7 +38,7 @@ Produce complete Proposed References contracts, independent owner and conformanc
 
 - Value: `neutral-source-asset-link-contract-lifecycle`
 - Estimated size: `medium`
-- Requirements bindings: `proposed-neutral-link-contract` (Current proposed neutral-link semantics and open action-contract decisions), `document-citation-separation-contract` (Document, Citation, BibliographyEntry, and SourceAsset separation), `predecessor-pdf-provision-evidence` (Superseded compatibility evidence and explicit non-goals)
+- Requirements bindings: `proposed-neutral-link-contract` (Current Proposed neutral-link data and action semantics), `document-citation-separation-contract` (Document, Citation, BibliographyEntry, and SourceAsset separation), `predecessor-pdf-provision-evidence` (Superseded compatibility evidence and explicit non-goals)
 
 #### Inputs
 
@@ -116,7 +116,7 @@ Define one complete Proposed immutable request, one accurately named References 
 
 - Value: `proposed-neutral-link-action-contract`
 - Estimated size: `medium`
-- Requirements bindings: `proposed-neutral-link-contract` (Open Request-Actionizer-Result and outcome decisions), `predecessor-pdf-provision-evidence` (Predecessor compound operation retained only as negative evidence)
+- Requirements bindings: `proposed-neutral-link-contract` (Required Request-Recorder-Result, repository, outcome, and retry semantics), `predecessor-pdf-provision-evidence` (Predecessor compound operation retained only as negative evidence)
 
 #### Inputs
 
