@@ -6,8 +6,8 @@
 |---|---|
 | Contract ID | `projectkoios.references.source-asset-availability-observation` |
 | Target version | `0.1.0` |
-| Status | Proposed |
-| Specification revision | Git commit containing this document |
+| Status | Accepted |
+| Specification revision | `bd120f726e2e1e35f5dd5362cd9e7d32cdb2a407` |
 | Owner | `projectkoios-references` |
 | Boundary producers | References-owned bounded availability observer; no Applications producer or private-custody adapter is part of this contract |
 | Protected semantic owner | `projectkoios-applications` retains private receipt, pre-effect-intent, and processing-admission semantics; this contract has no such port |
@@ -15,12 +15,12 @@
 | Architecture record | [Citation-document control at Project Koios revision `79eef9368d2fe18b542b9c952daf1c53f6c60b27`](https://github.com/eragasa/projectkoios/blob/79eef9368d2fe18b542b9c952daf1c53f6c60b27/docs/architecture/_system/citation-document-control/index.md) |
 | Task | [`projectkoios.tasks.references.bibliography-entry-source-asset-link#propose-link-data-contract`](../tasks/projectkoios/references/bibliography-entry-source-asset-link.md#propose-link-data-contract--propose-the-neutral-link-data-contracts) |
 | Predecessor | None registered; `CitationSourceDocumentObservation` and runtime filesystem availability records are compatibility evidence, not contract predecessors |
-| Supersedes | None while Proposed |
+| Supersedes | None |
 | Dependencies | None registered; SHA-256 content identity and owner-internal evidence records are normative fields, not separate cross-repository contract dependencies |
 | Consumers | `projectkoios.references.bibliography-entry-source-asset-link@0.1.0`; the future References-owned neutral-link recording action |
 | Compatibility | Breaking relative to ad hoc availability records because the exact field inventory, status meanings, identity payload, canonical serialization, and authority limitations are new; no accepted predecessor contract exists |
-| Effective baseline | None while Proposed |
-| Implementation binding | None; this Proposed contract does not authorize or claim a conforming implementation |
+| Effective baseline | [Human acceptance](bibliography-entry-source-asset-link-acceptance-0.1.0.md) at `9537e8d5f02f453398e190a6c9bac3738109b87c` |
+| Implementation binding | None; acceptance does not authorize or claim a conforming implementation |
 
 ## Normative scope
 
@@ -134,7 +134,7 @@ Applications retains semantic ownership of private receipt custody, pre-effect i
 
 ## Compatibility and migration
 
-This is a new Proposed contract with compatibility classification `breaking` relative to ad hoc availability observations. `CitationSourceDocumentObservation`, `RuntimeAssetAvailability`, filesystem probes, and `SourceAssetRecord` MUST NOT be treated as aliases or silently decoded as this contract.
+This is a new contract with compatibility classification `breaking` relative to ad hoc availability observations. `CitationSourceDocumentObservation`, `RuntimeAssetAvailability`, filesystem probes, and `SourceAssetRecord` MUST NOT be treated as aliases or silently decoded as this contract.
 
 A predecessor record MAY be migrated only when independent evidence supplies every exact field and reproduces the canonical identity and wire bytes required here. Missing scope, observer, timestamp, digest, byte count, status, basis, or limitation evidence blocks migration. Historical identifiers and serialized records remain unchanged.
 

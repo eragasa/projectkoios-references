@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/projectkoios/references/bibliography-entry-source-asset-link.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.references.bibliography-entry-source-asset-link`
-- Document version: `0.3.0`
+- Document version: `0.3.1`
 - Status: **Draft**
-- Source SHA-256: `aa16d03779f26ff643d77b92ec614c1f15b9ade6718284f3a9544c2eed1fe9fc`
+- Source SHA-256: `49aec0983f47a49ec2733a9b19f093ab7534909a549d5a8827fab511fa67ec21`
 
 ## Purpose
 
@@ -25,7 +25,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
-| `proposed-neutral-link-contract` | docs/contracts/bibliography-entry-source-assets.md | `f7bd583d953f5c923d869b59bfe2b50a9f47a3b00c900e92c76e49ea396e8fcf` | 5921 |
+| `proposed-neutral-link-contract` | docs/contracts/bibliography-entry-source-assets.md | `2b9200940eca9a2f7f231935f62283fbf90d1cd73f47f7affc0f6ba987b13435` | 5951 |
 | `document-citation-separation-contract` | docs/contracts/document-citations.md | `458e95ff0b5c1cac72e826d48a22f3610427d248ef9002057ba138c51599bedb` | 8351 |
 | `bibliography-link-architecture-proposal` | specs/json/architecture/projectkoios/references/bibliography/implementation.json | `14265331a8d29946c3bed3ad49b20c8ffb6728e61b0bfcc3acf28e880c7d5cf3` | 4743 |
 | `predecessor-pdf-provision-evidence` | specs/json/tasks/projectkoios/references/workflows/documents/pdf/provision.json | `7880e56964832434c02eea99e3aa3fd4f6522aaf49e0cf0462a1d641fc4bc1c0` | 42952 |
@@ -193,7 +193,7 @@ Allow the designated Project Koios operator to record a separate immutable Accep
 
 - Value: `human-accepted-neutral-link-contracts`
 - Estimated size: `small`
-- Requirements bindings: `proposed-neutral-link-contract` (Original owner proposal whose accepted successor remains non-authorizing), `document-citation-separation-contract` (Semantic baseline retained by the acceptance record)
+- Requirements bindings: `proposed-neutral-link-contract` (Owner summary of the accepted contracts and their authority limits), `document-citation-separation-contract` (Semantic baseline retained by the acceptance record)
 
 #### Inputs
 
@@ -204,6 +204,7 @@ Allow the designated Project Koios operator to record a separate immutable Accep
 #### Outputs
 
 - One immutable human acceptance record naming the designated operator, exact contract IDs and 0.1.0 revisions, owner reviews, conformance bundle, acceptance time, and Accepted baseline identities.
+- Recorded in `docs/contracts/bibliography-entry-source-asset-link-acceptance-0.1.0.md` at `9537e8d5f02f453398e190a6c9bac3738109b87c` (2026-12-28T18:55:03Z). The operator accepted the three exact 0.1.0 specifications reviewed at `bd120f726e2e1e35f5dd5362cd9e7d32cdb2a407`. This changes contract status only, not task status or implementation authority.
 
 #### Changes
 

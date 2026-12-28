@@ -6,8 +6,8 @@
 |---|---|
 | Contract ID | `projectkoios.references.bibliography-entry-source-asset-link-recording` |
 | Target version | `0.1.0` |
-| Status | Proposed |
-| Specification revision | Git commit containing this document |
+| Status | Accepted |
+| Specification revision | `bd120f726e2e1e35f5dd5362cd9e7d32cdb2a407` |
 | Owner | `projectkoios-references` |
 | Boundary producers | Callers supply one immutable request; References reconstructs owner evidence and records at most one exact neutral link |
 | Protected semantic owner | `projectkoios-applications` retains private receipt, pre-effect-intent, and processing-admission semantics; References receives only an already-issued opaque intent ID |
@@ -15,12 +15,12 @@
 | Architecture record | [Citation-document control at Project Koios revision `79eef9368d2fe18b542b9c952daf1c53f6c60b27`](https://github.com/eragasa/projectkoios/blob/79eef9368d2fe18b542b9c952daf1c53f6c60b27/docs/architecture/_system/citation-document-control/index.md) |
 | Task | [`projectkoios.tasks.references.bibliography-entry-source-asset-link#propose-link-action-contract`](../tasks/projectkoios/references/bibliography-entry-source-asset-link.md#propose-link-action-contract--propose-the-neutral-link-action-contract) |
 | Predecessor | None registered; `CitationSourceDocumentLinker`, `ProvideReferencePdf`, `ReceivePdf`, and the EEA-4 PDF-provision operation remain compatibility evidence, not contract predecessors |
-| Supersedes | None while Proposed |
-| Dependencies | `projectkoios.references.source-asset-availability-observation@0.1.0` Proposed and `projectkoios.references.bibliography-entry-source-asset-link@0.1.0` Proposed |
+| Supersedes | None |
+| Dependencies | `projectkoios.references.source-asset-availability-observation@0.1.0` Accepted and `projectkoios.references.bibliography-entry-source-asset-link@0.1.0` Accepted |
 | Consumers | `projectkoios-applications` consumes an exact Result without transferring intent/admission authority; target-snapshot or Document control surfaces consume the bounded disposition |
 | Compatibility | Breaking relative to predecessor compound PDF/link operations because the request inventory, repository boundary, dispositions, write semantics, error taxonomy, and retry rules are new; no accepted predecessor contract exists |
-| Effective baseline | None while Proposed |
-| Implementation binding | None; this Proposed contract does not authorize or claim a conforming implementation |
+| Effective baseline | [Human acceptance](bibliography-entry-source-asset-link-acceptance-0.1.0.md) at `9537e8d5f02f453398e190a6c9bac3738109b87c` |
+| Implementation binding | None; acceptance does not authorize or claim a conforming implementation |
 
 ## Normative scope
 
@@ -257,7 +257,7 @@ The recorder MUST NOT invoke Workflow, Ingestion, Search, a provider, an Applica
 
 ## Compatibility and migration
 
-This is a new Proposed contract with compatibility classification `breaking` relative to predecessor compound citation-document and PDF-provision operations. `CitationSourceDocumentLinkRequest`, `CitationSourceDocumentLinker`, `CitationSourceDocumentLinkResult`, `ProvideReferencePdf`, `ReceivePdf`, and EEA-4 Workflow records MUST NOT be treated as aliases or silently decoded as this contract.
+This is a new contract with compatibility classification `breaking` relative to predecessor compound citation-document and PDF-provision operations. `CitationSourceDocumentLinkRequest`, `CitationSourceDocumentLinker`, `CitationSourceDocumentLinkResult`, `ProvideReferencePdf`, `ReceivePdf`, and EEA-4 Workflow records MUST NOT be treated as aliases or silently decoded as this contract.
 
 Migration requires independently reconstructing every request field and dependent data record, rerunning the complete decision procedure, and producing new canonical identities. Historical requests, results, errors, bindings, and Workflow records remain unchanged. No predecessor success may be rewritten as `link-recorded` or `exact-replay` without exact current evidence.
 
