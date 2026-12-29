@@ -40,8 +40,8 @@
           "items": [
             "[Schematic](schematic.md)",
             "[Implementation](implementation.md)",
-            "source: [`projectkoios.rendering`](../../../../packages/rendering/src/python/projectkoios/rendering/)",
-            "tests: [`test__HtmlDocumentRenderer.py`](../../../../packages/rendering/tests/projectkoios/rendering/test__HtmlDocumentRenderer.py)",
+            "source: [`projectkoios.rendering`](repo:rendering-src/__init__.py)",
+            "tests: [`test__HtmlDocumentRenderer.py`](repo:rendering-tests/test__HtmlDocumentRenderer.py)",
             "[Workspace README](../../../../README.md)"
           ]
         }

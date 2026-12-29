@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.semantic-document-html-renderer",
-  "document_version": "0.1.0",
+  "document_version": "0.1.1",
   "status": "Draft",
   "title": "Establish the downstream semantic-document HTML renderer",
   "purpose": "Provide one deterministic escaped HTML presentation adapter in the References workspace for later WWW and console consumers without transferring semantic, acceptance, publication, or effect authority from their owners.",
@@ -11,8 +11,8 @@
       "source_id": "rendering-package-architecture",
       "role": "requirements_source",
       "repository_path": "specs/json/architecture/projectkoios/rendering/index.json",
-      "sha256": "6e4a75166242b5049cdaf49e37491643a1813c06543810a2f01c27665d1ae205",
-      "byte_count": 1845
+      "sha256": "1c2631a3d2298cccefd972b817f198e0f561090993271acf66a40d05b305ef3a",
+      "byte_count": 1771
     },
     {
       "source_id": "html-renderer-implementation-architecture",
@@ -24,9 +24,9 @@
     {
       "source_id": "rendering-package-metadata",
       "role": "requirements_source",
-      "repository_path": "packages/rendering/pyproject.toml",
-      "sha256": "3d2540c12f8a000279aec2d9bcf2ea9442fe2532b68621848934631feaed6efd",
-      "byte_count": 1115
+      "repository_path": "python/distributions/rendering/pyproject.toml",
+      "sha256": "2162069320bcda8dd6889003ce7405b280a9e55fe43485f249febe5a0749ca00",
+      "byte_count": 1026
     }
   ],
   "tasks": [
@@ -41,7 +41,7 @@
         "A separately installed projectkoios-rendering wheel with one root workspace lock."
       ],
       "changes": [
-        "Add packages/rendering as a root workspace member with its own source, tests, type marker, metadata, and package instructions.",
+        "Keep Rendering a separate root workspace member with its recipe and scoped tests in python/distributions/rendering and its owned Python source and type marker in src/python/projectkoios/rendering.",
         "Pin the exact Mothership 0.2.1 revision that owns SemanticDocument and canonical Task records.",
         "Extend installed-wheel ownership checks without adding files beneath another distribution's namespace root."
       ],

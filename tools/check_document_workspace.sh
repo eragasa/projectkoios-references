@@ -43,10 +43,11 @@ done
 )
 
 (
-  cd packages/rendering
-  "$python" -m ruff check .
-  "$python" -m ruff format --check .
-  "$python" -m mypy src/python tests
+  cd python/distributions/rendering
+  source_dir=../../../src/python/projectkoios/rendering
+  "$python" -m ruff check . "$source_dir"
+  "$python" -m ruff format --check . "$source_dir"
+  "$python" -m mypy "$source_dir" tests
   "$python" -m pytest -q
 )
 

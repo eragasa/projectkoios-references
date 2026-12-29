@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.rendering.architecture.html`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `9fdd319d36ceef3b4eaf439aa77f6df49a5ad16cc3fc92cc8f08066939477827`
+- Source SHA-256: `732042080c82049686013e76ec13cc4d9b6a1760a7ac4e43922a8365c72ae301`
 
 ## Current responsibility
 
@@ -23,6 +23,6 @@ The module derives deterministic standalone HTML5 text from Mothership `Semantic
 
 - [Schematic](schematic.md)
 - [Implementation](implementation.md)
-- source: [`html.py`](../../../../../packages/rendering/src/python/projectkoios/rendering/html.py)
-- tests: [`test__HtmlDocumentRenderer.py`](../../../../../packages/rendering/tests/projectkoios/rendering/test__HtmlDocumentRenderer.py)
+- source: [`html.py`](../../../../../src/python/projectkoios/rendering/html.py)
+- tests: [`test__HtmlDocumentRenderer.py`](../../../../../python/distributions/rendering/tests/projectkoios/rendering/test__HtmlDocumentRenderer.py)
 - [Package index](../index.md)

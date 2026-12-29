@@ -675,10 +675,7 @@ def test__architecture_docs__cover_exact_touched_vertical_slices() -> None:
         )
         assert _public_classes(module_path) == public_classes
 
-    rendering_source = (
-        REPOSITORY
-        / "packages/rendering/src/python/projectkoios/rendering/html.py"
-    )
+    rendering_source = REPOSITORY / "src/python/projectkoios/rendering/html.py"
     assert _public_classes(rendering_source) == {"HtmlDocumentRenderer"}
 
     # Class pages for a bounded slice do not imply full module coverage.

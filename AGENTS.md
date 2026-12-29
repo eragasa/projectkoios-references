@@ -7,8 +7,10 @@ This workspace brings together five distinct implementation packages:
 - `packages/ingestion` owns source ingestion, document processing, and exact
   owner-defined evidence projections.
 - `packages/search` owns chunk derivation, indexing, ranking, and retrieval.
-- `packages/rendering` owns deterministic downstream presentation adapters for
-  semantic documents consumed by WWW and console surfaces.
+- `src/python/projectkoios/rendering` owns deterministic downstream
+  presentation adapters for semantic documents consumed by WWW and console
+  surfaces. Apply the member instructions in `python/distributions/rendering`
+  when changing that source or its build recipe.
 - `packages/projectkoios-integration-pybtex/python` owns bounded Pybtex transfer
   services and no References, Ingestion, Search, Rendering, or document-model
   authority.

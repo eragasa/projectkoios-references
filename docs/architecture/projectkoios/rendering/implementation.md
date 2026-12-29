@@ -9,13 +9,15 @@
 - Architecture ID: `projectkoios.rendering.architecture.implementation`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `608fa29205ba03fa7029d686bf4a2700bbc69350dd0806feab9e701ad6d6c1d3`
+- Source SHA-256: `307cda4b84bb079f66cb634648e3092a18ff2b49748ebd604cd2148da2ed3acf`
 
 ## Package boundary
 
 `projectkoios-rendering` is a separate wheel and root-workspace member. It installs only the `projectkoios.rendering` namespace and depends on the exact reviewed Mothership revision that owns `SemanticDocument`, `SemanticTranscript`, semantic component records, and canonical Task records.
 
 The wheel does not install files beneath `projectkoios.docs` or `projectkoios.references`. Exact-source wheel smoke tests verify that its files do not overlap Mothership, References, Ingestion, or Search ownership.
+
+The language-first source root is [src/python/projectkoios/rendering](../../../../src/python/projectkoios/rendering/__init__.py). The separate build recipe at `python/distributions/rendering/` maps only the owned namespace with Setuptools. Its source-archive hook copies only that source and the recipe into a disposable tree so an unpacked archive builds without the checkout. The editable build maps the live namespace rather than adding the shared source root to the import path. The lock changes only the member path. The package version, imports, and Python dependencies are unchanged by the move.
 
 ```mermaid
 flowchart TD
@@ -27,7 +29,7 @@ flowchart TD
 
 ## Verification
 
-- `packages/rendering/tests/projectkoios/rendering/test__HtmlDocumentRenderer.py` verifies exact HTML bytes, the complete supported block and canonical Task union, hostile owner-text escaping, source immutability, and fail-closed public inputs.
+- [`test__HtmlDocumentRenderer.py`](../../../../python/distributions/rendering/tests/projectkoios/rendering/test__HtmlDocumentRenderer.py) verifies exact HTML bytes, the complete supported block and canonical Task union, hostile owner-text escaping, source immutability, and fail-closed public inputs.
 - `tools/smoke_document_workspace_wheels.sh` builds the workspace wheels from source distributions, installs them with exact Mothership provenance, and verifies namespace-file ownership and the rendering distribution version.
 - Passing software checks do not establish browser appearance, accessibility acceptance, publication readiness, or deployment safety.
 

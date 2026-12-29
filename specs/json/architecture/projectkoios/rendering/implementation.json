@@ -18,6 +18,10 @@
           "text": "The wheel does not install files beneath `projectkoios.docs` or `projectkoios.references`. Exact-source wheel smoke tests verify that its files do not overlap Mothership, References, Ingestion, or Search ownership."
         },
         {
+          "type": "paragraph",
+          "text": "The language-first source root is [src/python/projectkoios/rendering](repo:rendering-src/__init__.py). The separate build recipe at `python/distributions/rendering/` maps only the owned namespace with Setuptools. Its source-archive hook copies only that source and the recipe into a disposable tree so an unpacked archive builds without the checkout. The editable build maps the live namespace rather than adding the shared source root to the import path. The lock changes only the member path. The package version, imports, and Python dependencies are unchanged by the move."
+        },
+        {
           "type": "diagram",
           "notation": "mermaid",
           "source": "flowchart TD\n    P[projectkoios-rendering wheel] --> N[projectkoios.rendering namespace]\n    N --> H[HtmlDocumentRenderer]\n    H --> D[Mothership SemanticDocument dependency]\n    P -.- O[No files owned by docs references ingestion or search wheels]"
@@ -31,7 +35,7 @@
         {
           "type": "bullet_list",
           "items": [
-            "`packages/rendering/tests/projectkoios/rendering/test__HtmlDocumentRenderer.py` verifies exact HTML bytes, the complete supported block and canonical Task union, hostile owner-text escaping, source immutability, and fail-closed public inputs.",
+            "[`test__HtmlDocumentRenderer.py`](repo:rendering-tests/test__HtmlDocumentRenderer.py) verifies exact HTML bytes, the complete supported block and canonical Task union, hostile owner-text escaping, source immutability, and fail-closed public inputs.",
             "`tools/smoke_document_workspace_wheels.sh` builds the workspace wheels from source distributions, installs them with exact Mothership provenance, and verifies namespace-file ownership and the rendering distribution version.",
             "Passing software checks do not establish browser appearance, accessibility acceptance, publication readiness, or deployment safety."
           ]

@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/semantic-document-html-renderer.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.semantic-document-html-renderer`
-- Document version: `0.1.0`
+- Document version: `0.1.1`
 - Status: **Draft**
-- Source SHA-256: `ab7f51f0201e06cc9254d6cb1b1dcd57be114d8aa0c9b5262499857503d4cfc5`
+- Source SHA-256: `a9bd33a74df05324cab399c5747f672c7d1e0ef8e96068653ceee04aa4d2de90`
 
 ## Purpose
 
@@ -25,9 +25,9 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
-| `rendering-package-architecture` | specs/json/architecture/projectkoios/rendering/index.json | `6e4a75166242b5049cdaf49e37491643a1813c06543810a2f01c27665d1ae205` | 1845 |
+| `rendering-package-architecture` | specs/json/architecture/projectkoios/rendering/index.json | `1c2631a3d2298cccefd972b817f198e0f561090993271acf66a40d05b305ef3a` | 1771 |
 | `html-renderer-implementation-architecture` | specs/json/architecture/projectkoios/rendering/html/implementation.json | `9861d70bd425c9d1ffcd902ec3c728c5409e83327706c0757139277af54c6494` | 2714 |
-| `rendering-package-metadata` | packages/rendering/pyproject.toml | `3d2540c12f8a000279aec2d9bcf2ea9442fe2532b68621848934631feaed6efd` | 1115 |
+| `rendering-package-metadata` | python/distributions/rendering/pyproject.toml | `2162069320bcda8dd6889003ce7405b280a9e55fe43485f249febe5a0749ca00` | 1026 |
 
 ## Tasks
 
@@ -49,7 +49,7 @@ Keep downstream presentation ownership separate from Mothership semantic authori
 
 #### Changes
 
-- Add packages/rendering as a root workspace member with its own source, tests, type marker, metadata, and package instructions.
+- Keep Rendering a separate root workspace member with its recipe and scoped tests in python/distributions/rendering and its owned Python source and type marker in src/python/projectkoios/rendering.
 - Pin the exact Mothership 0.2.1 revision that owns SemanticDocument and canonical Task records.
 - Extend installed-wheel ownership checks without adding files beneath another distribution's namespace root.
 

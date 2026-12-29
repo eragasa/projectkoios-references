@@ -1,19 +1,22 @@
-# `projectkoios` namespace package
+<!-- Generated from specs/json/architecture/projectkoios/index.json. -->
 
-This repository owns the `references` and `rendering` children in the shared
-`projectkoios` Python namespace through separate wheel distributions. Sibling
-packages and system architecture remain outside this component's authority.
+# The projectkoios Python namespace in References
 
-## Documented children
+> **GENERATED MARKDOWN.**
+> [`specs/json/architecture/projectkoios/index.json`](../../../specs/json/architecture/projectkoios/index.json) is authoritative.
+> Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/projectkoios/index.json --write`; do not edit it independently.
 
-- [`projectkoios.references`](references/index.md)
-- [`projectkoios.rendering`](rendering/index.md)
+- Architecture ID: `projectkoios.references.architecture.python.namespace`
+- Architecture version: `0.1.0`
+- Status: **Draft**
+- Source SHA-256: `03f96a39f0d09f60fee27146f5a839a2e86a7bfeba6014d80106c87583a0ea9f`
 
-The namespace has no local `__init__.py`; setuptools discovers each owned child
-as part of the shared namespace package.
+## Source and ownership
 
-## Detail
+References and Rendering share the language-first source root `src/python/projectkoios/` without sharing a wheel. Ingestion, Search, and the Pybtex integration remain separate workspace members in their current source roots. The namespace has no repository-local `__init__.py`; distributions install only their owned modules. Co-location does not change semantic authority.
 
+- [References](references/index.md)
+- [Rendering](rendering/index.md)
 - [Schematic](schematic.md)
 - [Implementation](implementation.md)
 - [Repository navigator](../index.md)

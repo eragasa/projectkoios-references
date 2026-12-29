@@ -13,26 +13,30 @@ from tools.render_documents import ReferenceDocumentRenderingCommand
 
 
 @pytest.fixture
-def named_ingestion_link_targets(
-    *, repository_root: Path, tmp_path: Path
-) -> None:
+def named_source_link_targets(*, repository_root: Path, tmp_path: Path) -> None:
     """Copy source files needed by the named links in an isolated checkout.
 
     Parameters
     ----------
     repository_root
-        Active checkout containing the Ingestion sources.
+        Active checkout containing the named source and test files.
     tmp_path
         Temporary repository used by the document CLI checks.
     """
-    source = Path("packages/ingestion/src/python/projectkoios/ingestion")
-    for name in (
-        "layout/actionizer.py",
-        "layout/analysis.py",
-        "layout/contracts.py",
-        "pdf/artifacts.py",
+    ingestion = Path("packages/ingestion/src/python/projectkoios/ingestion")
+    rendering = Path("src/python/projectkoios/rendering")
+    rendering_tests = Path(
+        "python/distributions/rendering/tests/projectkoios/rendering"
+    )
+    for relative in (
+        ingestion / "layout/actionizer.py",
+        ingestion / "layout/analysis.py",
+        ingestion / "layout/contracts.py",
+        ingestion / "pdf/artifacts.py",
+        rendering / "__init__.py",
+        rendering / "html.py",
+        rendering_tests / "test__HtmlDocumentRenderer.py",
     ):
-        relative = source / name
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         copyfile(src=repository_root / relative, dst=target)
@@ -70,7 +74,7 @@ class TestStructuredDocuments:
         )
         assert result == 0
 
-    @pytest.mark.usefixtures("named_ingestion_link_targets")
+    @pytest.mark.usefixtures("named_source_link_targets")
     def test__architecture__renders_named_link_in_isolated_checkout(
         self, *, repository_root: Path, tmp_path: Path
     ) -> None:
@@ -119,7 +123,7 @@ class TestStructuredDocuments:
             pytest.param("Policy", "release-support.json", id="last-source"),
         ],
     )
-    @pytest.mark.usefixtures("named_ingestion_link_targets")
+    @pytest.mark.usefixtures("named_source_link_targets")
     def test__all_check__rejects_orphaned_generated_markdown(
         self,
         *,
@@ -171,7 +175,7 @@ class TestStructuredDocuments:
         assert command.action(argv=argv) == 0
         assert handwritten.is_file()
 
-    @pytest.mark.usefixtures("named_ingestion_link_targets")
+    @pytest.mark.usefixtures("named_source_link_targets")
     def test__all_check__rejects_mirror_in_wrong_family(
         self,
         *,
