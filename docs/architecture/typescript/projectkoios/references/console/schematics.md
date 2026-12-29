@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.typescript.console.schematic`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `71ea9f968dcafbc935f623e78b086da3e31cd733b3f9315824c2788febde14f7`
+- Source SHA-256: `f7addc081c7a33d2727fbf53324f6be5e70e71f80d0e4b0c6dc68130e5b87bed`
 
 ## Reader and progress panel
 
@@ -19,9 +19,10 @@ flowchart LR
     Workspace[BibliographyWorkspace] --> Processor[BibliographyProcessor]
     Processor -->|Current HTTP adapter| Server
     Processor -. future replacement .-> API[Future API adapter]
-    Transport -->|Page and source fields| Reader[Document reader]
+    Transport -->|Gated physical page and layout| Reader[Saved page viewer]
     Transport -->|Decoded status updates| Progress[Ingestion activity]
-    PiPanel[Pi interaction panel] -->|Exact passage request and bounded result polling| Transport
+    Reader -->|Local passage draft only| PiPanel[Pi interaction panel]
+    PiPanel -->|Exact passage request and bounded result polling| Transport
     Server --> Facade[Python PiInteraction facade]
     Facade <-->|bounded JSON-lines RPC| Sidecar[Managed Node Pi sidecar backend]
     Sidecar --> PiService[Explicit SDK session]

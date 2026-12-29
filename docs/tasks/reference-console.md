@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.references.reference-console`
 - Document version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `25f424aa038841ed3de4b490cdb0f914f920ff848d9b18b3fc6c2f2507661d9d`
+- Source SHA-256: `07fa52b9a32b2c16b0b17ed7ab54a8886f1c55aa96028c1570f6eb75b087d00e`
 
 ## Purpose
 
@@ -191,12 +191,12 @@ Read one physical PDF page through its exact collection binding without starting
 
 - Confirm an Ingestion-owned contract for reading the exact saved page and classification without rerunning processing. Keep verification details separate from browser status, and preserve earlier saved outputs.
 - Use a one-based physical page number under the exact binding route. Verify the index and requested artifact bytes from disk. Require an explicit per-binding server allowlist in addition to current collection membership; the default remains counts only.
-- Show saved text even if layout is not yet saved or a later stage failed. Label the layout as automatic and unreviewed. Use plain text, not rendered HTML; never include raw filesystem paths, original PDF bytes, source digests, or analyzer internals in the response.
+- Show published native text even if layout is not yet published or a later stage failed. Label the layout as automatic and unreviewed. Use plain text, not rendered HTML; never include raw filesystem paths, original PDF bytes, source digests, or analyzer internals in the response. A browser selection can prefill a local Pi draft with the exact binding and extraction revision, but does not grant private-text permission or call Pi.
 
 #### Acceptance
 
 - No page content is returned for a counts-only or out-of-collection binding. Missing pages and damaged artifacts have different safe responses.
-- An isolated worker result opens in the real browser with its exact text, physical page number and layout warning. A later equation failure does not prevent opening earlier outputs.
+- An isolated worker result opens in the real browser with its exact text, physical page number and layout warning. Selecting a passage opens no provider request. A later equation failure does not prevent opening earlier outputs.
 
 #### Non-goals
 

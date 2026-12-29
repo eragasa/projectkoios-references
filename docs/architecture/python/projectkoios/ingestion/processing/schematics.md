@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.ingestion.processing.schematics`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `eea67d003dd1700d3cffce3393e23471f17a5ce10908393f1dfe61aa4e84c213`
+- Source SHA-256: `3570b5a2e228267f42bdd03e7b6a9b1ff8edcad0a26612c78cd75a5f96a8725e`
 
 ## Saved stages
 
@@ -19,4 +19,4 @@
 4. `equations`: save detection and retrieval records beneath `equations/`.
 5. `complete`: record the saved extraction, layout, ambiguity, and equation counts. This is not a clean transcript or a scientific review.
 
-The [overview](index.md) describes the boundary, and the [implementation](implementation.md) describes how status and files are retained.
+Saved-page read: exact PDF identity and one-based page number → published extraction count → replay extraction index and compare that page's saved bytes → validate layout only if published → return text and optional automatic warnings. A failed equations stage does not revoke the published extraction or layout. See the [overview](index.md) and [implementation](implementation.md).

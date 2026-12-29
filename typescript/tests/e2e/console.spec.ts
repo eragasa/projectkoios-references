@@ -60,6 +60,7 @@ test("processes a bibliography and observes only the admitted collection", async
       app, "--catalog", catalog,
       "--objects", path.join(root, "objects"), "--jobs", jobs,
       "--collection", "browser-in", "serve", "--port", "0", "--web-dist", web,
+      "--page-view-binding", admitted,
     ]);
     processes.push(observer);
     const serving = /Uvicorn running on (http:\/\/127\.0\.0\.1:\d+)/;
@@ -72,6 +73,9 @@ test("processes a bibliography and observes only the admitted collection", async
     const otherStatus = await page.request.get(`${origin}/api/reader/bindings/${encodeURIComponent(other)}/processing`);
     expect(otherStatus.status()).toBe(404);
     expect(await otherStatus.json()).toEqual({ detail: "unknown_binding" });
+    const otherPage = await page.request.get(`${origin}/api/reader/bindings/${encodeURIComponent(other)}/pages/1`);
+    expect(otherPage.status()).toBe(404);
+    expect(await otherPage.json()).toEqual({ detail: "page_content_not_allowed" });
     const unexposedPdf = await page.request.get(`${origin}/api/reader/bindings/${encodeURIComponent(admitted)}/pdf`);
     expect(unexposedPdf.status()).toBe(404);
 
@@ -127,8 +131,22 @@ test("processes a bibliography and observes only the admitted collection", async
     worker.child.stdin.end("continue\n");
     expect(await worker.finished, worker.diagnostic()).toBe(0);
     await expect(page.getByRole("status")).toContainText("Deterministic processing complete");
-    await expect(page.getByText("1 page extracted", { exact: true })).toBeVisible();
+    await expect(page.getByText("2 pages extracted", { exact: true })).toBeVisible();
     await expect(page.getByText("1 equation candidate", { exact: true })).toBeVisible();
+    await page.getByLabel("Physical PDF page").fill("2");
+    await page.getByRole("button", { name: "Open saved page" }).click();
+    const saved = page.getByRole("article", { name: "Saved physical page" });
+    await expect(saved.getByRole("heading", { name: "Physical page 2" })).toBeVisible();
+    await expect(saved.getByLabel("Exact saved text")).toHaveValue("Saved native text <plain>.");
+    await expect(saved.getByText("Automatic layout (unreviewed)")).toBeVisible();
+    await expect(saved.getByText("Ambiguous", { exact: true })).toBeVisible();
+    await expect(saved.getByText(/Nonzero page rotation/)).toBeVisible();
+    await saved.getByLabel("Exact saved text").evaluate((element: HTMLTextAreaElement) => {
+      element.focus();
+      element.setSelectionRange(0, 12);
+    });
+    await saved.getByRole("button", { name: "Use selection in Pi draft" }).click();
+    await expect(saved.getByText("Selection copied to the Pi draft. Nothing was sent.")).toBeVisible();
     expect(requests.filter(({ url }) => url.endsWith("/processing/events"))).toHaveLength(2);
     expect(
       requests.filter(({ url }) =>

@@ -11,7 +11,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Ingestion runs a local PDF job on bytes supplied by the caller. It verifies the PDF SHA-256 and saves native extraction, including saved page text, before analyzing layout and equations. The job does not acquire a PDF, bind a citation, serve files, or start a browser or HTTP server."
+          "text": "Ingestion runs a local PDF job on bytes supplied by the caller. It verifies the PDF SHA-256 and saves native extraction, including saved page text, before analyzing layout and equations. A separate read-only `ProcessingPageReader` projects one physical page from saved, published stages, including exact native text and automatic layout if published. It does not rerun stages or read the PDF. Ingestion does not acquire the PDF, bind a citation, authorize browser access, or serve files."
         },
         {
           "type": "bullet_list",

@@ -1,6 +1,9 @@
+import { useState } from "react";
+
 import { BibliographyWorkspace } from "@projectkoios/references-workspace/console/BibliographyWorkspace";
 import { ExtractionWarningReviewWorkspace } from "@projectkoios/references-workspace/console/ExtractionWarningReviewWorkspace";
 import { HttpBibliographyProcessor } from "@projectkoios/references-workspace/console/bibliography-processing";
+import type { SelectedPassage } from "@projectkoios/references-workspace/console/passage-selection";
 import { WORKSPACE_PACKAGES } from "@projectkoios/references-workspace/console/workspace-packages";
 
 import { IngestionActivity } from "./IngestionActivity.js";
@@ -9,6 +12,7 @@ import { PiInteractionPanel } from "./PiInteractionPanel.js";
 const bibliographyProcessor = new HttpBibliographyProcessor();
 
 export function App() {
+  const [attachedPassage, setAttachedPassage] = useState<SelectedPassage | null>(null);
   return (
     <main>
       <p className="eyebrow">Project Koios</p>
@@ -26,8 +30,8 @@ export function App() {
       </details>
       <BibliographyWorkspace processor={bibliographyProcessor} />
       <ExtractionWarningReviewWorkspace />
-      <IngestionActivity />
-      <PiInteractionPanel />
+      <IngestionActivity onAttachPassage={setAttachedPassage} />
+      <PiInteractionPanel attachedPassage={attachedPassage} />
     </main>
   );
 }

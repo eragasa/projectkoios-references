@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.typescript.console.implementation`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `376a9d2ad87077d09b944399ae3aeb296d8140b73f0e2a75bf7e623f9c1d8797`
+- Source SHA-256: `0ea18a6a7d13553c55e6ac4525732736450594e5d6876dfec0efcfd51ea6c4a0`
 
 ## Package boundaries
 
@@ -25,6 +25,7 @@
 - Bibliography workspace: collect operator-asserted repository context and exact bibliography text, then display the submitted-content digest, asserted path and revision, noncanonical candidates, all identifiers considered by diagnostics, and bounded diagnostics. Do not imply repository verification or expose admission or apply controls.
 - Reader: display the selected revision and passage in the app, and offer the exact source separately for verification. Keep recorded citations separate from suggestions and missing links.
 - Ingestion activity: subscribe through the transport module for the selected binding. Display verification, extraction, and layout as separate steps. Show a page count only when the server supplies one. Lay out ambiguity and job failures separately from completed extraction.
+- Saved page viewer: load one explicitly opened physical page for the selected binding. Distinguish access denial, missing pages, and damaged artifacts without showing backend diagnostics. Render plain native text and optional automatic layout warnings; pass selections through the shared passage draft record, not through the Pi transport.
 - Pi panel: show the exact binding, source revision, and passage before submission. Display the configured model label and require separate private-text permission. Submit only bounded fields to FastAPI; do not read arbitrary PDFs, choose job paths, discover credentials, or contact a model provider directly. An unavailable service remains visibly unconfigured rather than falling back to another agent runtime.
 
 ## Development toolchain

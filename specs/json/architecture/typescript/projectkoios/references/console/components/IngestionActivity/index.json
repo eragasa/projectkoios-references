@@ -11,7 +11,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Display the latest job stage and checked page counts for the selected binding. The panel observes an independent job and does not start it or interpret raw ingestion files."
+          "text": "Display the latest job stage and checked page counts for the selected binding. The panel observes an independent job and does not start it or interpret raw ingestion files. For a separately approved binding, its saved-page viewer opens one physical page on demand and can copy selected text into a local Pi draft without sending it."
         }
       ],
       "sections": []

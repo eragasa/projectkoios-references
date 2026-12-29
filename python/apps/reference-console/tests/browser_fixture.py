@@ -94,6 +94,10 @@ def seed(*, root: Path) -> None:
         with pymupdf.open() as pdf:  # type: ignore[no-untyped-call]
             page = pdf.new_page(width=240, height=100)
             page.insert_text((70, 50), f"E = m c^2    ({number})", fontsize=12)
+            if collection == "browser-in":
+                rotated = pdf.new_page(width=300, height=100)
+                rotated.insert_text((40, 50), "Saved native text <plain>.")
+                rotated.set_rotation(90)
             content = pdf.tobytes()
         receipt = receiver.receive(
             request=ReceivePdfRequest(declared_byte_size=len(content)),

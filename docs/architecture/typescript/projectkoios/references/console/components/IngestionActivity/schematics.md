@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.typescript.console.components.ingestion-activity.schematics`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `dac8df05c35ec1dfd04ef64f2ff67c387ad96ec8aa8cf31750bff1bc7f7ed13e`
+- Source SHA-256: `647ebefeeb6e60506f261f036fd00a481d825908aa337e81e1bad1162e3b0db3`
 
 ## Follow one job
 
@@ -20,7 +20,11 @@ flowchart LR
     Snapshot --> Display[Show stage and known counts]
     Subscribe --> Disconnect[Show reconnecting]
     Disconnect --> Subscribe
-    Binding --> Change[Close old subscription when selection changes]
+    Binding --> Change[Close old subscription and page read when selection changes]
+    Binding --> Page[Open a physical page explicitly]
+    Page --> Reader[Gated saved-page GET]
+    Reader --> Text[Exact native text and optional layout warnings]
+    Text -->|Explicit local selection| Draft[Pi draft without transmission permission]
 ```
 
 ## Read next

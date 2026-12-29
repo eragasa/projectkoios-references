@@ -66,7 +66,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Planned, not served: read one physical page of saved native text and layout warnings. Review the saved-artifact contract and separate per-binding permission before exposing content; keep the default counts only. The status refactor does not add a route or change a saved processing record."
+          "text": "GET `/api/reader/bindings/{binding_id}/pages/{page_number}` reads one one-based physical page only for explicitly allowlisted, current collection bindings. It invokes the read-only Ingestion `ProcessingPageReader` and returns no-store JSON with the binding, physical page number, optional printed label, extraction revision, exact native text, and optional automatic unreviewed layout warnings. Missing pages return 404; invalid saved artifacts return 502. Responses carry no source PDF, raw PDF digest, path, geometry, or raw analyzer record. An empty serve-time allowlist preserves the counts-only default; permission to view a page does not permit sending it to Pi."
         },
         {
           "type": "paragraph",

@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.ingestion.processing.implementation`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `eb4462bbb59f094bc05508068872e17235c0c9181e27fa2aadc7195122756144`
+- Source SHA-256: `2c912dca6c7d85f6e0a0a6a61114bdd7921bfdf2be86fc9353f9ba7d58c2b0c9`
 
 ## Workspace and status
 
@@ -17,6 +17,7 @@
 - The PDF SHA-256 and processing profile jointly identify a job. The local store takes a nonblocking lock per job and publishes a bounded status snapshot by atomic replacement. Counts advance only after the corresponding files have been saved.
 - Reading status never starts work. The snapshot reports the last saved stage, time, and checked counts, not worker liveness or file admission. Reusing a completed run rechecks the supplied PDF identity; it does not revalidate saved artifacts for reading.
 - A failed or interrupted job preserves earlier outputs. There is no automatic retry, restart, or deletion. Any partial files from the current stage are not reported as a completed stage, and no PDF copy is written into the job directory.
+- `LocalProcessingStatusStore.read_page` exposes the read-only `ProcessingPageReader` port from `processing_page.py`. It uses the published extraction count to bound the one-based physical page, replays the canonical extraction record and its source and manifest identity, and checks the requested text file byte-for-byte against that page's owner serialization. Layout is read only after the layout stage was published. The reader validates its canonical representation, processor, identities, and correlation with saved extraction, then projects classification and warnings only. These checks validate consistency of owner-managed artifacts; the workspace is not an untrusted source or an authenticated archive. Neither the stored format nor the status lifecycle changes.
 
 ## Related views
 
