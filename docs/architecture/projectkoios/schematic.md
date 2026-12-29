@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.python.namespace.schematic`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `9f9a7995f1f9a2b0a53166029911ae53eba8efe9fc6101b1e06ce8030915bdac`
+- Source SHA-256: `8717a7561d33b884179735b67d7bc9ad14418147a66b1c93ab4e53181ff521bc`
 
 ## Shared source, distinct wheels
 
@@ -17,8 +17,11 @@
 flowchart TD
     N[Shared projectkoios source root] --> R[projectkoios.references]
     N --> H[projectkoios.rendering]
+    N --> P[projectkoios.integration.pybtex]
     R --> RW[References wheel]
     H --> HW[Rendering wheel]
+    P --> PW[Pybtex integration wheel]
+    PW --> PB[Pybtex dependency]
     RW --> B[Exact Project Koios base dependency]
     HW --> B
 ```

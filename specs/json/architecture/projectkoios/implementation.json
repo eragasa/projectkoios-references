@@ -16,7 +16,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Namespace discovery is configured independently in the root [References pyproject.toml](../../../pyproject.toml) and the [Rendering recipe](../../../python/distributions/rendering/pyproject.toml). Importing the namespace grants no reference, citation, semantic, scientific, rights, presentation-use, or publication authority."
+          "text": "Namespace discovery is configured independently in the root [References pyproject.toml](../../../pyproject.toml) and in the [Rendering](../../../python/distributions/rendering/pyproject.toml) and [Pybtex integration](../../../python/distributions/pybtex/pyproject.toml) recipes. The leaf recipes share build tooling, not installed files. Importing the namespace grants no reference, citation, semantic, scientific, rights, presentation-use, or publication authority."
         },
         {
           "type": "bullet_list",

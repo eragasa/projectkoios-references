@@ -12,7 +12,7 @@
         {
           "type": "diagram",
           "notation": "mermaid",
-          "source": "flowchart TD\n    N[Shared projectkoios source root] --> R[projectkoios.references]\n    N --> H[projectkoios.rendering]\n    R --> RW[References wheel]\n    H --> HW[Rendering wheel]\n    RW --> B[Exact Project Koios base dependency]\n    HW --> B"
+          "source": "flowchart TD\n    N[Shared projectkoios source root] --> R[projectkoios.references]\n    N --> H[projectkoios.rendering]\n    N --> P[projectkoios.integration.pybtex]\n    R --> RW[References wheel]\n    H --> HW[Rendering wheel]\n    P --> PW[Pybtex integration wheel]\n    PW --> PB[Pybtex dependency]\n    RW --> B[Exact Project Koios base dependency]\n    HW --> B"
         },
         {
           "type": "bullet_list",

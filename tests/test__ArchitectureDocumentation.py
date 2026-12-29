@@ -264,6 +264,7 @@ PACKAGE_DIRECTORIES = {
     ARCHITECTURE / "projectkoios",
     ARCHITECTURE / "projectkoios" / "references",
 }
+PYBTEX_ARCHITECTURE: Path = ARCHITECTURE / "projectkoios/integration/pybtex"
 RENDERING_PACKAGE_DIRECTORY = ARCHITECTURE / "projectkoios" / "rendering"
 RENDERING_HTML_DIRECTORY = RENDERING_PACKAGE_DIRECTORY / "html"
 RENDERING_CLASS_DIRECTORY = RENDERING_HTML_DIRECTORY / "HtmlDocumentRenderer"
@@ -413,6 +414,7 @@ def _expected_documents() -> set[Path]:
         for name in names
     )
     for directory in (
+        PYBTEX_ARCHITECTURE,
         RENDERING_PACKAGE_DIRECTORY,
         RENDERING_HTML_DIRECTORY,
     ):
@@ -694,6 +696,7 @@ def test__architecture_docs__cover_exact_touched_vertical_slices() -> None:
             *PACKAGE_DIRECTORIES,
             *MODULE_DIRECTORIES.values(),
             *FILE_MODULE_DIRECTORIES.values(),
+            PYBTEX_ARCHITECTURE,
             RENDERING_PACKAGE_DIRECTORY,
             RENDERING_HTML_DIRECTORY,
         )

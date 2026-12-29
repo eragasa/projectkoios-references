@@ -23,3 +23,7 @@ Authoritative semantic `Bibliography` values and `BibliographyRenderer` belong
 to the Project Koios document model. Consumers map parsed integration values
 into their own authoritative records. This package grants no reference
 acceptance, ingestion review, or publication authority.
+
+- [Architecture](../../../docs/architecture/projectkoios/integration/pybtex/index.md)
+- [Developer guide](docs/developer/index.md)
+- [User guide](docs/userguide/index.md)

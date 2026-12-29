@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.python.namespace.implementation`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `09a5ac3b3b803f7c1c3082fc0456da0d684037b44d503f12e10e26480df33202`
+- Source SHA-256: `97e2a041190fd25ebec391f294bc66e1dd10dcbd562fa821d4222661a9825891`
 
 ## Namespace discovery
 
@@ -26,7 +26,7 @@ sequenceDiagram
     H-->>C: escaped presentation adapters
 ```
 
-Namespace discovery is configured independently in the root [References pyproject.toml](../../../pyproject.toml) and the [Rendering recipe](../../../python/distributions/rendering/pyproject.toml). Importing the namespace grants no reference, citation, semantic, scientific, rights, presentation-use, or publication authority.
+Namespace discovery is configured independently in the root [References pyproject.toml](../../../pyproject.toml) and in the [Rendering](../../../python/distributions/rendering/pyproject.toml) and [Pybtex integration](../../../python/distributions/pybtex/pyproject.toml) recipes. The leaf recipes share build tooling, not installed files. Importing the namespace grants no reference, citation, semantic, scientific, rights, presentation-use, or publication authority.
 
 - [Namespace index](index.md)
 - [Schematic](schematic.md)

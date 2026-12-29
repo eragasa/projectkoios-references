@@ -15,12 +15,11 @@ dependencies = [
 
 [build-system]
 requires = ["setuptools>=61.0.0"]
-build-backend = "setuptools.build_meta"
+build-backend = "_build_backend"
+backend-path = ["."]
 
-[tool.setuptools.packages.find]
-where = ["src"]
-include = ["projectkoios.integration.pybtex*"]
-namespaces = true
+[tool.koios-owned-source]
+namespace = "projectkoios.integration.pybtex"
 
 [tool.setuptools.package-data]
 "projectkoios.integration.pybtex" = ["py.typed"]
@@ -47,7 +46,7 @@ quote-style = "double"
 indent-style = "space"
 
 [tool.mypy]
-mypy_path = "src"
+mypy_path = "../../../src/python"
 namespace_packages = true
 explicit_package_bases = true
 strict = true

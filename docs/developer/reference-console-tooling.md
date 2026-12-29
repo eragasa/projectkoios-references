@@ -16,7 +16,7 @@ reference acceptance, publication, or transmission of private documents.
 | Ingestion | `packages/ingestion/` | Deterministic PDF processing and saved status contracts |
 | Search | `packages/search/` | Indexing, ranking, and retrieval |
 | Rendering | `src/python/projectkoios/rendering/` (build: `python/distributions/rendering/`) | Escaped deterministic HTML rendering |
-| Pybtex integration | `packages/projectkoios-integration-pybtex/python/` | Bounded third-party parsing and serialization without References authority |
+| Pybtex integration | `src/python/projectkoios/integration/pybtex/` (build: `python/distributions/pybtex/`) | Bounded third-party parsing and serialization without References authority |
 | Shared browser library | `typescript/src/projectkoios/references/console/` | Browser-facing reusable values and bounded HTTP projections |
 | Pi server declarations | `typescript/server/` | Typed Pi tools over explicit owner-provided ports; never bundled into the browser |
 | Browser application | `typescript/apps/reference-console/` | Private React composition and Vite build |

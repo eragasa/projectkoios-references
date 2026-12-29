@@ -218,6 +218,14 @@ for package, roots in workspace_roots.items():
     assert actual == roots, (package, actual)
     assert typed_markers[package] <= files, (package, typed_markers[package])
 
+pybtex_files: set[str] = package_files(
+    value=distribution("projectkoios-integration-pybtex")
+)
+assert all(
+    path.startswith("projectkoios/integration/pybtex/")
+    for path in pybtex_files
+), pybtex_files
+
 sdk_files = package_files(value=distribution("projectkoios-workflow-sdk"))
 assert "projectkoios/petrinet/cpn/py.typed" in sdk_files
 assert "projectkoios/workflow/sdk/py.typed" in sdk_files

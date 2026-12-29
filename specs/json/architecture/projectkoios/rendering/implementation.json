@@ -19,7 +19,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The language-first source root is [src/python/projectkoios/rendering](repo:rendering-src/__init__.py). The separate build recipe at `python/distributions/rendering/` maps only the owned namespace with Setuptools. Its source-archive hook copies only that source and the recipe into a disposable tree so an unpacked archive builds without the checkout. The editable build maps the live namespace rather than adding the shared source root to the import path. The lock changes only the member path. The package version, imports, and Python dependencies are unchanged by the move."
+          "text": "The language-first source root is [src/python/projectkoios/rendering](repo:rendering-src/__init__.py). The separate build recipe at `python/distributions/rendering/` maps only the owned namespace with Setuptools. The shared `python/distributions/_owned_namespace_build.py` bridge stages only that source and the recipe in a disposable tree so an unpacked archive builds without the checkout. The editable build maps the live namespace rather than adding the shared source root to the import path. The lock changes only the member path. The package version, imports, and Python dependencies are unchanged by the move."
         },
         {
           "type": "diagram",
