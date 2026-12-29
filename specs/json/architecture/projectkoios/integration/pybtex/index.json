@@ -1,0 +1,28 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.python.integration.pybtex",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Pybtex integration architecture",
+  "sections": [
+    {
+      "title": "Authority",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The separately installed `projectkoios-integration-pybtex` wheel owns the bounded workspace integration with Pybtex. It returns immutable parsed transfer values, not Project Koios semantic Bibliography records, and grants no domain acceptance or publication authority. Consumer packages own their domain mappings."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Implementation](implementation.md)",
+            "[Schematic](schematic.md)",
+            "[Projectkoios namespace](../../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

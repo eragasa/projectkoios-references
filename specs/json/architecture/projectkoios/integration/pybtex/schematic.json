@@ -1,0 +1,28 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.python.integration.pybtex.schematic",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Pybtex integration schematic",
+  "sections": [
+    {
+      "title": "Transfer boundary",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    File[Explicit input file] --> Reader[PybtexReader]\n    Reader --> Parser[PybtexParser]\n    Input[BibTeX text] --> Parser\n    Parser --> Parsed[ParsedBibliography]\n    Parsed --> Renderer[PybtexRenderer]\n    Renderer --> Text[Rendered BibTeX]\n    Renderer --> Writer[PybtexWriter]\n    Writer --> Output[Explicit destination]\n    Parsed --> Consumer[Owner-defined downstream mapping]"
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Package index](index.md)",
+            "[Implementation](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

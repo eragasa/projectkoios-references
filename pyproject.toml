@@ -30,7 +30,7 @@ members = [
     "packages/ingestion",
     "packages/search",
     "python/distributions/rendering",
-    "packages/projectkoios-integration-pybtex/python",
+    "python/distributions/pybtex",
 ]
 
 [tool.setuptools.packages.find]
@@ -73,7 +73,7 @@ target-version = "py314"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.mypy]
-mypy_path = "src/python:experimental/references_workflow/python/src:packages/projectkoios-integration-pybtex/python/src"
+mypy_path = "src/python:experimental/references_workflow/python/src"
 namespace_packages = true
 explicit_package_bases = true
 strict = true

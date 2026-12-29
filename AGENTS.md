@@ -11,9 +11,9 @@ This workspace brings together five distinct implementation packages:
   presentation adapters for semantic documents consumed by WWW and console
   surfaces. Apply the member instructions in `python/distributions/rendering`
   when changing that source or its build recipe.
-- `packages/projectkoios-integration-pybtex/python` owns bounded Pybtex transfer
+- `src/python/projectkoios/integration/pybtex` owns bounded Pybtex transfer
   services and no References, Ingestion, Search, Rendering, or document-model
-  authority.
+  authority. Apply the member instructions in `python/distributions/pybtex`.
 
 Co-location does not change the authority of a record or permit dependency
 cycles. Keep separate wheels and one root workspace lock. Apply member rules

@@ -17,6 +17,9 @@ requires = ["setuptools>=61.0.0"]
 build-backend = "_build_backend"
 backend-path = ["."]
 
+[tool.koios-owned-source]
+namespace = "projectkoios.rendering"
+
 [tool.setuptools.package-data]
 "projectkoios.rendering" = ["py.typed"]
 

@@ -47,15 +47,18 @@ done
   source_dir=../../../src/python/projectkoios/rendering
   "$python" -m ruff check . "$source_dir"
   "$python" -m ruff format --check . "$source_dir"
-  "$python" -m mypy "$source_dir" tests
+  MYPYPATH=.. "$python" -m mypy "$source_dir" tests \
+    ../_owned_namespace_build.py _build_backend.py setup.py
   "$python" -m pytest -q
 )
 
 (
-  cd packages/projectkoios-integration-pybtex/python
-  "$python" -m ruff check .
-  "$python" -m ruff format --check .
-  "$python" -m mypy src
+  cd python/distributions/pybtex
+  source_dir=../../../src/python/projectkoios/integration/pybtex
+  "$python" -m ruff check . "$source_dir"
+  "$python" -m ruff format --check . "$source_dir"
+  MYPYPATH=.. "$python" -m mypy "$source_dir" tests \
+    ../_owned_namespace_build.py _build_backend.py setup.py
   "$python" -m pytest -q
 )
 

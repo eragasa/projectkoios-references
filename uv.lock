@@ -1056,7 +1056,7 @@ provides-extras = ["pdf", "mathml", "dev", "mongodb", "layout-detector", "workfl
 [[package]]
 name = "projectkoios-integration-pybtex"
 version = "0.0.0"
-source = { editable = "packages/projectkoios-integration-pybtex/python" }
+source = { editable = "python/distributions/pybtex" }
 dependencies = [
     { name = "projectkoios" },
     { name = "pybtex" },
@@ -1111,7 +1111,7 @@ reference-console = [
 requires-dist = [
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.13" },
     { name = "projectkoios", git = "https://github.com/eragasa/projectkoios.git?rev=e04fd9a715f3cd8546186fec7fb07bbda41238b1" },
-    { name = "projectkoios-integration-pybtex", editable = "packages/projectkoios-integration-pybtex/python" },
+    { name = "projectkoios-integration-pybtex", editable = "python/distributions/pybtex" },
     { name = "projectkoios-workflow", marker = "extra == 'workflow-consumer-acceptance'", git = "https://github.com/eragasa/projectkoios-workflow.git?rev=d4d9739a4c38f3516cbf616c8c671638e99e78cd" },
     { name = "projectkoios-workflow-sdk", marker = "extra == 'workflow-consumer-acceptance'", git = "https://github.com/eragasa/projectkoios-workflow.git?subdirectory=python&rev=d4d9739a4c38f3516cbf616c8c671638e99e78cd" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },

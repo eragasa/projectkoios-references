@@ -22,7 +22,6 @@ export const WORKSPACE_PACKAGES = Object.freeze([
   {
     distribution: "projectkoios-integration-pybtex",
     namespace: "projectkoios.integration.pybtex",
-    sourceRoot:
-      "packages/projectkoios-integration-pybtex/python/src/projectkoios/integration/pybtex",
+    sourceRoot: "src/python/projectkoios/integration/pybtex",
   },
 ] as const);
