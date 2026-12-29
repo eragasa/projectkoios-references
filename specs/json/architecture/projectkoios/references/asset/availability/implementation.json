@@ -1,0 +1,34 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.asset.availability.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "SourceAsset availability encoding and validation",
+  "sections": [
+    {
+      "title": "Two encodings of the observation",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    V[Validated fields and fixed contract metadata] --> P[Compact sorted UTF-8 JSON without ID]\n    P --> H[SHA-256 with observation ID prefix]\n    V --> W[Indented sorted UTF-8 JSON with final LF]\n    H --> W"
+        },
+        {
+          "type": "paragraph",
+          "text": "The constructor checks the two allowed status and basis pairs, content identity, Gregorian UTC time, and opaque IDs without normalization. The parser bounds input before decoding and rejects duplicate names before they can overwrite a field. It reconstructs the record from the seven caller fields, then compares the full serialization to the input. This comparison also checks the supplied ID, contract version and limitation order."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Implementation](../../../../../../src/python/projectkoios/references/asset/availability/observation.py)",
+            "[Record tests](../../../../../../tests/package/projectkoios/references/asset/availability/test__SourceAssetAvailabilityObservation.py)",
+            "[Independent observation oracles](../../../../../contracts/evidence/bibliography-entry-source-asset-link-0.1.0-oracles.json)",
+            "[Package index](index.md) and [schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

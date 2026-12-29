@@ -1,0 +1,30 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.asset.availability",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "SourceAsset availability evidence",
+  "sections": [
+    {
+      "title": "Responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`projectkoios.references.asset.availability` represents a producer's report about one digest and byte count in one scope at one instant. The package validates and serializes that report. It does not inspect source material, query Applications, record a bibliography link or implement storage."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[SourceAssetAvailabilityObservation](SourceAssetAvailabilityObservation/index.md)",
+            "[Schematic](schematic.md)",
+            "[Implementation and tests](implementation.md)",
+            "[Accepted observation contract](../../../../../contracts/source-asset-availability-observation.md)",
+            "[References](../../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

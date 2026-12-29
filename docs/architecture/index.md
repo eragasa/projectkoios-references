@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.index`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `6c37d644dc2a85230cd58b0d977ae206871b79c562097fd3b5880cd190888ea8`
+- Source SHA-256: `38e9b16691174c9a9996526d265f0586c9128ebd69d996fa865d56c037614aad`
 
 ## Coverage
 
@@ -27,6 +27,7 @@ The packaged `scripts` package remains outside the migrated slice.
 
 - [`projectkoios.rendering.html`](projectkoios/rendering/html/index.md)
 - [`projectkoios.references.asset.application`](projectkoios/references/asset/application/index.md)
+- [`projectkoios.references.asset.availability`](projectkoios/references/asset/availability/index.md)
 - [`projectkoios.references.citations`](projectkoios/references/citations/index.md)
 - [`projectkoios.references.bibliography`](projectkoios/references/bibliography/index.md)
 - [`projectkoios.references.citation.resolution`](projectkoios/references/citation/resolution/index.md)
