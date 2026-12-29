@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+
+import type { SelectedPassage } from "@projectkoios/references-workspace/console/passage-selection";
 
 import {
   followProcessing,
@@ -6,6 +8,8 @@ import {
   type BindingChoice,
   type ProcessingStatus,
 } from "@projectkoios/references-workspace/console/processing-transport";
+
+import { SavedPageViewer } from "./SavedPageViewer.js";
 
 const stages = {
   verifying_source: "Verifying PDF",
@@ -46,7 +50,9 @@ function ActivityForBinding({ bindingId }: { readonly bindingId: string }) {
   );
 }
 
-export function IngestionActivity() {
+export function IngestionActivity({ onAttachPassage }: {
+  readonly onAttachPassage?: (passage: SelectedPassage) => void;
+} = {}) {
   const [choices, setChoices] = useState<readonly BindingChoice[] | null | undefined>(undefined);
   const [selected, setSelected] = useState("");
   useEffect(() => {
@@ -70,7 +76,12 @@ export function IngestionActivity() {
             <option value="">Choose a bound reference</option>
             {choices.map(({ bindingId, label }) => <option key={bindingId} value={bindingId}>{label}</option>)}
           </select>
-          {selected ? <ActivityForBinding key={selected} bindingId={selected} /> : null}
+          {selected ? (
+            <Fragment key={selected}>
+              <ActivityForBinding bindingId={selected} />
+              <SavedPageViewer bindingId={selected} onAttachPassage={onAttachPassage} />
+            </Fragment>
+          ) : null}
         </>
       ) : null}
     </section>

@@ -107,6 +107,38 @@ test("requires fresh permission after the attached passage changes", async () =>
   expect(send).toBeDisabled();
 });
 
+test("copies the exact saved-page selection into a draft without reusing permission", async () => {
+  const submit = vi.fn();
+  const client: PiInteractionClient = {
+    loadConfiguration: () => Promise.resolve({
+      available: true,
+      modelLabel: "approved-local/model",
+      privateSourceTextAllowed: true,
+    }),
+    submit,
+    loadStatus: vi.fn(),
+  };
+  const loadBindings = () => Promise.resolve([{ bindingId, label: "Example" }]);
+  const user = userEvent.setup();
+  const view = render(<PiInteractionPanel client={client} loadBindings={loadBindings} />);
+  const permission = await screen.findByRole("checkbox", { name: /permit the configured model/i });
+  await user.click(permission);
+  await user.type(screen.getByRole("textbox", { name: "Question or permitted action" }), "Explain it.");
+
+  view.rerender(<PiInteractionPanel client={client} loadBindings={loadBindings} attachedPassage={{
+    bindingId,
+    sourceRevision: "manifest:reader-fixture",
+    passage: " Exact selected text. ",
+  }} />);
+
+  expect(screen.getByRole("combobox", { name: "Reference" })).toHaveValue(bindingId);
+  expect(screen.getByRole("textbox", { name: "Selected source revision" })).toHaveValue("manifest:reader-fixture");
+  expect(screen.getByRole("textbox", { name: "Selected passage" })).toHaveValue(" Exact selected text. ");
+  expect(permission).not.toBeChecked();
+  expect(screen.getByRole("button", { name: "Send to Pi" })).toBeDisabled();
+  expect(submit).not.toHaveBeenCalled();
+});
+
 test("blocks passage submission when the configured model lacks permission", async () => {
   const submit = vi.fn();
   const client: PiInteractionClient = {

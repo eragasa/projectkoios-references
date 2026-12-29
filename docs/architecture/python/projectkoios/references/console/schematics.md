@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.python.console.schematic`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `c5d05f6c33256f883916b73c2aaf964065a2edd368e8627fe6e0bd80451e2b37`
+- Source SHA-256: `fbfb723e91ef9c9328fa7434a79c33122b51a8045ba150d938a915ef72729b37`
 
 ## From PDF receipt to browser updates
 
@@ -28,7 +28,11 @@ flowchart LR
     Store --> Read
     Read --> Local[Local FastAPI]
     Status --> Local
-    Local -->|GET and server-sent events| Web[Browser]
+    Work --> Artifacts[Published native text and layout]
+    Artifacts --> PageReader[Ingestion page reader]
+    PageReader --> Local
+    Allowlist[Explicit page-view binding allowlist] --> Local
+    Local -->|Server-sent status and gated page GET| Web[Browser]
     Read -.-> API[Future API adapter]
     Status -.-> API
 ```

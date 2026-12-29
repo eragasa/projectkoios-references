@@ -1,18 +1,16 @@
+import { MAX_PASSAGE_LENGTH, MAX_SOURCE_REVISION_LENGTH, type SelectedPassage } from "./passage-selection.js";
+import { EXACT_BINDING_ID } from "./reader-binding.js";
+
+export type { SelectedPassage } from "./passage-selection.js";
+
 const piConfigurationPath = "/api/pi";
 const piRequestsPath = "/api/pi/requests";
-const exactBinding = /^reference-document-binding:sha256:[0-9a-f]{64}$/;
 const acceptedRequest = /^pi-request:[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 
 export interface PiConfiguration {
   readonly available: boolean;
   readonly modelLabel: string | null;
   readonly privateSourceTextAllowed: boolean;
-}
-
-export interface SelectedPassage {
-  readonly bindingId: string;
-  readonly sourceRevision: string;
-  readonly passage: string;
 }
 
 export interface PiInteractionRequest {
@@ -110,18 +108,18 @@ function decodeStatus(value: unknown): PiInteractionStatus {
 }
 
 function exactUtf8(value: string): boolean {
-  return new TextDecoder("utf-8", { fatal: true }).decode(new TextEncoder().encode(value)) === value;
+  return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(new TextEncoder().encode(value)) === value;
 }
 
 function validateRequest(request: PiInteractionRequest): void {
   const { question, selectedPassage } = request;
   if (
     request.sharePrivateSourceText !== true ||
-    !exactBinding.test(selectedPassage.bindingId) ||
+    !EXACT_BINDING_ID.test(selectedPassage.bindingId) ||
     selectedPassage.sourceRevision.length < 1 ||
-    selectedPassage.sourceRevision.length > 512 ||
+    selectedPassage.sourceRevision.length > MAX_SOURCE_REVISION_LENGTH ||
     selectedPassage.passage.length < 1 ||
-    selectedPassage.passage.length > 20_000 ||
+    selectedPassage.passage.length > MAX_PASSAGE_LENGTH ||
     question.length < 1 ||
     question.length > 4_000 ||
     !exactUtf8(selectedPassage.sourceRevision) ||

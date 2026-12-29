@@ -113,6 +113,13 @@ class TestPdfProcessingWorkflow:
         assert "(513)" in last_page.read_text(encoding="utf-8")
         assert len(list((artifacts / "layout").glob("*.json"))) == 513
         assert not (artifacts / "equations").exists()
+        saved_page = statuses.read_page(
+            pdf_sha256=digest,
+            page_number=513,
+        )
+        assert "(513)" in saved_page.text
+        assert saved_page.layout is not None
+        assert saved_page.layout.review_status == "automatic_unreviewed"
 
     def test__read__rejects_damaged_status(self, *, tmp_path: Path) -> None:
         """Never turn damaged status into a successful or absent job.

@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.python.console.implementation`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `9d8735fdc7a38bdf2c1ecd86dc759fb524a9ea93762ec35aa6d23b5ba12a04de`
+- Source SHA-256: `cf2324d6b90366ea4d08d70d08e20af62199b8795ecf625ef8fd45a27626044d`
 
 ## Code placement
 
@@ -42,7 +42,7 @@ GET `/api/reader/bindings/{binding_id}/processing` and `/api/reader/bindings/{bi
 
 GET `/api/pi` returns either an unavailable configuration or the facade's model label and private-source-text policy. POST `/api/pi/requests` sanitizes invalid input and hands the bounded request to `PiInteraction`, which verifies exact collection membership, requires both backend policy and explicit operator permission, and returns only an accepted request ID. GET `/api/pi/requests/{request_id}` returns standardized accepted, running, complete, or failed state and a bounded response only after completion. Missing services and unexpected backend failures return sanitized 503 responses; private text is never reflected in an error. When configured, Python manages the compiled Node sidecar over bounded JSON-lines pipes. Sidecar processing tool calls launch the existing exact-binding process command as a detached worker and return accepted or already-complete without exposing a workflow route to the browser.
 
-Planned, not served: read one physical page of saved native text and layout warnings. Review the saved-artifact contract and separate per-binding permission before exposing content; keep the default counts only. The status refactor does not add a route or change a saved processing record.
+GET `/api/reader/bindings/{binding_id}/pages/{page_number}` reads one one-based physical page only for explicitly allowlisted, current collection bindings. It invokes the read-only Ingestion `ProcessingPageReader` and returns no-store JSON with the binding, physical page number, optional printed label, extraction revision, exact native text, and optional automatic unreviewed layout warnings. Missing pages return 404; invalid saved artifacts return 502. Responses carry no source PDF, raw PDF digest, path, geometry, or raw analyzer record. An empty serve-time allowlist preserves the counts-only default; permission to view a page does not permit sending it to Pi.
 
 Do not use the API repository's `/transcript-processing` queue, short document IDs, or configuration. API can later call the same reader and job status services with its own route and permission rules.
 

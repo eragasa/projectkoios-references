@@ -95,4 +95,21 @@ terminal to stop serving the site, not the independent processing terminal.
 An ambiguous page was analyzed but does not have a reliable automatic reading
 order. A complete job here means that deterministic extraction, layout and
 equation detection finished. It does not produce a clean transcript or a
-review decision. PDF and artifact viewing and Pi are not wired in yet.
+review decision. The console does not serve PDFs.
+
+## Open saved native text
+
+The console shows counts only by default. To permit local viewing for an exact
+binding in the served collection, append `--page-view-binding "$BINDING_ID"`
+to the `serve` command. Repeat the flag for each separately approved binding.
+
+Under **Ingestion activity**, choose the reference, enter the one-based physical
+PDF page (not its printed label), and select **Open saved page**. The viewer
+shows saved native text and any published automatic layout warnings. It does
+not rerun processing. Published text remains available even if a later stage
+fails.
+
+When Pi is configured, select text in **Exact saved text** and use **Use
+selection in Pi draft**. This copies the selection, binding, and revision but
+sends nothing. Review the draft and grant fresh permission before submitting
+private text. The page-view flag does not configure Pi or authorize a provider.

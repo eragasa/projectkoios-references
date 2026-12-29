@@ -27,6 +27,9 @@ from projectkoios.references.bibliography.processing import (
 from projectkoios.references.document.reference.bibliography.metadata.bibtex import (  # noqa: E501
     BibtexReferenceDisplayMetadataBuilder,
 )
+from projectkoios.references.document.reference.collections.errors import (
+    UnknownReference,
+)
 from projectkoios.references.document.reference.constants import MAX_PDF_BYTES
 from projectkoios.references.document.reference.documents.receipt.action import (  # noqa: E501
     ReceivePdf,
@@ -89,6 +92,12 @@ def main() -> int:
     serve.add_argument("--pi-node", type=Path)
     serve.add_argument("--pi-sidecar-script", type=Path)
     serve.add_argument("--pi-sidecar-config", type=Path)
+    serve.add_argument(
+        "--page-view-binding",
+        action="append",
+        default=[],
+        help="exact binding allowed to expose saved page text; repeatable",
+    )
     process = commands.add_parser(
         "process", help="process an existing exact binding"
     )
@@ -174,6 +183,16 @@ def main() -> int:
         collection_id=collection, repository=repository, objects=objects
     )
     if args.command == "serve":
+        page_view_bindings = frozenset(args.page_view_binding)
+        try:
+            for binding_id in page_view_bindings:
+                reader.resolve_binding(binding_id=binding_id)
+        except UnknownReference, ValueError:
+            parser.error(
+                "--page-view-binding must name an exact binding in the "
+                "configured collection"
+            )
+
         import uvicorn
         from reference_console.http import create_app
         from reference_console.pi_interaction import PiInteraction
@@ -259,6 +278,8 @@ def main() -> int:
                 web_dist=args.web_dist,
                 bibliography_processor=ReferencesBibliographyProcessor(),
                 pi_interaction=pi_interaction,
+                page_reader=statuses,
+                page_view_bindings=page_view_bindings,
             ),
             host="127.0.0.1",
             port=args.port,

@@ -21,7 +21,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The [overview](index.md) describes the boundary, and the [implementation](implementation.md) describes how status and files are retained."
+          "text": "Saved-page read: exact PDF identity and one-based page number → published extraction count → replay extraction index and compare that page's saved bytes → validate layout only if published → return text and optional automatic warnings. A failed equations stage does not revoke the published extraction or layout. See the [overview](index.md) and [implementation](implementation.md)."
         }
       ],
       "sections": []

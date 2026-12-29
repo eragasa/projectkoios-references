@@ -43,6 +43,12 @@ from projectkoios.ingestion.pdf.artifacts import (
 from projectkoios.ingestion.pdf.extraction.contracts import (
     PdfExtractionConfiguration,
 )
+from projectkoios.ingestion.processing_page import (
+    ProcessingPage,
+    ProcessingPageNotFoundError,
+    layout_page_artifact_name,
+    read_saved_processing_page,
+)
 
 _HEX = re.compile(r"[0-9a-f]{64}")
 _SNAPSHOT_LIMIT = 4_096
@@ -246,6 +252,21 @@ class LocalProcessingStatusStore:
             ) from error
         return result
 
+    def read_page(self, *, pdf_sha256: str, page_number: int) -> ProcessingPage:
+        """Read one validated saved page without starting processing."""
+        status = self.read(pdf_sha256=pdf_sha256)
+        if status is None or status.extracted_pages is None:
+            raise ProcessingPageNotFoundError(
+                "saved processing page is unavailable"
+            )
+        return read_saved_processing_page(
+            directory=self._directory(pdf_sha256=pdf_sha256),
+            pdf_sha256=pdf_sha256,
+            page_number=page_number,
+            extracted_pages=status.extracted_pages,
+            layout_published=status.layout_pages is not None,
+        )
+
     def write(self, *, pdf_sha256: str, status: ProcessingJobStatus) -> None:
         """Atomically replace the latest complete validated status."""
         if type(status) is not ProcessingJobStatus:
@@ -382,7 +403,9 @@ class PdfProcessingWorkflow:
                 _write_file(
                     path=(
                         layout_directory
-                        / f"page-{page.page_index + 1:04d}.json"
+                        / layout_page_artifact_name(
+                            page_number=page.page_index + 1
+                        )
                     ),
                     data=CanonicalJsonSerializer.serialize_text(page).encode(),
                 )

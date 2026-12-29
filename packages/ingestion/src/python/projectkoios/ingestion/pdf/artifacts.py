@@ -380,6 +380,31 @@ def prepare_pdf_bytes_extraction(
     return source, configuration
 
 
+def extraction_page_text(*, page: ExtractedPage) -> str:
+    """Return the exact native text projection for one extracted page."""
+    if not isinstance(page, ExtractedPage):
+        raise TypeError("page must be an ExtractedPage")
+    return _raw_page_text(page)
+
+
+def build_pdf_extraction_page_artifact(
+    *,
+    page: ExtractedPage,
+    artifact_limits: PdfExtractionArtifactLimits | None = None,
+) -> PdfExtractionArtifactPayload:
+    """Build the canonical saved text artifact for one physical page."""
+    if not isinstance(page, ExtractedPage):
+        raise TypeError("page must be an ExtractedPage")
+    limits = (
+        PdfExtractionArtifactLimits()
+        if artifact_limits is None
+        else artifact_limits
+    )
+    if not isinstance(limits, PdfExtractionArtifactLimits):
+        raise TypeError("artifact_limits must be PdfExtractionArtifactLimits")
+    return _page_artifact(page=page, limits=limits)
+
+
 def build_pdf_extraction_artifacts(
     result: ExtractionResult,
     *,
@@ -630,41 +655,49 @@ def _artifact_payloads(
     ]
     total_bytes = len(raw_extraction)
     for page in result.document.pages:
-        header = (
-            f"<!-- pdf-page: {page.page_index + 1}; printed-page: "
-            f"{page.printed_page_label or 'unknown'} -->\n\n"
-        )
-        try:
-            page_content = (header + _raw_page_text(page) + "\n").encode(
-                "utf-8", errors="strict"
-            )
-        except UnicodeError as error:
-            raise PdfExtractionArtifactValidationError(
-                "raw page text contains invalid Unicode"
-            ) from error
-        if len(page_content) > limits.max_page_text_bytes:
-            raise PdfExtractionArtifactLimitError(
-                "raw page text exceeds max_page_text_bytes"
-            )
-        total_bytes += len(page_content)
+        artifact = _page_artifact(page=page, limits=limits)
+        total_bytes += artifact.byte_length
         if total_bytes > limits.max_total_artifact_bytes:
             raise PdfExtractionArtifactLimitError(
                 "PDF extraction artifacts exceed max_total_artifact_bytes"
             )
-        artifacts.append(
-            PdfExtractionArtifactPayload.create(
-                relative_path=(
-                    f"{RAW_PAGE_DIRECTORY}/page-{page.page_index + 1:04d}.txt"
-                ),
-                media_type=RAW_PAGE_TEXT_MEDIA_TYPE,
-                content=page_content,
-            )
-        )
+        artifacts.append(artifact)
     if total_bytes > limits.max_total_artifact_bytes:
         raise PdfExtractionArtifactLimitError(
             "PDF extraction artifacts exceed max_total_artifact_bytes"
         )
     return tuple(artifacts)
+
+
+def _page_artifact(
+    *,
+    page: ExtractedPage,
+    limits: PdfExtractionArtifactLimits,
+) -> PdfExtractionArtifactPayload:
+    """Build one canonical physical-page artifact under owner limits."""
+    header = (
+        f"<!-- pdf-page: {page.page_index + 1}; printed-page: "
+        f"{page.printed_page_label or 'unknown'} -->\n\n"
+    )
+    try:
+        content = (header + _raw_page_text(page) + "\n").encode(
+            "utf-8", errors="strict"
+        )
+    except UnicodeError as error:
+        raise PdfExtractionArtifactValidationError(
+            "raw page text contains invalid Unicode"
+        ) from error
+    if len(content) > limits.max_page_text_bytes:
+        raise PdfExtractionArtifactLimitError(
+            "raw page text exceeds max_page_text_bytes"
+        )
+    return PdfExtractionArtifactPayload.create(
+        relative_path=(
+            f"{RAW_PAGE_DIRECTORY}/page-{page.page_index + 1:04d}.txt"
+        ),
+        media_type=RAW_PAGE_TEXT_MEDIA_TYPE,
+        content=content,
+    )
 
 
 def _raw_page_text(page: ExtractedPage) -> str:

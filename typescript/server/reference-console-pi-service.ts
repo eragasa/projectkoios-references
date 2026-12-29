@@ -63,7 +63,7 @@ interface ReferenceConsolePiServiceOptions {
 }
 
 function exactUtf8(value: string): boolean {
-  return new TextDecoder("utf-8", { fatal: true }).decode(new TextEncoder().encode(value)) === value;
+  return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(new TextEncoder().encode(value)) === value;
 }
 
 function validateRequest(request: ReferenceConsolePiRequest): void {

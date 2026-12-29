@@ -1,5 +1,4 @@
-const bindingsPath = "/api/reader/bindings";
-const exactBinding = /^reference-document-binding:sha256:[0-9a-f]{64}$/;
+import { EXACT_BINDING_ID, READER_BINDINGS_PATH } from "./reader-binding.js";
 
 export interface BindingChoice {
   readonly bindingId: string;
@@ -32,13 +31,13 @@ function count(value: unknown): number | null {
 }
 
 export async function loadBindingChoices(signal: AbortSignal): Promise<readonly BindingChoice[]> {
-  const response = await fetch(bindingsPath, { signal, cache: "no-store" });
+  const response = await fetch(READER_BINDINGS_PATH, { signal, cache: "no-store" });
   if (!response.ok) throw new Error("Collection unavailable");
   const data: unknown = await response.json();
   if (!Array.isArray(data)) throw new Error("Invalid collection response");
   return data.map((value: unknown) => {
     const { binding_id, citekey, title } = record(value);
-    if (typeof binding_id !== "string" || !exactBinding.test(binding_id) ||
+    if (typeof binding_id !== "string" || !EXACT_BINDING_ID.test(binding_id) ||
         typeof citekey !== "string" || (title !== null && typeof title !== "string")) {
       throw new Error("Invalid binding response");
     }
@@ -67,8 +66,8 @@ export function followProcessing(
   bindingId: string,
   receive: (status: ProcessingStatus | null) => void,
 ): () => void {
-  if (!exactBinding.test(bindingId)) throw new Error("Expected an exact binding ID");
-  const stream = new EventSource(`${bindingsPath}/${encodeURIComponent(bindingId)}/processing/events`);
+  if (!EXACT_BINDING_ID.test(bindingId)) throw new Error("Expected an exact binding ID");
+  const stream = new EventSource(`${READER_BINDINGS_PATH}/${encodeURIComponent(bindingId)}/processing/events`);
   stream.addEventListener("snapshot", (event: MessageEvent<unknown>) => {
     try {
       if (typeof event.data !== "string") throw new Error("Invalid snapshot event");

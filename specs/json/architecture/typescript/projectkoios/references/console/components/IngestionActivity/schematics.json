@@ -12,7 +12,7 @@
         {
           "type": "diagram",
           "notation": "mermaid",
-          "source": "flowchart LR\n    Binding[Selected binding ID] --> Subscribe[Subscribe to server updates]\n    Subscribe --> Snapshot[Latest saved status]\n    Snapshot --> Display[Show stage and known counts]\n    Subscribe --> Disconnect[Show reconnecting]\n    Disconnect --> Subscribe\n    Binding --> Change[Close old subscription when selection changes]"
+          "source": "flowchart LR\n    Binding[Selected binding ID] --> Subscribe[Subscribe to server updates]\n    Subscribe --> Snapshot[Latest saved status]\n    Snapshot --> Display[Show stage and known counts]\n    Subscribe --> Disconnect[Show reconnecting]\n    Disconnect --> Subscribe\n    Binding --> Change[Close old subscription and page read when selection changes]\n    Binding --> Page[Open a physical page explicitly]\n    Page --> Reader[Gated saved-page GET]\n    Reader --> Text[Exact native text and optional layout warnings]\n    Text -->|Explicit local selection| Draft[Pi draft without transmission permission]"
         }
       ],
       "sections": []

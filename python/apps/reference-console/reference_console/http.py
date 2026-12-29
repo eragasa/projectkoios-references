@@ -10,6 +10,7 @@ import re
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import asdict
+from enum import StrEnum
 from pathlib import Path
 from typing import Literal, Protocol
 
@@ -22,6 +23,12 @@ from fastapi.staticfiles import StaticFiles
 from projectkoios.ingestion.processing import (
     InvalidProcessingStatus,
     ProcessingStatusReader,
+)
+from projectkoios.ingestion.processing_page import (
+    ProcessingPage,
+    ProcessingPageArtifactError,
+    ProcessingPageNotFoundError,
+    ProcessingPageReader,
 )
 from projectkoios.references.bibliography.biblatex import BibLaTeXImportError
 from projectkoios.references.bibliography.processing import (
@@ -61,8 +68,16 @@ _NO_STORE = {"Cache-Control": "no-store"}
 _BIBLIOGRAPHY_PREFIX = "/api/bibliographies/process"
 _PI_CONFIGURATION = "/api/pi"
 _PI_REQUESTS = "/api/pi/requests"
+_PAGE_NUMBER = re.compile(r"[1-9][0-9]{0,5}")
 _MAX_BIBLIOGRAPHY_REQUEST_BYTES = 66_700_000
 _MAX_BIBLIOGRAPHY_BASE64_CHARACTERS = 66_666_668
+
+
+class _SavedPageErrorCode(StrEnum):
+    NOT_ALLOWED = "page_content_not_allowed"
+    NOT_FOUND = "processing_page_not_found"
+    ARTIFACT_INVALID = "processing_page_artifact_invalid"
+    READER_UNAVAILABLE = "processing_page_reader_unavailable"
 
 
 class _BibliographyRequestSizeLimitMiddleware:
@@ -227,11 +242,17 @@ def create_app(
     web_dist: Path,
     bibliography_processor: BibliographyProcessor | None = None,
     pi_interaction: PiInteraction | None = None,
+    page_reader: ProcessingPageReader | None = None,
+    page_view_bindings: frozenset[str] = frozenset(),
     bibliography_request_byte_limit: int = _MAX_BIBLIOGRAPHY_REQUEST_BYTES,
 ) -> FastAPI:
     """Compose the local catalog, saved status, and optional Pi request port."""
     if bibliography_request_byte_limit < 1:
         raise ValueError("bibliography request byte limit must be positive")
+    if any(
+        not _BINDING.fullmatch(binding_id) for binding_id in page_view_bindings
+    ):
+        raise ValueError("page-view allowlist contains an invalid binding ID")
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -294,6 +315,74 @@ def create_app(
                 status_code=503, detail="reader_unavailable", headers=_NO_STORE
             ) from None
         return binding_processing_view(binding_id=binding_id, status=status)
+
+    @app.get(_PREFIX + "/{binding_id}/pages/{page_number}")
+    async def saved_processing_page(
+        binding_id: str,
+        page_number: str,
+    ) -> JSONResponse:
+        """Return one explicitly allowed validated saved physical page."""
+        if (
+            not _BINDING.fullmatch(binding_id)
+            or binding_id not in page_view_bindings
+        ):
+            raise HTTPException(
+                status_code=404,
+                detail=_SavedPageErrorCode.NOT_ALLOWED,
+                headers=_NO_STORE,
+            )
+        if not _PAGE_NUMBER.fullmatch(page_number):
+            raise HTTPException(
+                status_code=404,
+                detail=_SavedPageErrorCode.NOT_FOUND,
+                headers=_NO_STORE,
+            )
+        if page_reader is None:
+            raise HTTPException(
+                status_code=503,
+                detail=_SavedPageErrorCode.READER_UNAVAILABLE,
+                headers=_NO_STORE,
+            )
+        try:
+            binding = await run_in_threadpool(
+                resolve_binding, binding_id=binding_id
+            )
+            number = int(page_number)
+            page = await run_in_threadpool(
+                page_reader.read_page,
+                pdf_sha256=binding.document_sha256,
+                page_number=number,
+            )
+            if type(page) is not ProcessingPage or page.page_number != number:
+                raise ProcessingPageArtifactError("saved page mismatch")
+        except UnknownReference:
+            raise HTTPException(
+                status_code=404,
+                detail="unknown_binding",
+                headers=_NO_STORE,
+            ) from None
+        except ProcessingPageNotFoundError:
+            raise HTTPException(
+                status_code=404,
+                detail=_SavedPageErrorCode.NOT_FOUND,
+                headers=_NO_STORE,
+            ) from None
+        except ProcessingPageArtifactError, InvalidProcessingStatus:
+            raise HTTPException(
+                status_code=502,
+                detail=_SavedPageErrorCode.ARTIFACT_INVALID,
+                headers=_NO_STORE,
+            ) from None
+        except DocumentReferenceError, OSError, TypeError, ValueError:
+            raise HTTPException(
+                status_code=503,
+                detail=_SavedPageErrorCode.READER_UNAVAILABLE,
+                headers=_NO_STORE,
+            ) from None
+        return JSONResponse(
+            {"binding_id": binding_id, **asdict(page)},
+            headers=_NO_STORE,
+        )
 
     @app.get(_PI_CONFIGURATION)
     async def pi_configuration() -> JSONResponse:

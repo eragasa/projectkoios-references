@@ -207,11 +207,11 @@
       "changes": [
         "Confirm an Ingestion-owned contract for reading the exact saved page and classification without rerunning processing. Keep verification details separate from browser status, and preserve earlier saved outputs.",
         "Use a one-based physical page number under the exact binding route. Verify the index and requested artifact bytes from disk. Require an explicit per-binding server allowlist in addition to current collection membership; the default remains counts only.",
-        "Show saved text even if layout is not yet saved or a later stage failed. Label the layout as automatic and unreviewed. Use plain text, not rendered HTML; never include raw filesystem paths, original PDF bytes, source digests, or analyzer internals in the response."
+        "Show published native text even if layout is not yet published or a later stage failed. Label the layout as automatic and unreviewed. Use plain text, not rendered HTML; never include raw filesystem paths, original PDF bytes, source digests, or analyzer internals in the response. A browser selection can prefill a local Pi draft with the exact binding and extraction revision, but does not grant private-text permission or call Pi."
       ],
       "acceptance": [
         "No page content is returned for a counts-only or out-of-collection binding. Missing pages and damaged artifacts have different safe responses.",
-        "An isolated worker result opens in the real browser with its exact text, physical page number and layout warning. A later equation failure does not prevent opening earlier outputs."
+        "An isolated worker result opens in the real browser with its exact text, physical page number and layout warning. Selecting a passage opens no provider request. A later equation failure does not prevent opening earlier outputs."
       ],
       "non_goals": [
         "PDF download, normalized reading order, annotation, or claiming a clean transcript."

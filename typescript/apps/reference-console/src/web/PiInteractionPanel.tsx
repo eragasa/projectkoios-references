@@ -7,6 +7,11 @@ import {
   type PiInteractionRequest,
 } from "@projectkoios/references-workspace/console/pi-interaction";
 import {
+  MAX_PASSAGE_LENGTH,
+  MAX_SOURCE_REVISION_LENGTH,
+  type SelectedPassage,
+} from "@projectkoios/references-workspace/console/passage-selection";
+import {
   loadBindingChoices,
   type BindingChoice,
 } from "@projectkoios/references-workspace/console/processing-transport";
@@ -14,19 +19,21 @@ import {
 const defaultClient = new HttpPiInteractionClient();
 
 interface PiInteractionPanelProps {
+  readonly attachedPassage?: SelectedPassage | null;
   readonly client?: PiInteractionClient;
   readonly loadBindings?: (signal: AbortSignal) => Promise<readonly BindingChoice[]>;
 }
 
 export function PiInteractionPanel({
+  attachedPassage = null,
   client = defaultClient,
   loadBindings = loadBindingChoices,
 }: PiInteractionPanelProps) {
   const [configuration, setConfiguration] = useState<PiConfiguration | null | undefined>(undefined);
   const [bindings, setBindings] = useState<readonly BindingChoice[] | null | undefined>(undefined);
-  const [bindingId, setBindingId] = useState("");
-  const [sourceRevision, setSourceRevision] = useState("");
-  const [passage, setPassage] = useState("");
+  const [bindingId, setBindingId] = useState(attachedPassage?.bindingId ?? "");
+  const [sourceRevision, setSourceRevision] = useState(attachedPassage?.sourceRevision ?? "");
+  const [passage, setPassage] = useState(attachedPassage?.passage ?? "");
   const [question, setQuestion] = useState("");
   const [permission, setPermission] = useState(false);
   const [submission, setSubmission] = useState<
@@ -34,6 +41,16 @@ export function PiInteractionPanel({
   >("idle");
   const [acceptedRequestId, setAcceptedRequestId] = useState<string | null>(null);
   const [response, setResponse] = useState<string | null>(null);
+  const [previousAttachment, setPreviousAttachment] = useState(attachedPassage);
+  if (previousAttachment !== attachedPassage) {
+    setPreviousAttachment(attachedPassage);
+    if (attachedPassage) {
+      setBindingId(attachedPassage.bindingId);
+      setSourceRevision(attachedPassage.sourceRevision);
+      setPassage(attachedPassage.passage);
+      setPermission(false);
+    }
+  }
 
   useEffect(() => {
     const request = new AbortController();
@@ -101,6 +118,7 @@ export function PiInteractionPanel({
       sharePrivateSourceText: true,
     };
     setSubmission("submitting");
+    setPermission(false);
     setAcceptedRequestId(null);
     setResponse(null);
     try {
@@ -144,7 +162,7 @@ export function PiInteractionPanel({
             Selected source revision
             <input
               id="pi-source-revision"
-              maxLength={512}
+              maxLength={MAX_SOURCE_REVISION_LENGTH}
               value={sourceRevision}
               onChange={(event) => {
                 setSourceRevision(event.currentTarget.value);
@@ -156,7 +174,7 @@ export function PiInteractionPanel({
             Selected passage
             <textarea
               id="pi-passage"
-              maxLength={20_000}
+              maxLength={MAX_PASSAGE_LENGTH}
               rows={8}
               value={passage}
               onChange={(event) => {

@@ -11,7 +11,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The whole local website lives in this workspace. Its shared processing capability accepts exact bibliography text with operator-asserted repository context through a bounded loopback route and invokes an injected References `BibliographyProcessor`. A separate `PiInteraction` facade discloses only the configured model label and private-text policy, verifies exact collection membership, hands an explicitly permitted selected passage to a server-only backend, and validates bounded request results. The reusable collection-scoped document reader and Ingestion-owned saved processing status remain separately implemented."
+          "text": "The whole local website lives in this workspace. Its shared processing capability accepts exact bibliography text with operator-asserted repository context through a bounded loopback route and invokes an injected References `BibliographyProcessor`. A separate `PiInteraction` facade discloses only the configured model label and private-text policy, verifies exact collection membership, hands an explicitly permitted selected passage to a server-only backend, and validates bounded request results. The reusable collection-scoped document reader and Ingestion-owned processing projections remain separately implemented. The console defaults to counts only and exposes saved page content only for explicitly approved bindings."
         },
         {
           "type": "paragraph",

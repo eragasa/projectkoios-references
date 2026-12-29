@@ -9,11 +9,11 @@
 - Architecture ID: `projectkoios.ingestion.processing`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `e627eccb8129aaf88fb3d4fd16c3806cf2ba03e6271b1f1139fe036c6505f4d4`
+- Source SHA-256: `3c7eaf8069ae150f54724f64376ee454be3febb61d434b9a35167d741013fceb`
 
 ## Scope
 
-Ingestion runs a local PDF job on bytes supplied by the caller. It verifies the PDF SHA-256 and saves native extraction, including saved page text, before analyzing layout and equations. The job does not acquire a PDF, bind a citation, serve files, or start a browser or HTTP server.
+Ingestion runs a local PDF job on bytes supplied by the caller. It verifies the PDF SHA-256 and saves native extraction, including saved page text, before analyzing layout and equations. A separate read-only `ProcessingPageReader` projects one physical page from saved, published stages, including exact native text and automatic layout if published. It does not rerun stages or read the PDF. Ingestion does not acquire the PDF, bind a citation, authorize browser access, or serve files.
 
 - [Implementation](implementation.md)
 - [Stage and artifact flow](schematics.md)
