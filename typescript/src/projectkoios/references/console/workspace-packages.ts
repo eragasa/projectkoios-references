@@ -17,7 +17,7 @@ export const WORKSPACE_PACKAGES = Object.freeze([
   {
     distribution: "projectkoios-rendering",
     namespace: "projectkoios.rendering",
-    sourceRoot: "packages/rendering/src/python/projectkoios/rendering",
+    sourceRoot: "src/python/projectkoios/rendering",
   },
   {
     distribution: "projectkoios-integration-pybtex",

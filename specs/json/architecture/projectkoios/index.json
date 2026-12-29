@@ -1,0 +1,30 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.python.namespace",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "The projectkoios Python namespace in References",
+  "sections": [
+    {
+      "title": "Source and ownership",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "References and Rendering share the language-first source root `src/python/projectkoios/` without sharing a wheel. Ingestion, Search, and the Pybtex integration remain separate workspace members in their current source roots. The namespace has no repository-local `__init__.py`; distributions install only their owned modules. Co-location does not change semantic authority."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[References](references/index.md)",
+            "[Rendering](rendering/index.md)",
+            "[Schematic](schematic.md)",
+            "[Implementation](implementation.md)",
+            "[Repository navigator](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

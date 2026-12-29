@@ -36,8 +36,8 @@
         {
           "type": "bullet_list",
           "items": [
-            "`packages/rendering/src/python/projectkoios/rendering/html.py`",
-            "`packages/rendering/tests/projectkoios/rendering/test__HtmlDocumentRenderer.py`"
+            "[Renderer source](repo:rendering-src/html.py)",
+            "[Renderer tests](repo:rendering-tests/test__HtmlDocumentRenderer.py)"
           ]
         }
       ],

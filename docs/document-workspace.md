@@ -31,6 +31,23 @@ roots, managed corpus, caches, generated model outputs, or frozen prototype
 branch files were imported. The former member locks are superseded by the root
 lock; nested workflow definitions are source snapshots, not active root CI.
 
+## Language-first source layout
+
+Keep implementation source under `src/python/projectkoios/` and keep a
+separate build root per distribution. References retains its root
+`pyproject.toml`; relocated members use `python/distributions/<member>/` for
+build metadata, scoped tests, and maintainer instructions. The root `uv.lock`
+continues to resolve all five wheels. The first relocation is Rendering only;
+Ingestion, Search, and the Pybtex integration still use their existing roots.
+
+Shared source placement is not shared wheel ownership. Editable installs and
+wheels must expose only each distribution’s namespaces. A source distribution
+must carry its own runtime source and rebuild without the checkout. The
+Rendering recipe stages only its owned source when producing an archive and
+otherwise builds and edits the source in place. Do not use cross-root symlinks,
+add the entire shared tree to editable `sys.path`, or regenerate fixture bytes
+as part of the relocation. Downstream pins and Bootstrap routing are separate.
+
 ## Check from a clean checkout
 
 Run `bash tools/check_document_workspace.sh` for the package checks and
@@ -43,7 +60,7 @@ uv sync --locked --all-packages --all-extras
 .venv/bin/python -m pytest -q experimental/references_workflow/tests
 (cd packages/ingestion && ../../.venv/bin/python -m pytest -q -m 'not private_integration')
 (cd packages/search && ../../.venv/bin/python -m pytest -q)
-(cd packages/rendering && ../../.venv/bin/python -m pytest -q)
+(cd python/distributions/rendering && ../../../.venv/bin/python -m pytest -q)
 (cd packages/projectkoios-integration-pybtex/python && ../../../.venv/bin/python -m pytest -q)
 bash tools/smoke_document_workspace_wheels.sh
 ```

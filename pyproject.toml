@@ -29,7 +29,7 @@ build-backend = "setuptools.build_meta"
 members = [
     "packages/ingestion",
     "packages/search",
-    "packages/rendering",
+    "python/distributions/rendering",
     "packages/projectkoios-integration-pybtex/python",
 ]
 

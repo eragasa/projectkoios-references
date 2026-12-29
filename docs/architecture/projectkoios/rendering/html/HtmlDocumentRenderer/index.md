@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.rendering.architecture.html.html-document-renderer`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `2cb40bf93d36db26800b763d618aa5434e39268073b6ed7244accda71ccef610`
+- Source SHA-256: `8708094e041cdf34cc917b22d8c59c52661c76804a71a38c24670be72d5f6fb7`
 
 ## Current contract
 
@@ -23,8 +23,8 @@ The class does not mutate or reconstruct semantic state and performs no file, co
 
 ## Source and verification
 
-- `packages/rendering/src/python/projectkoios/rendering/html.py`
-- `packages/rendering/tests/projectkoios/rendering/test__HtmlDocumentRenderer.py`
+- [Renderer source](../../../../../../src/python/projectkoios/rendering/html.py)
+- [Renderer tests](../../../../../../python/distributions/rendering/tests/projectkoios/rendering/test__HtmlDocumentRenderer.py)
 
 ## Navigation
 

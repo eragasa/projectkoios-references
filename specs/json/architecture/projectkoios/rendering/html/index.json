@@ -36,8 +36,8 @@
           "items": [
             "[Schematic](schematic.md)",
             "[Implementation](implementation.md)",
-            "source: [`html.py`](../../../../../packages/rendering/src/python/projectkoios/rendering/html.py)",
-            "tests: [`test__HtmlDocumentRenderer.py`](../../../../../packages/rendering/tests/projectkoios/rendering/test__HtmlDocumentRenderer.py)",
+            "source: [`html.py`](repo:rendering-src/html.py)",
+            "tests: [`test__HtmlDocumentRenderer.py`](repo:rendering-tests/test__HtmlDocumentRenderer.py)",
             "[Package index](../index.md)"
           ]
         }

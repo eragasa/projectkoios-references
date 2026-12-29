@@ -1,0 +1,32 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.python.namespace.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Implementation of the projectkoios namespace in References",
+  "sections": [
+    {
+      "title": "Namespace discovery",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "sequenceDiagram\n    participant C as Python consumer\n    participant N as projectkoios namespace\n    participant R as projectkoios.references\n    participant H as projectkoios.rendering\n    C->>N: resolve namespace search path\n    C->>R: import References package or module\n    R-->>C: References-owned objects and actions\n    C->>H: import Rendering package or module\n    H-->>C: escaped presentation adapters"
+        },
+        {
+          "type": "paragraph",
+          "text": "Namespace discovery is configured independently in the root [References pyproject.toml](../../../pyproject.toml) and the [Rendering recipe](../../../python/distributions/rendering/pyproject.toml). Importing the namespace grants no reference, citation, semantic, scientific, rights, presentation-use, or publication authority."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Namespace index](index.md)",
+            "[Schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

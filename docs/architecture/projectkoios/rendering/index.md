@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.rendering.architecture`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `6e4a75166242b5049cdaf49e37491643a1813c06543810a2f01c27665d1ae205`
+- Source SHA-256: `1c2631a3d2298cccefd972b817f198e0f561090993271acf66a40d05b305ef3a`
 
 ## Current responsibility
 
@@ -25,6 +25,6 @@ Rendering consumes semantic state without owning or reconstructing its meaning. 
 
 - [Schematic](schematic.md)
 - [Implementation](implementation.md)
-- source: [`projectkoios.rendering`](../../../../packages/rendering/src/python/projectkoios/rendering/)
-- tests: [`test__HtmlDocumentRenderer.py`](../../../../packages/rendering/tests/projectkoios/rendering/test__HtmlDocumentRenderer.py)
+- source: [`projectkoios.rendering`](../../../../src/python/projectkoios/rendering/__init__.py)
+- tests: [`test__HtmlDocumentRenderer.py`](../../../../python/distributions/rendering/tests/projectkoios/rendering/test__HtmlDocumentRenderer.py)
 - [Workspace README](../../../../README.md)
