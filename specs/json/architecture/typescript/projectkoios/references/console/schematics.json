@@ -22,6 +22,17 @@
       "sections": []
     },
     {
+      "title": "Separate reading workspace",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    View[ReadingWorkspace] -->|Explicit open| Transport[reading-transport]\n    Transport <-->|Same-origin JSON| Host[Isolated local reading host]\n    Transport --> Evidence[Transcript frame and limitations]\n    Evidence --> Select[Spans in source order]\n    Select --> Form[Caller draft and scope]\n    Form -->|Preview| Transport\n    Transport --> Preview[Unwritten preview frame]\n    Form -->|Edit| Clear[Remove prior preview]"
+        }
+      ],
+      "sections": []
+    },
+    {
       "title": "Read next",
       "blocks": [
         {

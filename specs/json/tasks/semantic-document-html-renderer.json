@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.semantic-document-html-renderer",
-  "document_version": "0.1.0",
+  "document_version": "0.1.1",
   "status": "Draft",
   "title": "Establish the downstream semantic-document HTML renderer",
   "purpose": "Provide one deterministic escaped HTML presentation adapter in the References workspace for later WWW and console consumers without transferring semantic, acceptance, publication, or effect authority from their owners.",
@@ -25,7 +25,7 @@
       "source_id": "rendering-package-metadata",
       "role": "requirements_source",
       "repository_path": "packages/rendering/pyproject.toml",
-      "sha256": "3d2540c12f8a000279aec2d9bcf2ea9442fe2532b68621848934631feaed6efd",
+      "sha256": "762574bb822cffd450947f18a997979e79de0fe9df2cdf8ef33c65509b5b864e",
       "byte_count": 1115
     }
   ],

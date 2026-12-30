@@ -1,0 +1,120 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.python.reading.application.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference reading application boundary — implementation design",
+  "sections": [
+    {
+      "title": "Python facade and nominal records",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`src/python/projectkoios/references/reading/application/` implements `ReferenceReadingApplication.open_transcript` and its standard `action` boundary. Its owner-internal records are `ReferenceReadingSubject`, `ReferenceTranscriptEvidence`, `ReferenceTranscriptOpenRequest`, `ReferenceTranscriptOpenDisposition`, `ReferenceTranscriptOpenResult`, `ReferenceReadingApplicationErrorCode`, and `ReferenceReadingApplicationError`. They do not define a wire or persistence contract. Project Koios `44c809723a1e073970b9698a4d998e9c62901f6a` supplies both the transcript model and the exact target reading-note API. The optional Workflow pilot and SDK share revision `d863837bc1417b931057a40512abadb0b77e05cf`. The core prerequisite evidence records the independent compatibility review of these pins. `ReferenceReadingApplication.compose_note` accepts `ReferenceReadingNoteComposeRequest` and returns `ReferenceReadingNoteComposeResult`. Both frozen correlation records live in `records.py`. `action` remains the transcript-open boundary."
+        },
+        {
+          "type": "paragraph",
+          "text": "`ReferenceReadingSubject` retains one exact opaque References reading-scope identity, one exact References subject identity, exact SourceAsset SHA-256 and byte count, bounded display title, and the exact immutable owner-evidence identity requested for reading. The reading scope identifies the configured collection or access scope in which the subject was resolved; it is not inferred from the subject. `ReferenceTranscriptEvidence` retains that owner-evidence identity, source digest and byte count, immutable Ingestion publication, receipt, payload, Page Projection, and enrichment identities, and exactly one existing core `SemanticTranscript`. For this slice the owner-evidence ID is the exact immutable Ingestion receipt ID. The envelope also retains the semantic source and transcript identities as attested by the trusted evidence port. It is not a transcript replacement or disclosure authorization."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Transcript-open contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`ReferenceTranscriptOpenRequest` contains only the exact opaque References reading-scope identity, exact References subject identity, exact immutable transcript-evidence identity, and a content-derived request identity over all three values. It contains no path, root, PDF bytes, literal transcript copy, title assertion, provider value, HTTP value, browser permission, persistence choice, or Applications identity."
+        },
+        {
+          "type": "paragraph",
+          "text": "`ReferenceTranscriptOpenDisposition` is closed as `available`, `subject-unavailable`, `transcript-unavailable`, `stale-correlation`, and `unsupported-owner-evidence`. `ReferenceTranscriptOpenResult` retains the complete request and disposition. `available` alone carries both the exact `ReferenceReadingSubject` and `ReferenceTranscriptEvidence`; `transcript-unavailable` carries the subject and no evidence; all other non-available dispositions carry no transcript. A stale or unsupported result carries neither subject nor transcript. The local result ID binds the disposition and request, any returned subject source and title, and for available results the verified lineage and a digest of the canonical core transcript bytes."
+        },
+        {
+          "type": "paragraph",
+          "text": "The request replays its retained fields and ID before the facade compares its scope with the scope captured from the resolver at construction. The facade validates the resolved subject before forwarding it, then validates the evidence envelope before correlation or disclosure. An invalid request stops before lookup; a stale request ID is an identity conflict. Available results bind the requested receipt, source digest and byte count, owner lineage, core type identity and canonical SemanticTranscript replay. A scope mismatch returns `subject-unavailable` without a port call. The facade never infers scope or evidence from a subject ID, citekey, filename, title, DOI, most-recent publication, or mutable head. Reliable subject absence and an obsolete requested receipt are distinct. A resolver returning another scope or subject, or an evidence loader substituting the requested receipt or the attested transcript identity, yields `identity-conflict`. A verified different source digest or byte count yields `stale-correlation`. The opening facade and the directly callable bridge each raise a fresh, closed error outside the owner exception handler. Neither forwards private diagnostics through cause or context. Missing owner objects do not establish reliable inventory absence."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Reading-note composition contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`ReferenceReadingNoteComposeRequest(open_result=..., note_request=...)` pairs a complete `available` `ReferenceTranscriptOpenResult` with a core `ReadingNoteRequest`. Construction and use replay the nested opening request, subject, evidence, result identity and canonical core inputs. Equal canonical transcripts need not be the same Python object; a matching transcript ID alone is insufficient. Selected spans must form a nonempty, unique subsequence of the transcript's source order. The local `reference-reading-note-compose-request` ID binds the opening result ID and core request ID in that order. It does not copy the caller-supplied draft, transcript, scope labels, or selection into a competing References note model and does not claim that the draft is human-authored or adopted."
+        },
+        {
+          "type": "paragraph",
+          "text": "The facade compares the opening's scope with its configured scope. It does not resolve the subject or reload evidence: correlation is to the supplied opening, not a freshness or permission check against live state. After validation it invokes `ReadingNoteComposer.action` exactly once with the original core request. There is no retry. `ReferenceReadingNoteComposeResult` retains `request` and the exact core `note_result`. It checks request and transcript identities, basename, canonical document, draft content, scope labels and selected provenance. Its `reference-reading-note-compose-result` ID binds the application request ID, core request ID, transcript identity, filename and canonical document SHA-256 in that order. Both IDs use the same compact ASCII JSON domain and field array encoding as transcript opening. It has no author or adoption status, path, write status, vault status, publication status, review status, or acceptance field. Malformed input, stale transcript correlation, invalid span selection, owner evidence failure, and identity conflict are typed application errors and never successful note results."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Capability ports and dependency rule",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`ReferenceReadingSubjectResolver` enforces one exact configured References reading-scope identity and resolves one exact subject and source identity inside that scope without opening bytes or selecting a transcript.",
+            "`ReferenceTranscriptEvidenceLoader` reconstructs one exact immutable owner publication and canonical SemanticTranscript without exposing a path, backend handle, or mutable head.",
+            "The application package depends on these narrow protocols and core semantic types. The underlying References and Ingestion capabilities do not import the application package.",
+            "The checkout-only `python/adapters/reference_reading/ingestion.py` implements `ReferenceTranscriptEvidenceLoader` with the existing `PageProjectionPublicationLoadActionizer` and `SemanticTranscriptCreator`. Its injected registry resolves only pre-authorized exact receipt requests. The bridge checks the requested receipt and source digest/count before loading immutable objects, then verifies source and lineage before creating a transcript. Reliable registry absence is distinct from owner object unavailability, which also covers I/O and fails closed as an application error. A source with empty text, unsupported block styles, or unavailable span enrichment is unsupported, not reprocessed. Ingestion v1 creates one section per physical page. A verified publication above the pinned core limit of 4,096 sections returns `unsupported-owner-evidence` before creation, without truncation. The bridge is outside both wheels and receives only an already scope-validated subject.",
+            "A future remote or moved adapter must return the same nominal subject, evidence, transcript, request, and result meanings. Migration changes composition only and cannot alter core identities or authority."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Deferred effects and local consumer",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "No repository, cache, filesystem publisher, vault projection, or replacement policy is part of this slice. The exact core revision is installed. A future `ReferenceReadingNoteRepository` must be a separate create-once effect contract with replay, conflict, indeterminate-write, and explicit retry semantics. It must store or project the adopted core `ReadingNoteResult`, not define a new note domain model or authorship record."
+        },
+        {
+          "type": "paragraph",
+          "text": "The [reference-console reading host](../../console/implementation.md) is the first consumer. It reopens the exact configured subject and receipt through the facade for each preview, checks the displayed opening ID, and passes only trusted evidence to composition. The adapter uses Rendering for escaped transcript and note presentations. It imports neither Ingestion nor the core composer. The browser receives presentation fields, not serialized core records, and supplies text and ordered positions, not evidence or permissions. This consumer does not enable storage, provider use or source processing."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Validation and evidence scope",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "Focused tests exercise request and result identities, scope and receipt lookup failures, immutable receipt loading, source checks before loading, provenance, canonical replay, alternate transcript rejection, and import direction. Synthetic publications exercise the 4,096-page limit and rejection at 4,097 pages. The bridge integration test verifies a synthetic publication after its PDF is removed, and a same-length damaged receipt fails closed. These tests do not establish custody, privacy authorization, or transcript fidelity.",
+            "Dependency checks verify the installed core reading-note source against its bound digest, the nominal core types against their public annotations, and Workflow and SDK against the locked Git identities.",
+            "`tests/package/projectkoios/references/reading/application/test__reading_note_composition.py` checks fixed independent identity and document digests, a noncontiguous span selection, exact core object handoff and immutable caller inputs. Call traces distinguish rejected requests, one successful composition and one failed call without retry. Altered opening lineage, scope, spans and returned documents fail closed.",
+            "Exact correlation and replay checks for reading-scope identity, subject, SourceAsset digest and byte count, immutable owner evidence, transcript identity, and ordered span selection.",
+            "Negative checks for absent subject, absent transcript, stale digest or count, unsupported owner evidence, malformed owner evidence, alternate transcript substitution, absent or reordered spans, and capability unavailability.",
+            "Synthetic traces check the permitted injected reads and stopping points. Static and cold import checks exclude Applications from the inspected boundaries. Returned fields and public exception chains are checked for source bytes, paths and diagnostic markers. These checks do not establish process isolation or authorize disclosure.",
+            "The [revision-bound migration check](../../../../../../contracts/reference-reading-migration-verification.md) substitutes an independent memory port for the local Ingestion bridge. Both compositions are checked against fixed synthetic transcript and note bytes, application identities, stopping points and closed failures. Both adapters run in the same process. This comparison covers only the tested inputs, not independent hosting, migration readiness or deployment authorization."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Application index](index.md)",
+            "[Schematics](schematics.md)",
+            "[Ingestion semantic-transcript creator](repo:ingestion-src/transcript/semantic/creation/runtime.py)",
+            "[Core prerequisite evidence](../../../../../../contracts/reference-reading-core-prerequisite.md)",
+            "[Delivery plan](../../../../../../tasks/projectkoios/references/reference-reading-application.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

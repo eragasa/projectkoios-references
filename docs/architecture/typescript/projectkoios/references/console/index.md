@@ -9,13 +9,17 @@
 - Architecture ID: `projectkoios.references.architecture.typescript.console`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `9abff02a6325662de1e1d95ba2b72577d2e51a69b439046cfaa4f6379dfa661c`
+- Source SHA-256: `ef3bf6684d76d17b381f819267100ad39cf896cc0351248fd6b23581e30ab4db`
 
 ## Proposed design
 
 The React app is a private TypeScript workspace package at `typescript/apps/reference-console/`. Reusable browser code lives under `typescript/src/projectkoios/references/console/`, bounded server-side Pi tool declarations live under `typescript/server/`, and tests remain provider-free. The app assembles the exported modules, owns its build and browser tests, and is served by the Python app in this repository. `BibliographyWorkspace` invokes an injected processor and displays deterministic submitted-content identity, operator-asserted repository context, noncanonical entries, and bounded diagnostics. `ExtractionWarningReviewWorkspace` validates a private warning queue, verifies the exact operator-selected PDF in the browser, renders selected physical pages, and exports unapplied operator review proposals. The app also displays ingestion progress and a selected-passage Pi request panel. It does not admit references, apply bibliography changes or warning dispositions, choose which PDF matches a citation, request OCR, or decide whether a source supports a claim.
 
 The Pi panel shows the exact binding, source revision, and passage before submission and requires separate permission for private source text. Browser code calls a bounded FastAPI projection and never imports the Pi SDK. The existing server-side Pi harness receives only the configured typed intake, binding, and processing tools; a model/provider remains unavailable until the operator configures and approves that service.
+
+## Read-only workspace
+
+On the isolated reading host, `/reading` mounts only `ReadingWorkspace`. It presents the observed transcript, source provenance and limitations separately from the caller's draft and unwritten preview. The browser neither chooses a collection nor supplies an owner record.
 
 ## Read next
 

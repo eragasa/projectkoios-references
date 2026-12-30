@@ -76,6 +76,28 @@
       "sections": []
     },
     {
+      "title": "Read-only transcript and note preview",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`python/apps/reference-console/reference_console/reading.py` exposes `serve_reading` and `create_reading_app` for a trusted local host. Inject one scoped `ReferenceReadingApplication`, an exact, separately display-authorized `ReferenceTranscriptOpenRequest`, an edition citekey and the trusted built console bundle. Loopback is not disclosure permission. Only synthetic data is configured in the example. There is no catalog discovery, default private source or processing fallback. The reading server binds IPv4 loopback with proxy headers and access logging off, checks peer, listener, Host and exact POST Origin, rejects query parameters, disables caching and serves `/reading` and built assets independently of the ordinary status server."
+        },
+        {
+          "type": "paragraph",
+          "text": "POST `/api/reading/open` accepts an empty JSON object. The facade verifies the server-selected scope, subject and immutable evidence. Only `available` returns the opening ID, semantic source and transcript identities, completeness, exact limitations, ordered span IDs and escaped `HtmlDocumentRenderer` presentation. Other dispositions return only the disposition. No receipt, object address, raw PDF or repository locator is projected."
+        },
+        {
+          "type": "paragraph",
+          "text": "POST `/api/reading/preview` accepts the displayed opening ID, 1–256 strictly increasing one-based positions, printed section, title, draft, pages and coverage. Reopen through the same facade and compare the full opening ID before mapping positions to trusted spans. Wrap the caller text in a core document and call `compose_note` once. Return only the matching opening ID, proposed basename and escaped presentation. No client evidence, composer import, note write, authorship claim, provider or processing route is involved."
+        },
+        {
+          "type": "paragraph",
+          "text": "The private `_ReadingTransport` decodes bounded JSON, projects errors and prepares the response. Both requests enforce 128 KiB on declared and received bytes before lookup. Views permit at most 4,096 spans and 2 MiB of response JSON; reject oversize rather than truncate. The adapter returns fixed errors for invalid length (400), wrong media type (415), invalid input (422), identity conflict or changed opening (409), malformed evidence (502), unavailable capability or presentation (503), and excess size (413). `tests/test__reading.py` exercises the real facade and synthetic mutable port responses; `tests/reading_fixture.py` serves the same isolated configuration for browser tests."
+        }
+      ],
+      "sections": []
+    },
+    {
       "title": "Read next",
       "blocks": [
         {

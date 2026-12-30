@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.index`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `bc9b15d18add10c41b096dc02c3668f99d2ae6b2643f0245cad1362d4eab5ca4`
+- Source SHA-256: `5bfab9fc3a36da1cb0853e28d5cbb6711bb4b66fcbc65f492438a0a173709d8c`
 
 ## Coverage
 
@@ -54,6 +54,10 @@ The packaged `scripts` package remains outside the migrated slice.
 - [References console browser](typescript/projectkoios/references/console/index.md)
 
 The Courses slice uses overview, schematics, numerics, and scientific authority views for every package, cohesive public module, and public contract class. Coverage is derived from the source tree rather than a manually maintained page count.
+
+## Draft application designs
+
+- [Reference reading application](python/projectkoios/references/reading/application/index.md) — scoped transcript opening and in-memory note composition using the adopted core API.
 
 ## Remaining unmigrated modules
 

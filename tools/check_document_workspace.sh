@@ -17,6 +17,21 @@ python="$root/.venv/bin/python"
   experimental/references_workflow/python/tests \
   tools/render_documents.py \
   tests/test__SemanticDocumentConsumer.py
+# The checkout-only bridge type-checks against the Ingestion member without
+# introducing an Ingestion dependency into the standalone References wheel.
+MYPYPATH="$root/packages/ingestion/src/python" "$python" -m mypy \
+  --follow-imports=silent \
+  python/adapters/reference_reading \
+  tests/adapters/reference_reading \
+  tests/package/projectkoios/references/reading
+# Check the reading host with its checkout-only renderer and synthetic client.
+# Keep the console import roots local to this invocation.
+console="$root/python/apps/reference-console"
+MYPYPATH="$root/packages/rendering/src/python:$console:$console/tests" \
+  "$python" -m mypy --follow-imports=silent \
+  "$console/reference_console/reading.py" \
+  "$console/tests/reading_fixture.py" \
+  "$console/tests/test__reading.py"
 for family in Architecture Policy Tasks; do
   "$python" -m tools.render_documents --family "$family" --all --check
 done

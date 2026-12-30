@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.python.console.implementation`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `9d8735fdc7a38bdf2c1ecd86dc759fb524a9ea93762ec35aa6d23b5ba12a04de`
+- Source SHA-256: `21e602153ebcd0cb18532e06ede1f389e9e7c13fcd3e0bb1a7f9732799f67b0a`
 
 ## Code placement
 
@@ -45,6 +45,16 @@ GET `/api/pi` returns either an unavailable configuration or the facade's model 
 Planned, not served: read one physical page of saved native text and layout warnings. Review the saved-artifact contract and separate per-binding permission before exposing content; keep the default counts only. The status refactor does not add a route or change a saved processing record.
 
 Do not use the API repository's `/transcript-processing` queue, short document IDs, or configuration. API can later call the same reader and job status services with its own route and permission rules.
+
+## Read-only transcript and note preview
+
+`python/apps/reference-console/reference_console/reading.py` exposes `serve_reading` and `create_reading_app` for a trusted local host. Inject one scoped `ReferenceReadingApplication`, an exact, separately display-authorized `ReferenceTranscriptOpenRequest`, an edition citekey and the trusted built console bundle. Loopback is not disclosure permission. Only synthetic data is configured in the example. There is no catalog discovery, default private source or processing fallback. The reading server binds IPv4 loopback with proxy headers and access logging off, checks peer, listener, Host and exact POST Origin, rejects query parameters, disables caching and serves `/reading` and built assets independently of the ordinary status server.
+
+POST `/api/reading/open` accepts an empty JSON object. The facade verifies the server-selected scope, subject and immutable evidence. Only `available` returns the opening ID, semantic source and transcript identities, completeness, exact limitations, ordered span IDs and escaped `HtmlDocumentRenderer` presentation. Other dispositions return only the disposition. No receipt, object address, raw PDF or repository locator is projected.
+
+POST `/api/reading/preview` accepts the displayed opening ID, 1–256 strictly increasing one-based positions, printed section, title, draft, pages and coverage. Reopen through the same facade and compare the full opening ID before mapping positions to trusted spans. Wrap the caller text in a core document and call `compose_note` once. Return only the matching opening ID, proposed basename and escaped presentation. No client evidence, composer import, note write, authorship claim, provider or processing route is involved.
+
+The private `_ReadingTransport` decodes bounded JSON, projects errors and prepares the response. Both requests enforce 128 KiB on declared and received bytes before lookup. Views permit at most 4,096 spans and 2 MiB of response JSON; reject oversize rather than truncate. The adapter returns fixed errors for invalid length (400), wrong media type (415), invalid input (422), identity conflict or changed opening (409), malformed evidence (502), unavailable capability or presentation (503), and excess size (413). `tests/test__reading.py` exercises the real facade and synthetic mutable port responses; `tests/reading_fixture.py` serves the same isolated configuration for browser tests.
 
 ## Read next
 

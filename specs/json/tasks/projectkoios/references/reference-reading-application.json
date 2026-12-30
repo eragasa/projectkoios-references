@@ -1,0 +1,533 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
+  "schema_version": 1,
+  "document_id": "projectkoios.tasks.references.reference-reading-application",
+  "document_version": "0.1.0",
+  "status": "Draft",
+  "title": "Establish the migratable References reading application",
+  "purpose": "The References Python facade opens an exact collection-scoped SemanticTranscript and composes an unwritten note from a caller-supplied draft using the locked core reading-note API. Independent review of the exact dependency adoption found no blocking issues. The isolated reference-console is the first local consumer. Owner capabilities remain independent of the application. Leaf adapters consume those capabilities and implement the application ports. The reading boundary reuses owner models and excludes projectkoios-applications. Persistence remains separate. This Draft task does not authorize dependency updates, persistence, HTTP, browser, release, or deployment effects.",
+  "source_materials": [
+    {
+      "source_id": "reference-transcript-open-boundary",
+      "role": "requirements_source",
+      "repository_path": "specs/json/architecture/python/projectkoios/references/reading/application/implementation.json",
+      "sha256": "d348bce6cac0da1dba277e2ba015b4874746b1d47e5988598fffd4f99e9cc28c",
+      "byte_count": 14090
+    },
+    {
+      "source_id": "reference-reading-migration-verification",
+      "role": "requirements_source",
+      "repository_path": "docs/contracts/reference-reading-migration-verification.md",
+      "sha256": "81ec486786fb0f764c2a4418ec687fd0bdbe2bd839ef4a9cfad8edc499ca2e22",
+      "byte_count": 10348
+    },
+    {
+      "source_id": "semantic-transcript-creation-contract",
+      "role": "requirements_source",
+      "repository_path": "packages/ingestion/docs/contracts/semantic-transcript-creation.md",
+      "sha256": "b30dc5f30f9ca697dbfbfc6920dc528d1d96d403a33d961cde51bf9d6d0f5bda",
+      "byte_count": 2748
+    },
+    {
+      "source_id": "page-projection-publication-contract",
+      "role": "requirements_source",
+      "repository_path": "packages/ingestion/docs/contracts/page-projection-publication.md",
+      "sha256": "aaaf0aa57e7a87c8e9762c197706636bceef404f59b24b9348729af671805957",
+      "byte_count": 11648
+    },
+    {
+      "source_id": "text-provenance-policy",
+      "role": "requirements_source",
+      "repository_path": "docs/text-provenance-and-scientific-authority.md",
+      "sha256": "b11a7d697936718548a855e8b98c314970e8ad1d8b197962a0ed97d49d3bd746",
+      "byte_count": 8495
+    },
+    {
+      "source_id": "reference-console-architecture",
+      "role": "requirements_source",
+      "repository_path": "specs/json/architecture/python/projectkoios/references/console/implementation.json",
+      "sha256": "21e602153ebcd0cb18532e06ede1f389e9e7c13fcd3e0bb1a7f9732799f67b0a",
+      "byte_count": 12612
+    },
+    {
+      "source_id": "reference-console-browser",
+      "role": "requirements_source",
+      "repository_path": "specs/json/architecture/typescript/projectkoios/references/console/implementation.json",
+      "sha256": "2350ad9a93bf0a16afeb17fbd833337860542b47903067bd810c9865a21bf098",
+      "byte_count": 8695
+    },
+    {
+      "source_id": "current-core-pin-baseline",
+      "role": "requirements_source",
+      "repository_path": "pyproject.toml",
+      "sha256": "19ee713ef99dd470f96ec16f009620c152244ef7fa469d703188b76ec4a7f9dc",
+      "byte_count": 2302
+    },
+    {
+      "source_id": "target-core-reading-note-contract",
+      "role": "requirements_source",
+      "repository_path": "docs/contracts/reference-reading-core-prerequisite.md",
+      "sha256": "e305e88f4e0159477317c857aa2e8252e66b4d30b6d1cfa276f711a119520c91",
+      "byte_count": 6411
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "establish-reference-reading-application",
+      "title": "Establish the References reading application boundary",
+      "objective": "Provide one long-term application boundary that opens exact collection-scoped, source-correlated SemanticTranscript values and, only after exact compatible core adoption, composes caller-supplied reading-note drafts without duplicating owner models or coupling owner capabilities to a local UI.",
+      "inputs": [
+        "Existing collection-scoped References subject and SourceAsset correlation capabilities.",
+        "Existing Ingestion immutable reading evidence, Page Projection publication load, and SemanticTranscript creation capabilities.",
+        "The pinned Project Koios SemanticTranscript, SemanticDocument, ReadingNoteRequest, ReadingNoteResult, and ReadingNoteComposer types.",
+        "References text-provenance and authority rules.",
+        "The architecture of reference-console, the first local consumer of the facade, not its owner."
+      ],
+      "outputs": [
+        "A defined, implemented, independently verified, and locally consumed References reading application with separately authorized persistence and migration seams."
+      ],
+      "changes": [
+        "Keep source-observed and literal reading evidence plus SemanticTranscript creation in Ingestion, and keep SemanticTranscript and reading-note domain models in the Project Koios core package.",
+        "Own reading-scope correlation, application dispositions, note-composition orchestration, and migration policy in References.",
+        "Retain the incompatible baseline as evidence and require independent review of the replacement pins before note composition.",
+        "Require capabilities and core models to remain independent of the application; compose them through leaf adapters.",
+        "Keep the first local consumer, reference-console, outside the reusable Python application.",
+        "Keep projectkoios-applications absent from records, ports, imports, composition, and runtime dependencies."
+      ],
+      "acceptance": [
+        "No transcript, semantic document, reading-note request/result, or composer model is duplicated in References or TypeScript.",
+        "Exact reading-scope, source digest, and byte-count correlation precedes an available transcript result.",
+        "After independent adoption review and separate authorization, reading-note composition uses an exact available transcript and adopted core ReadingNoteComposer without persistence, authorship, or authority promotion.",
+        "Check model and identity preservation for the tested adapter substitutions. A future move requires separate verification.",
+        "Implementation, persistence, console effects, release, and deployment remain separately authorized boundaries."
+      ],
+      "non_goals": [
+        "Transfer Ingestion or core semantic ownership to References.",
+        "Create a dependency on projectkoios-applications.",
+        "Infer rights, transcript fidelity, reading completion, claim support, scientific acceptance, publication, or deployment authority.",
+        "Treat this Draft task document as authorization for a dependency-pin update or any future child task."
+      ],
+      "value": "migratable-reference-reading-application",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "semantic-transcript-creation-contract",
+          "source_label": "Existing owner and pure SemanticTranscript creation boundary"
+        },
+        {
+          "source_id": "page-projection-publication-contract",
+          "source_label": "Existing immutable source-observed evidence and exact load boundary"
+        },
+        {
+          "source_id": "text-provenance-policy",
+          "source_label": "Source-observed, authored, generated, support, and acceptance separation"
+        },
+        {
+          "source_id": "reference-console-architecture",
+          "source_label": "Reusable services outside HTTP and future-adapter direction"
+        },
+        {
+          "source_id": "current-core-pin-baseline",
+          "source_label": "Current References core, Workflow and SDK pins"
+        },
+        {
+          "source_id": "target-core-reading-note-contract",
+          "source_label": "Exact target reading-note API, authorship limitation, and separate adoption gate"
+        }
+      ]
+    },
+    {
+      "task_id": "define-reference-reading-application-contract",
+      "title": "Define the reference reading application contract",
+      "objective": "Record the exact ownership, component names, nominal request/result boundaries, capability ports, dependency direction, authority exclusions, and future migration seam before implementation.",
+      "inputs": [
+        "Current References, Ingestion, Project Koios core, provenance, and console boundaries named by the parent task."
+      ],
+      "outputs": [
+        "Draft structured architecture and task sources, generated mirrors, and validation evidence for the References reading application boundary."
+      ],
+      "changes": [
+        "Define ReferenceReadingApplication, reading-scope-bound transcript-open and reading-note-compose nominal records, typed dispositions/errors, and exact owner-model reuse.",
+        "Define ReferenceReadingSubjectResolver and ReferenceTranscriptEvidenceLoader as narrow capability seams without path, byte, HTTP, browser, persistence, or Applications values; the subject resolver enforces one exact configured collection or access scope.",
+        "Record the original core mismatch and the separate exact compatible-pin adoption prerequisite before note composition.",
+        "Require a co-located Ingestion bridge to remain a leaf adapter and make future extraction or relocation a composition-only change.",
+        "State that note persistence, vault projection, HTTP routes, browser components, and TypeScript DTOs are later separately authorized adapters."
+      ],
+      "acceptance": [
+        "Architecture index, implementation, and schematics agree on ownership, names, flow, dependency direction, and excluded effects.",
+        "The contract carries the existing SemanticTranscript and, only after compatible-pin adoption, the target ReadingNoteResult nominal value rather than parallel representations.",
+        "The task source binds the current manifest and the prerequisite evidence documenting the original mismatch and exact target reading-note source, and its generated mirror is current.",
+        "Structured Architecture and Tasks all-source checks pass."
+      ],
+      "non_goals": [
+        "Add Python or TypeScript runtime code, repositories, fixtures, routes, UI, persistence, vault writes, or migrations.",
+        "Accept a cross-repository wire contract or authorize implementation.",
+        "Modify Ingestion, core semantic, reference-console, or projectkoios-applications implementation."
+      ],
+      "value": "defined-reference-reading-application-contract",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "semantic-transcript-creation-contract",
+          "source_label": "Owner and model-reuse boundary"
+        },
+        {
+          "source_id": "page-projection-publication-contract",
+          "source_label": "Exact immutable owner-evidence load and source identity"
+        },
+        {
+          "source_id": "text-provenance-policy",
+          "source_label": "Authority and text-provenance exclusions"
+        },
+        {
+          "source_id": "reference-console-architecture",
+          "source_label": "First local consumer and reusable-service separation"
+        },
+        {
+          "source_id": "current-core-pin-baseline",
+          "source_label": "Exact manifest for the current core and optional Workflow dependencies"
+        },
+        {
+          "source_id": "target-core-reading-note-contract",
+          "source_label": "Exact target API and mandatory adoption prerequisite"
+        }
+      ]
+    },
+    {
+      "task_id": "adopt-projectkoios-reading-note-core-revision",
+      "title": "Adopt an exact compatible Project Koios reading-note revision",
+      "objective": "Replace the incompatible Project Koios baseline with the exact target revision and matching Workflow and SDK pins, and verify compatibility without changing References application ownership.",
+      "inputs": [
+        "Draft structured architecture and task sources, generated mirrors, and validation evidence for the References reading application boundary.",
+        "The original incompatible pin and target upstream reading-note source recorded by the definition slice."
+      ],
+      "outputs": [
+        "One exact compatible Project Koios pin and root workspace lock with verified SemanticTranscript, SemanticDocument, ReadingNoteRequest, ReadingNoteResult, and ReadingNoteComposer imports and independently reviewed successor differences."
+      ],
+      "changes": [
+        "Select one exact Project Koios commit at or after the bound target source and review every reading-note contract difference.",
+        "Pin References, Ingestion, Rendering and Pybtex integration to core 44c809723a1e073970b9698a4d998e9c62901f6a and both Workflow and its SDK to d863837bc1417b931057a40512abadb0b77e05cf. Regenerate one workspace lock without overrides or unrelated upgrades.",
+        "Verify installed nominal imports, locked full-workspace behavior, wheel consumers, and absence of parallel References note models."
+      ],
+      "acceptance": [
+        "The adopted commit contains the target reading-note API or one explicitly reviewed compatible successor.",
+        "The locked environment imports every required core type and all maintained workspace and wheel checks pass.",
+        "Independent review is recorded without treating compatibility as contract acceptance, note implementation authorization, release approval, or deployment approval."
+      ],
+      "non_goals": [
+        "Authorize this dependency update through the Draft definition task.",
+        "Implement the References reading application, note persistence, console routes, browser UI, release, or deployment.",
+        "Treat successful dependency resolution as independent review or authorization to implement note composition."
+      ],
+      "value": "adopted-compatible-reading-note-core",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "current-core-pin-baseline",
+          "source_label": "Exact replacement core, Workflow and SDK pins"
+        },
+        {
+          "source_id": "target-core-reading-note-contract",
+          "source_label": "Exact target source, compatibility checks and independent review of the adoption snapshot"
+        }
+      ]
+    },
+    {
+      "task_id": "implement-reference-transcript-query",
+      "title": "Implement exact reference transcript opening",
+      "objective": "Implement the reusable Python transcript-open application against one exact configured References reading scope, exact subject correlation, and Ingestion evidence capabilities.",
+      "inputs": [
+        "Draft structured architecture and task sources, generated mirrors, and validation evidence for the References reading application boundary."
+      ],
+      "outputs": [
+        "A tested ReferenceReadingApplication transcript-open operation returning the existing canonical SemanticTranscript or one closed non-available disposition."
+      ],
+      "changes": [
+        "Implement immutable owner-internal records and injected subject/evidence capability protocols that bind one exact configured collection or access-scope identity.",
+        "Verify exact reading scope, SourceAsset digest and byte count, owner evidence, transcript identity, and canonical replay.",
+        "Provide a checkout-only leaf bridge to exact Ingestion publication load and SemanticTranscriptCreator, injecting an authorized immutable receipt-request resolver and keeping Ingestion out of the References wheel dependency list and HTTP or browser code."
+      ],
+      "acceptance": [
+        "Available results contain exactly the existing core SemanticTranscript and exact immutable lineage.",
+        "Absent subject, absent transcript, stale correlation, unsupported owner evidence, malformed evidence, identity conflicts, and capability unavailability remain distinct.",
+        "In the inspected modules and cold-import probes, owner capabilities do not import the application and none of the checked entry points imports projectkoios-applications. The leaf bridge consumes Ingestion capabilities and implements the application evidence port."
+      ],
+      "non_goals": [
+        "Compose or persist reading notes.",
+        "Add HTTP routes, browser code, source processing, or transcript review."
+      ],
+      "value": "exact-reference-transcript-query",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "reference-transcript-open-boundary",
+          "source_label": "Transcript-only facade, disclosure matrix, and owner-verified bridge"
+        },
+        {
+          "source_id": "semantic-transcript-creation-contract",
+          "source_label": "Canonical transcript creation behavior"
+        },
+        {
+          "source_id": "page-projection-publication-contract",
+          "source_label": "Exact immutable owner-evidence loading"
+        }
+      ]
+    },
+    {
+      "task_id": "implement-reference-reading-note-composition",
+      "title": "Implement exact reading-note composition",
+      "objective": "After compatible core adoption, bind one caller-supplied target core ReadingNoteRequest to one exact available transcript and return the adopted core ReadingNoteResult without persistence or authorship promotion.",
+      "inputs": [
+        "A tested ReferenceReadingApplication transcript-open operation returning the existing canonical SemanticTranscript or one closed non-available disposition.",
+        "One exact compatible Project Koios pin and root workspace lock with verified SemanticTranscript, SemanticDocument, ReadingNoteRequest, ReadingNoteResult, and ReadingNoteComposer imports and independently reviewed successor differences."
+      ],
+      "outputs": [
+        "A tested ReferenceReadingApplication note-compose operation retaining exact transcript correlation and adopted core note values."
+      ],
+      "changes": [
+        "Require the adopted core ReadingNoteRequest transcript to equal the exact transcript-open result.",
+        "Preserve source-ordered span selection and invoke the adopted ReadingNoteComposer once.",
+        "Return an application correlation result containing the exact adopted core ReadingNoteResult and no authorship, adoption, write, or review status."
+      ],
+      "acceptance": [
+        "Alternate transcript substitution, missing spans, reordered spans, stale correlation, and malformed owner evidence fail closed.",
+        "The transcript, caller-supplied draft, and adopted core result remain immutable and nominally unchanged.",
+        "No human authorship, adoption, persistence, vault, rights, support, review, or acceptance claim is added."
+      ],
+      "non_goals": [
+        "Write a note, render Markdown, create backlinks, or infer actual reading.",
+        "Define a new ReadingNote domain model."
+      ],
+      "value": "exact-reference-reading-note-composition",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "reference-transcript-open-boundary",
+          "source_label": "Opening replay, scope, span selection and in-memory compose_note result correlation"
+        },
+        {
+          "source_id": "text-provenance-policy",
+          "source_label": "Separation of the caller-supplied draft, automatically formatted scope and coverage labels, and source-observed transcript"
+        },
+        {
+          "source_id": "target-core-reading-note-contract",
+          "source_label": "Target request, result, composer, authorship limitation, and adoption prerequisite"
+        }
+      ]
+    },
+    {
+      "task_id": "wire-reference-console-reading-consumer",
+      "title": "Add the first local reference-console consumer",
+      "objective": "Expose bounded transcript reading and note preview through reference-console without transferring application or owner authority to HTTP or the browser.",
+      "inputs": [
+        "A tested ReferenceReadingApplication note-compose operation retaining exact transcript correlation and adopted core note values."
+      ],
+      "outputs": [
+        "A private local FastAPI and browser adapter consuming only the reusable application facade."
+      ],
+      "changes": [
+        "Map bounded application dispositions and errors through loopback HTTP.",
+        "Render existing SemanticDocument values with the existing Rendering package.",
+        "Keep browser DTOs as transport projections and prohibit a second TypeScript transcript or note algebra."
+      ],
+      "acceptance": [
+        "FastAPI imports no Ingestion implementation module and never calls ReadingNoteComposer directly.",
+        "Synthetic browser evidence displays exact transcript limitations and note preview without private operator source material.",
+        "No route writes a note, starts processing, or promotes authority."
+      ],
+      "non_goals": [
+        "Remote deployment, private-source transmission, persistence, publication, or provider use."
+      ],
+      "value": "local-reference-reading-consumer",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "reference-console-architecture",
+          "source_label": "Private local adapter and reusable-service boundaries"
+        },
+        {
+          "source_id": "reference-console-browser",
+          "source_label": "Isolated reading workspace and bounded presentation transport"
+        },
+        {
+          "source_id": "reference-transcript-open-boundary",
+          "source_label": "Trusted scope and exact opening before unwritten preview"
+        }
+      ]
+    },
+    {
+      "task_id": "define-reading-note-persistence-effect",
+      "title": "Define the reading-note persistence effect separately",
+      "objective": "Define create-once storage or vault projection for exact adopted ReadingNoteResult values without merging persistence into composition.",
+      "inputs": [
+        "A tested ReferenceReadingApplication note-compose operation retaining exact transcript correlation and adopted core note values."
+      ],
+      "outputs": [
+        "A separately reviewed persistence request, effect owner, repository port, result, conflict, indeterminate-write, and explicit-retry contract."
+      ],
+      "changes": [
+        "Keep paths and storage capabilities in adapters rather than application composition requests.",
+        "Require exact replay, create-once conflict, unknown durable effect, and explicit retry semantics.",
+        "Persist or project the existing ReadingNoteResult instead of defining a new note model."
+      ],
+      "acceptance": [
+        "Composition remains pure and persistence remains separately authorized.",
+        "No existing authored note is overwritten without a separately accepted replacement policy.",
+        "An indeterminate write never becomes success without reconciliation."
+      ],
+      "non_goals": [
+        "Implement storage in the application-contract slice.",
+        "Choose a private vault or deployment root before its owner authorizes that adapter."
+      ],
+      "value": "separate-reading-note-persistence-effect",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "text-provenance-policy",
+          "source_label": "Exact authored revision and adoption boundaries"
+        }
+      ]
+    },
+    {
+      "task_id": "verify-reference-reading-migration-seam",
+      "title": "Verify the application migration seam",
+      "objective": "Compare the co-located Ingestion bridge with an independent in-memory evidence adapter on fixed synthetic cases. Check application outcomes and core identities without claiming independent hosting.",
+      "inputs": [
+        "A tested ReferenceReadingApplication transcript and note-composition boundary.",
+        "Two same-process compositions: the local bridge over controlled owner objects and an independent in-memory evidence port."
+      ],
+      "outputs": [
+        "Independent import, identity, interaction, and adapter-substitution evidence mapped to one exact application revision."
+      ],
+      "changes": [
+        "Check each composition against independent expected values and call traces before comparing results and closed errors.",
+        "Check the inspected imports for Applications dependencies and reverse capability imports. Inspect returned values and public exception chains for diagnostic markers, source bytes and paths.",
+        "Record migration as composition-only evidence, not authorization to move or deploy."
+      ],
+      "acceptance": [
+        "For the tested cases, both compositions preserve core transcript and note values plus application request/result identities.",
+        "The comparison changes only the injected adapter, not models, wires, persistence or authority. It does not establish remote isolation or migration readiness.",
+        "Independent review distinguishes technical evidence from human migration or release authorization."
+      ],
+      "non_goals": [
+        "Perform a repository move, remote deployment, or live data migration.",
+        "Treat adapter equivalence as contract acceptance or release approval."
+      ],
+      "value": "verified-reference-reading-migration-seam",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "semantic-transcript-creation-contract",
+          "source_label": "Owner behavior that adapters must preserve"
+        },
+        {
+          "source_id": "reference-console-architecture",
+          "source_label": "Current local composition and future-adapter boundary"
+        },
+        {
+          "source_id": "reference-transcript-open-boundary",
+          "source_label": "Exact application identities and closed failure meanings"
+        },
+        {
+          "source_id": "reference-reading-migration-verification",
+          "source_label": "Bound synthetic vectors, source fingerprints, replay checks and limits"
+        }
+      ]
+    }
+  ],
+  "decomposition_edges": [
+    {
+      "parent_task_id": "establish-reference-reading-application",
+      "child_task_id": "define-reference-reading-application-contract",
+      "contribution": "Defines ownership, names, ports, authority, and migration seams before code."
+    },
+    {
+      "parent_task_id": "establish-reference-reading-application",
+      "child_task_id": "adopt-projectkoios-reading-note-core-revision",
+      "contribution": "Makes the target core note API available after a separately authorized, exact, reviewed dependency adoption."
+    },
+    {
+      "parent_task_id": "establish-reference-reading-application",
+      "child_task_id": "implement-reference-transcript-query",
+      "contribution": "Implements exact source-correlated access to the existing SemanticTranscript."
+    },
+    {
+      "parent_task_id": "establish-reference-reading-application",
+      "child_task_id": "implement-reference-reading-note-composition",
+      "contribution": "Composes existing core ReadingNoteResult values without persistence."
+    },
+    {
+      "parent_task_id": "establish-reference-reading-application",
+      "child_task_id": "wire-reference-console-reading-consumer",
+      "contribution": "Provides the first real local consumer after the reusable application exists."
+    },
+    {
+      "parent_task_id": "establish-reference-reading-application",
+      "child_task_id": "define-reading-note-persistence-effect",
+      "contribution": "Keeps note persistence a separate effect contract."
+    },
+    {
+      "parent_task_id": "establish-reference-reading-application",
+      "child_task_id": "verify-reference-reading-migration-seam",
+      "contribution": "Checks application identities, owner values and closed outcomes for the tested same-process substitutions only. It does not establish that a future move preserves them."
+    }
+  ],
+  "dependency_edges": [
+    {
+      "prerequisite_task_id": "define-reference-reading-application-contract",
+      "prerequisite_output": "Draft structured architecture and task sources, generated mirrors, and validation evidence for the References reading application boundary.",
+      "dependent_task_id": "adopt-projectkoios-reading-note-core-revision",
+      "dependent_input": "Draft structured architecture and task sources, generated mirrors, and validation evidence for the References reading application boundary.",
+      "rationale": "An adoption decision must use the exact current and target evidence and the defined ownership boundary; this dependency does not authorize the update."
+    },
+    {
+      "prerequisite_task_id": "define-reference-reading-application-contract",
+      "prerequisite_output": "Draft structured architecture and task sources, generated mirrors, and validation evidence for the References reading application boundary.",
+      "dependent_task_id": "implement-reference-transcript-query",
+      "dependent_input": "Draft structured architecture and task sources, generated mirrors, and validation evidence for the References reading application boundary.",
+      "rationale": "Implementation must follow the reviewed ownership, component, capability, and authority boundary."
+    },
+    {
+      "prerequisite_task_id": "adopt-projectkoios-reading-note-core-revision",
+      "prerequisite_output": "One exact compatible Project Koios pin and root workspace lock with verified SemanticTranscript, SemanticDocument, ReadingNoteRequest, ReadingNoteResult, and ReadingNoteComposer imports and independently reviewed successor differences.",
+      "dependent_task_id": "implement-reference-reading-note-composition",
+      "dependent_input": "One exact compatible Project Koios pin and root workspace lock with verified SemanticTranscript, SemanticDocument, ReadingNoteRequest, ReadingNoteResult, and ReadingNoteComposer imports and independently reviewed successor differences.",
+      "rationale": "The installed core supplies the note API. Note composition also requires reviewed dependency adoption, exact transcript opening and separate implementation authorization."
+    },
+    {
+      "prerequisite_task_id": "implement-reference-transcript-query",
+      "prerequisite_output": "A tested ReferenceReadingApplication transcript-open operation returning the existing canonical SemanticTranscript or one closed non-available disposition.",
+      "dependent_task_id": "implement-reference-reading-note-composition",
+      "dependent_input": "A tested ReferenceReadingApplication transcript-open operation returning the existing canonical SemanticTranscript or one closed non-available disposition.",
+      "rationale": "Note composition must bind an exact already-validated transcript rather than load or infer one independently."
+    },
+    {
+      "prerequisite_task_id": "implement-reference-reading-note-composition",
+      "prerequisite_output": "A tested ReferenceReadingApplication note-compose operation retaining exact transcript correlation and adopted core note values.",
+      "dependent_task_id": "wire-reference-console-reading-consumer",
+      "dependent_input": "A tested ReferenceReadingApplication note-compose operation retaining exact transcript correlation and adopted core note values.",
+      "rationale": "The local UI must consume the reusable application rather than acquire owner or composition authority."
+    },
+    {
+      "prerequisite_task_id": "implement-reference-reading-note-composition",
+      "prerequisite_output": "A tested ReferenceReadingApplication note-compose operation retaining exact transcript correlation and adopted core note values.",
+      "dependent_task_id": "define-reading-note-persistence-effect",
+      "dependent_input": "A tested ReferenceReadingApplication note-compose operation retaining exact transcript correlation and adopted core note values.",
+      "rationale": "Persistence semantics must bind the exact pure result and remain outside composition."
+    },
+    {
+      "prerequisite_task_id": "implement-reference-transcript-query",
+      "prerequisite_output": "A tested ReferenceReadingApplication transcript-open operation returning the existing canonical SemanticTranscript or one closed non-available disposition.",
+      "dependent_task_id": "verify-reference-reading-migration-seam",
+      "dependent_input": "A tested ReferenceReadingApplication transcript and note-composition boundary.",
+      "rationale": "Adapter substitution evidence requires one exact implemented application boundary."
+    },
+    {
+      "prerequisite_task_id": "implement-reference-reading-note-composition",
+      "prerequisite_output": "A tested ReferenceReadingApplication note-compose operation retaining exact transcript correlation and adopted core note values.",
+      "dependent_task_id": "verify-reference-reading-migration-seam",
+      "dependent_input": "A tested ReferenceReadingApplication transcript and note-composition boundary.",
+      "rationale": "Migration evidence must cover both transcript opening and note composition."
+    }
+  ]
+}

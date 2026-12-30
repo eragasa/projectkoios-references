@@ -39,6 +39,20 @@
       "sections": []
     },
     {
+      "title": "Transcript and unwritten preview",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`src/web/main.tsx` selects `ReadingWorkspace.tsx` on `/reading` instead of mounting the ordinary console. `reading-transport.ts` sends explicit same-origin POSTs without credentials, caching or redirects. It checks bounded transport fields and opening correlation, and returns readonly views. A single classification of the response status and closed code supplies the message and draft-retention decision. Only invalid preview input and oversized requests permit correction in place. Unknown responses and transport failures clear the opening. It does not implement a semantic document, transcript, note or permission model. Neither input is sent to Pi."
+        },
+        {
+          "type": "paragraph",
+          "text": "The workspace labels the transcript incomplete and shows both semantic identities, limitations and ordered span IDs. Checkboxes submit positions in source order, regardless of click order. The caller supplies printed numbering, pages read, coverage of selected spans, title and text. Span numbers aid navigation. The automatically formatted scope and coverage labels report caller entries, not verified reading. Separate sandboxed frames display escaped server presentations. Editing invalidates the preview; an unavailable or stale opening clears the workspace. The browser does not save a draft, infer adoption, or claim reading completion. `tests/e2e/reading.spec.ts` drives the built console against synthetic evidence, checks literal markup and request order, and blocks non-local requests."
+        }
+      ],
+      "sections": []
+    },
+    {
       "title": "Development toolchain",
       "blocks": [
         {

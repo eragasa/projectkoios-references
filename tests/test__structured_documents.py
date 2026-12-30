@@ -31,6 +31,7 @@ def named_ingestion_link_targets(
         "layout/analysis.py",
         "layout/contracts.py",
         "pdf/artifacts.py",
+        "transcript/semantic/creation/runtime.py",
     ):
         relative = source / name
         target = tmp_path / relative

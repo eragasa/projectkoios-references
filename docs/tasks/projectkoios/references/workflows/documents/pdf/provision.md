@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/projectkoios/references/workflows/documents/pdf/provision.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.references.workflows.documents.pdf.provision`
-- Document version: `0.5.0`
+- Document version: `0.5.1`
 - Status: **Superseded**
-- Source SHA-256: `7880e56964832434c02eea99e3aa3fd4f6522aaf49e0cf0462a1d641fc4bc1c0`
+- Source SHA-256: `a80ec962950179251a440d1d321a1738f5089f2ae328db819d69b2b1346a81c1`
 
 ## Purpose
 
@@ -36,7 +36,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | `historical-owner-fixture-contract` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/README.md | `b6cc801bd7fcbb73cecce6e7a506ca969226f38584cb86c4d79f35023f9a3807` | 6355 |
 | `historical-manual-descriptor` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/descriptor.py | `bd850e4a3fd1c750927d1533039a890c968282e711bc7d65a314e5bffe46224c` | 9260 |
 | `historical-owner-semantics` | experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/semantics.py | `f05910c7c8a5ca0fc35e05bdda2a8b4ef88adb6a08771d012ed7fd8868375c35` | 15507 |
-| `authoritative-consumer-pins` | pyproject.toml | `80e1ee56a1d8348e5671a53f8eab611429ac72d2407af0ecead69440823b0d42` | 2302 |
+| `authoritative-consumer-pins` | docs/contracts/evidence/consumer-pins-e1d55cf.toml | `80e1ee56a1d8348e5671a53f8eab611429ac72d2407af0ecead69440823b0d42` | 2302 |
 
 ## Tasks
 

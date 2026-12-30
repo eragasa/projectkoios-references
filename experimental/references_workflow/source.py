@@ -1,4 +1,4 @@
-"""Non-executing References authoring experiment for Workflow d4d9739."""
+"""Non-executing References authoring experiment for Workflow d863837."""
 
 import re
 from collections.abc import Mapping
@@ -69,7 +69,7 @@ from projectkoios.workflow.sdk.task.payloads import (
 )
 from projectkoios.workflow.sdk.task.source import Task, Workflow
 
-SDK_REVISION = "d4d9739a4c38f3516cbf616c8c671638e99e78cd"
+SDK_REVISION = "d863837bc1417b931057a40512abadb0b77e05cf"
 _VERSION = "0.2.0a1"
 RECONCILIATION_ACTION_ID = (
     "projectkoios.references.collections.reconciliation.operation@1"
