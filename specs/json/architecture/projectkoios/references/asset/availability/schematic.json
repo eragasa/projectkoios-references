@@ -1,0 +1,25 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.asset.availability.schematic",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "SourceAsset availability data flow",
+  "sections": [
+    {
+      "title": "Construction and replay",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    Fields[Reported observation fields] --> Validate[Validate and derive ID]\n    Wire[Standalone JSON bytes] --> Decode[Check size, encoding and field inventory]\n    Decode --> Validate\n    Validate --> Record[Immutable observation]\n    Record --> Encode[Canonical JSON bytes]\n    Encode --> Match{Replay bytes identical?}\n    Wire --> Match\n    Match -->|yes| Replay[Return reconstructed record]\n    Match -->|no| Error[Reject without repair]"
+        },
+        {
+          "type": "paragraph",
+          "text": "Both paths use the same field checks. Only replay compares incoming bytes. The [availability package](index.md) has no source reader or repository port; see the [implementation](implementation.md)."
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

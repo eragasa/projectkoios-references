@@ -48,6 +48,17 @@
       "sections": []
     },
     {
+      "title": "Isolated reading host",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    Config[Trusted scope and exact request] --> Local[Loopback reading host]\n    Browser[Reading workspace] -->|Open or preview| Local\n    Local -->|Every request| Open[Facade open_transcript]\n    Open -->|Available| Check[Check opening ID on preview]\n    Check -->|Match and ordered selection| Compose[Facade compose_note]\n    Open -->|Transcript| Render[Escaped HTML renderer]\n    Compose -->|Unwritten document| Render\n    Render -->|Bounded view| Browser\n    Check -->|Mismatch| Reject[No preview]"
+        }
+      ],
+      "sections": []
+    },
+    {
       "title": "Read next",
       "blocks": [
         {

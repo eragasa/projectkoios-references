@@ -1,0 +1,33 @@
+{
+  "availability_observation_id": "source-asset-availability-observation:sha256:c0bbae29608a8586a2cfcba581346d6faa7fc70e30977470dfdfb84895e07a45",
+  "bibliography_entry_id": "citation-entry:5555555555555555555555555555555555555555555555555555555555555555",
+  "contract_id": "projectkoios.references.bibliography-entry-source-asset-link",
+  "contract_version": "0.1.0",
+  "limitations": [
+    "not-authoring-fitness",
+    "not-canonical-reference-acceptance",
+    "not-continuing-availability",
+    "not-contract-acceptance",
+    "not-human-review",
+    "not-ingestion-status",
+    "not-processing-admission",
+    "not-publication-authorization",
+    "not-rights-clearance",
+    "not-scientific-support",
+    "not-search-admission",
+    "not-source-asset-selection",
+    "not-source-custody"
+  ],
+  "link_id": "bibliography-entry-source-asset-link:sha256:33dcde122b3d18e00096c328c015b7b8ec903dc3ccb1652764df7e45a8ded514",
+  "literal_key_group_id": "citation-group:2222222222222222222222222222222222222222222222222222222222222222",
+  "literal_key_occurrence_ids": [
+    "citation-occurrence:4444444444444444444444444444444444444444444444444444444444444444",
+    "citation-occurrence:3333333333333333333333333333333333333333333333333333333333333333"
+  ],
+  "pre_effect_intent_id": "citation-document-ingestion-intent:sha256:7777777777777777777777777777777777777777777777777777777777777777",
+  "reference_resolution_outcome_id": "citation-identity-projection-item:sha256:4717b2f8e061e53cbba9870ddaed85c8c601941ed9128b020c29f48eeabcb7e7",
+  "source_asset_byte_count": 26,
+  "source_asset_sha256": "0248afb1e7f5689f6fcf8382c84d1d1c673dc127f8e1cc41cb75a5be1e4fae2c",
+  "target_owner_snapshot_id": "citation-snapshot:0000000000000000000000000000000000000000000000000000000000000000",
+  "target_snapshot_record_id": "citation-target-projection:sha256:80440d34fe1c293ca934e803e4c29caba1f36e923e6a29bf76c6dc436e38551a"
+}

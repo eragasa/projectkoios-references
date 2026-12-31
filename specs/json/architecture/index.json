@@ -42,6 +42,8 @@
           "items": [
             "[`projectkoios.rendering.html`](projectkoios/rendering/html/index.md)",
             "[`projectkoios.references.asset.application`](projectkoios/references/asset/application/index.md)",
+            "[`projectkoios.references.asset.availability`](projectkoios/references/asset/availability/index.md)",
+            "[`projectkoios.references.asset.link`](projectkoios/references/asset/link/index.md)",
             "[`projectkoios.references.citations`](projectkoios/references/citations/index.md)",
             "[`projectkoios.references.bibliography`](projectkoios/references/bibliography/index.md)",
             "[`projectkoios.references.citation.resolution`](projectkoios/references/citation/resolution/index.md)",
@@ -72,6 +74,18 @@
         {
           "type": "paragraph",
           "text": "The Courses slice uses overview, schematics, numerics, and scientific authority views for every package, cohesive public module, and public contract class. Coverage is derived from the source tree rather than a manually maintained page count."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Draft application designs",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Reference reading application](python/projectkoios/references/reading/application/index.md) — scoped transcript opening and in-memory note composition using the adopted core API."
+          ]
         }
       ],
       "sections": []

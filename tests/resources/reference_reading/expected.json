@@ -1,0 +1,22 @@
+{
+  "absent-evidence": "reference-transcript-open-result:sha256:fbeac6b2ca5b8b60da2cc1f8751c79ece20dd8b046282e43ccebfac1fe346a9c",
+  "absent-evidence_request": "reference-transcript-open-request:sha256:284bfb0b3dc2a18a1904ab8756ea5663b48ec349b4638adf7f6244c8a32d8e08",
+  "absent-subject": "reference-transcript-open-result:sha256:843d9b3d9d19cf62e899c8a93602b9697101e9c7d0d566ab3797d9493c98af3d",
+  "absent-subject_request": "reference-transcript-open-request:sha256:284bfb0b3dc2a18a1904ab8756ea5663b48ec349b4638adf7f6244c8a32d8e08",
+  "available": "reference-transcript-open-result:sha256:5eb08829c597ee7443b69b42df0b8fbb94a3bf36f119637f04d07653ab5d2089",
+  "changed-source": "reference-transcript-open-result:sha256:a69e8a2e3ba9ad027db75299eeab57a8c79040b0d41b823423c5cb9f28603a8b",
+  "changed-source_request": "reference-transcript-open-request:sha256:284bfb0b3dc2a18a1904ab8756ea5663b48ec349b4638adf7f6244c8a32d8e08",
+  "compose_request": "reference-reading-note-compose-request:sha256:e0da505e3bfc7f1f9ff93d317425fbc6f8520ecfb1f60a8aba9a7efed71a27a1",
+  "compose_result": "reference-reading-note-compose-result:sha256:0ac48594b49432ca2ba7174eb0675354a4977b379ae382e94e181c8bf0a28da1",
+  "core_request": "reading-note-request:sha256:5ee1f8dbb8b8ac42345bf8c1e291a456480051caa04a52f65a20a099a4530c3e",
+  "draft_sha256": "eb55529f19e8202870f29b45ba0f9496f359b824912b3ed3a617cd04d7b8ff29",
+  "note_sha256": "104b9271a3658ef92e0499bcbff65c4224cf98fed780a06e71f59ca89029255c",
+  "obsolete": "reference-transcript-open-result:sha256:f8ac6f1eff1adeb5970904806a0f99f3888f6933af01414da317efbd72a71962",
+  "obsolete_request": "reference-transcript-open-request:sha256:578b692c6651a86759e49a0142985239ee5c0a2ebb1e95b0b1ca2bc7d9965bb9",
+  "open_request": "reference-transcript-open-request:sha256:284bfb0b3dc2a18a1904ab8756ea5663b48ec349b4638adf7f6244c8a32d8e08",
+  "transcript_sha256": "85c08617fca28ffffcc3843ab2c022464616dd5dede85db9f1004f28870bfb02",
+  "unsupported": "reference-transcript-open-result:sha256:649fe05438ef98668a7522001d35dcda8e6ffad100db171b910dc4eb3d9430da",
+  "unsupported_request": "reference-transcript-open-request:sha256:284bfb0b3dc2a18a1904ab8756ea5663b48ec349b4638adf7f6244c8a32d8e08",
+  "wrong-scope": "reference-transcript-open-result:sha256:6491ab27b472eac434fc27398951b8120fb6a5fd61dede5570ff53a1123b398d",
+  "wrong-scope_request": "reference-transcript-open-request:sha256:76c654641f8863ea66ff7b19d420fcfba7e198e5ba1f328d76ad51ed3359c1b0"
+}

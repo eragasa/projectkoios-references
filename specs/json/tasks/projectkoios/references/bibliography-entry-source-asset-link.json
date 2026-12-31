@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.references.bibliography-entry-source-asset-link",
-  "document_version": "0.3.3",
+  "document_version": "0.3.4",
   "status": "Draft",
   "title": "Define and accept the neutral BibliographyEntry-to-SourceAsset link contract",
   "purpose": "Define, independently review, and separately accept the complete References-owned data and action contracts for recording one exact neutral link between a target-owned BibliographyEntry context and exact SourceAsset bytes. All current contract and future implementation artifacts remain in References, while the handoff of an already-issued opaque Applications-owned intent ID is isolated behind a References-hosted adapter that can later move without changing the neutral-link records or identities. This task does not authorize implementation, PDF custody, processing, Workflow execution, Bootstrap wiring, release, deployment, or publication.",
@@ -32,8 +32,8 @@
       "source_id": "predecessor-pdf-provision-evidence",
       "role": "requirements_source",
       "repository_path": "specs/json/tasks/projectkoios/references/workflows/documents/pdf/provision.json",
-      "sha256": "f6059e1517b011afdc453890661da852b9bfd3689b8d8023408c1891998c8a21",
-      "byte_count": 42952
+      "sha256": "aa1cc1d2fd197eac4b453e3241f8a3cbf6a2f8e0189c114b2fa295d38d2e1a15",
+      "byte_count": 42988
     }
   ],
   "tasks": [

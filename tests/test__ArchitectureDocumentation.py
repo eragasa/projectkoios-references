@@ -18,6 +18,11 @@ MIGRATED_MODULES = {
         "AssetApplicationOperationRequest",
         "AssetApplicationOperationResult",
     },
+    "asset/availability": {"SourceAssetAvailabilityObservation"},
+    "asset/link": {
+        "BibliographyEntrySourceAssetLink",
+        "SourceAssetLinkEvidence",
+    },
     "bibliography": {
         "BibLaTeXImportError",
         "BibLaTeXUnavailableError",
@@ -439,6 +444,7 @@ def _expected_documents() -> set[Path]:
         ARCHITECTURE / module / name
         for module in (
             "python/projectkoios/references/console",
+            "python/projectkoios/references/reading/application",
             "python/projectkoios/references/reader/service/ReferenceReaderService",
             "typescript/projectkoios/references/console",
             "typescript/projectkoios/references/console/components/BibliographyWorkspace",
@@ -726,7 +732,11 @@ def test__architecture_docs__report_remaining_modules_without_completion() -> (
         for name in MIGRATED_MODULES
     }
     migrated.update(
-        {"projectkoios.references.courses", "projectkoios.references.reader"}
+        {
+            "projectkoios.references.courses",
+            "projectkoios.references.reader",
+            "projectkoios.references.reading.application",
+        }
     )
     remaining = {
         module

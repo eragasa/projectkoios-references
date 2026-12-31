@@ -21,7 +21,9 @@ are both generated from their References-owned JSON sources.
 
 The schemas below are exact copies from Project Koios at commit
 [`e04fd9a715f3`](https://github.com/eragasa/projectkoios/tree/e04fd9a715f3cd8546186fec7fb07bbda41238b1),
-matching the dependency in `pyproject.toml`. Validation and rendering use
+and remain byte-identical at the current dependency revision
+[`44c809723a1e`](https://github.com/eragasa/projectkoios/tree/44c809723a1e073970b9698a4d998e9c62901f6a).
+Validation and rendering use
 these local schemas without network schema resolution.
 
 - [Document-family configuration schema](document-families/schema/v0/schema.json)

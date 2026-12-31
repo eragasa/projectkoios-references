@@ -33,6 +33,7 @@ def named_source_link_targets(*, repository_root: Path, tmp_path: Path) -> None:
         ingestion / "layout/analysis.py",
         ingestion / "layout/contracts.py",
         ingestion / "pdf/artifacts.py",
+        ingestion / "transcript/semantic/creation/runtime.py",
         rendering / "__init__.py",
         rendering / "html.py",
         rendering_tests / "test__HtmlDocumentRenderer.py",

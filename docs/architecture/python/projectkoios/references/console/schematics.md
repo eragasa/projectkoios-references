@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.python.console.schematic`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `fbfb723e91ef9c9328fa7434a79c33122b51a8045ba150d938a915ef72729b37`
+- Source SHA-256: `1f43b306530858ddf50008d4e72c9f585e07c7fa3b7d14bdf962f8f1d902d83a`
 
 ## From PDF receipt to browser updates
 
@@ -70,6 +70,21 @@ flowchart LR
 ```
 
 The default facade is unavailable. FastAPI neither discovers provider credentials nor creates a fallback session. Enabling Pi requires absolute paths to the Node executable, compiled sidecar, and strict configuration. `PiInteraction` owns exact binding membership, private-text policy, standardized domain errors, and bounded result validation; its backend owns only sidecar transport and child lifecycle. The sidecar uses only the explicitly named auth store, model catalog, provider, model, thinking level, working directory, and private-text policy; it disables project and global resource discovery and retains no second session transcript on disk.
+
+## Isolated reading host
+
+```mermaid
+flowchart LR
+    Config[Trusted scope and exact request] --> Local[Loopback reading host]
+    Browser[Reading workspace] -->|Open or preview| Local
+    Local -->|Every request| Open[Facade open_transcript]
+    Open -->|Available| Check[Check opening ID on preview]
+    Check -->|Match and ordered selection| Compose[Facade compose_note]
+    Open -->|Transcript| Render[Escaped HTML renderer]
+    Compose -->|Unwritten document| Render
+    Render -->|Bounded view| Browser
+    Check -->|Mismatch| Reject[No preview]
+```
 
 ## Read next
 

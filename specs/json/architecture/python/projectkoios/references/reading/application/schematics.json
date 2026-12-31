@@ -1,0 +1,64 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.python.reading.application.schematics",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference reading application boundary — schematics",
+  "sections": [
+    {
+      "title": "Transcript opening",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    Scope[Exact configured References reading scope] --> Q[ReferenceTranscriptOpenRequest]\n    Q --> App[ReferenceReadingApplication]\n    App --> Gate[Replay request identity and check configured scope]\n    Gate --> SubjectPort[ReferenceReadingSubjectResolver]\n    App --> EvidencePort[ReferenceTranscriptEvidenceLoader]\n    SubjectPort --> Ref[Exact in-scope References subject and SourceAsset identity]\n    EvidencePort --> Leaf[Checkout-only Ingestion bridge]\n    Leaf --> Pin[Pre-authorized exact receipt request]\n    Leaf --> Pub[Read-only verified Ingestion publication load]\n    Pub --> Creator[Existing SemanticTranscriptCreator]\n    Creator --> Core[Existing core SemanticTranscript]\n    App --> Check[Verify scope, subject, source, receipt and canonical transcript replay]\n    Check --> Result[ReferenceTranscriptOpenResult]\n    Result --> Available[available with exact existing SemanticTranscript]\n    Result --> Closed[bounded non-available disposition]\n    App -. injected reads only .-> Limit[No source processing or writes]"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "In-memory reading-note composition",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    Gate[Configured reading scope] --> Verify[Replay opening and check scope, exact transcript and span order]\n    Open[Available ReferenceTranscriptOpenResult] --> Request[ReferenceReadingNoteComposeRequest]\n    Draft[Core ReadingNoteRequest with caller-supplied draft] --> Request\n    Request --> App[ReferenceReadingApplication.compose_note]\n    App --> Verify\n    Verify -->|valid| Composer[One core ReadingNoteComposer.action call]\n    Verify -->|invalid| Error[Closed application error]\n    Composer --> CoreResult[Core ReadingNoteResult]\n    CoreResult --> Check[Check draft, labels, selected spans and identities]\n    Check -->|match| Result[ReferenceReadingNoteComposeResult]\n    Check -->|conflict| Error\n    Result -. deferred explicit adapter .-> Persist[Future create-once repository]\n    Result --> Console[Local reference-console unwritten preview]"
+        },
+        {
+          "type": "paragraph",
+          "text": "Composition uses the supplied opening without a second owner lookup. The core request carries the caller-supplied draft, not proof of authorship, adoption, or review. The installed application imports the adopted core reading-note API. Opening a transcript reads through injected ports but does not invoke the composer."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Dependency direction and migration",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TB\n    Core[Current Project Koios SemanticTranscript]\n    Target[Pinned core reading-note API]\n    Ingestion[Ingestion source-observed and transcript capabilities]\n    References[Collection-scoped References subject capabilities]\n    Ports[Leaf composition adapters]\n    App[References reading application]\n    Http[Read-only loopback FastAPI adapter]\n    Browser[Reference-console reading workspace]\n    App --> Core\n    App --> Target\n    Ports --> Ingestion\n    Ports --> References\n    Ports --> App\n    Http --> App\n    Http --> Rendering[Escaped HTML presentation]\n    Browser --> Http\n    Future[Future moved or remote adapters] -. replace only .-> Ports\n    Applications[Excluded: projectkoios-applications]"
+        },
+        {
+          "type": "paragraph",
+          "text": "The solid arrows show import or use direction, not transfer of semantic ownership. Owner capabilities remain independently usable and never import the application; leaf adapters import the owner capabilities and the application ports they satisfy. Only the composition operation calls the core composer; the local console calls the facade. A later migration replaces the leaf adapter and composition root while preserving the application and all adopted core values."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Read next",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Application index](index.md)",
+            "[Implementation design](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

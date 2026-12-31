@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/semantic-document-html-renderer.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.semantic-document-html-renderer`
-- Document version: `0.1.2`
+- Document version: `0.1.3`
 - Status: **Draft**
-- Source SHA-256: `f7ecadf2655e409c22715df1e5d4aa6c9633cbe829e72d6cb05e9f08cbfa11c1`
+- Source SHA-256: `32a0a2b6e9639b6edb5fcfede943a3de6188f8643a29ebc4beebfdddfc06534a`
 
 ## Purpose
 
@@ -27,7 +27,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | --- | --- | --- | --- |
 | `rendering-package-architecture` | specs/json/architecture/projectkoios/rendering/index.json | `1c2631a3d2298cccefd972b817f198e0f561090993271acf66a40d05b305ef3a` | 1771 |
 | `html-renderer-implementation-architecture` | specs/json/architecture/projectkoios/rendering/html/implementation.json | `9861d70bd425c9d1ffcd902ec3c728c5409e83327706c0757139277af54c6494` | 2714 |
-| `rendering-package-metadata` | python/distributions/rendering/pyproject.toml | `470ce234ceec8d299229c9e6ad9f0847f839f1934c6b3b5dafb297e72c1f74a8` | 1090 |
+| `rendering-package-metadata` | python/distributions/rendering/pyproject.toml | `5e2465061333ce2f6e3306dd98c06b8288878240d53d73af32fadd490e98697c` | 1090 |
 
 ## Tasks
 

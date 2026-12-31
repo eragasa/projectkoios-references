@@ -21,6 +21,16 @@
       "sections": []
     },
     {
+      "title": "Read-only workspace",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "On the isolated reading host, `/reading` mounts only `ReadingWorkspace`. It presents the observed transcript, source provenance and limitations separately from the caller's draft and unwritten preview. The browser neither chooses a collection nor supplies an owner record."
+        }
+      ],
+      "sections": []
+    },
+    {
       "title": "Read next",
       "blocks": [
         {

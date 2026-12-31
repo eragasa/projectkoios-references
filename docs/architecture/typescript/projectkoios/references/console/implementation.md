@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.typescript.console.implementation`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `0ea18a6a7d13553c55e6ac4525732736450594e5d6876dfec0efcfd51ea6c4a0`
+- Source SHA-256: `65983611d037359685d584fd8c7f0ed9e397c7995002200c2fb869fd7d289b83`
 
 ## Package boundaries
 
@@ -27,6 +27,12 @@
 - Ingestion activity: subscribe through the transport module for the selected binding. Display verification, extraction, and layout as separate steps. Show a page count only when the server supplies one. Lay out ambiguity and job failures separately from completed extraction.
 - Saved page viewer: load one explicitly opened physical page for the selected binding. Distinguish access denial, missing pages, and damaged artifacts without showing backend diagnostics. Render plain native text and optional automatic layout warnings; pass selections through the shared passage draft record, not through the Pi transport.
 - Pi panel: show the exact binding, source revision, and passage before submission. Display the configured model label and require separate private-text permission. Submit only bounded fields to FastAPI; do not read arbitrary PDFs, choose job paths, discover credentials, or contact a model provider directly. An unavailable service remains visibly unconfigured rather than falling back to another agent runtime.
+
+## Transcript and unwritten preview
+
+`src/web/main.tsx` selects `ReadingWorkspace.tsx` on `/reading` instead of mounting the ordinary console. `reading-transport.ts` sends explicit same-origin POSTs without credentials, caching or redirects. It checks bounded transport fields and opening correlation, and returns readonly views. A single classification of the response status and closed code supplies the message and draft-retention decision. Only invalid preview input and oversized requests permit correction in place. Unknown responses and transport failures clear the opening. It does not implement a semantic document, transcript, note or permission model. Neither input is sent to Pi.
+
+The workspace labels the transcript incomplete and shows both semantic identities, limitations and ordered span IDs. Checkboxes submit positions in source order, regardless of click order. The caller supplies printed numbering, pages read, coverage of selected spans, title and text. Span numbers aid navigation. The automatically formatted scope and coverage labels report caller entries, not verified reading. Separate sandboxed frames display escaped server presentations. Editing invalidates the preview; an unavailable or stale opening clears the workspace. The browser does not save a draft, infer adoption, or claim reading completion. `tests/e2e/reading.spec.ts` drives the built console against synthetic evidence, checks literal markup and request order, and blocks non-local requests.
 
 ## Development toolchain
 
