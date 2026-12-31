@@ -15,7 +15,7 @@ function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
 }
 
-async function submitDraft(response: Response) {
+async function submitDraft(response: Response | Promise<Response>, keyboard = false) {
   const user = userEvent.setup();
   const fetch = vi.fn().mockResolvedValueOnce(json(view)).mockResolvedValueOnce(response);
   vi.stubGlobal("fetch", fetch);
@@ -29,7 +29,14 @@ async function submitDraft(response: Response) {
   await user.type(screen.getByLabelText("Coverage of selected spans (as entered)"), "A C");
   await user.type(screen.getByLabelText("Note title"), "Test");
   await user.type(screen.getByLabelText("Draft text"), "Draft");
-  await user.click(screen.getByRole("button", { name: "Preview note" }));
+  const preview = screen.getByRole("button", { name: "Preview note" });
+  if (keyboard) {
+    await user.tab();
+    expect(preview).toHaveFocus();
+    await user.keyboard("{Enter}");
+  } else {
+    await user.click(preview);
+  }
   expect(fetch).toHaveBeenCalledTimes(2);
   return { user, fetch };
 }
@@ -106,15 +113,72 @@ test.each([
   ["request-too-large", 413, "exceeds the local request limit"],
 ] as const)("keeps the draft editable on %s without retrying", async (detail, status, message) => {
   const { user, fetch } = await submitDraft(json({ detail }, status));
-  expect(await screen.findByRole("alert")).toHaveTextContent(message);
+  const alert = await screen.findByRole("alert");
+  const preview = screen.getByRole("button", { name: "Preview note" });
+  expect(alert).toHaveTextContent(message);
+  expect(preview.closest("form")).toContainElement(alert);
+  expect(preview).toHaveFocus();
   expect(screen.getByLabelText("Draft text")).toHaveValue("Draft");
   expect(screen.getByLabelText("1. span:z")).toBeChecked();
+  expect(screen.getByLabelText("3. span:a")).toBeChecked();
   await user.type(screen.getByLabelText("Draft text"), " edit");
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Close and clear draft" }));
   expect(screen.queryByLabelText("Draft text")).not.toBeInTheDocument();
   expect(fetch).toHaveBeenCalledTimes(2);
 });
+
+for (const [detail, status] of [["invalid-request", 422], ["request-too-large", 413]] as const) {
+  test.each([
+    ["pointer submit", false, "stay"],
+    ["keyboard submit", true, "stay"],
+    ["transcript focus", false, "source"],
+    ["pointer on source heading", false, "heading"],
+    ["keyboard page navigation", true, "page"],
+  ] as const)(`delayed ${status} respects %s`, async (_case, keyboard, move) => {
+    let release!: (response: Response) => void;
+    const pending = new Promise<Response>((resolve) => { release = resolve; });
+    const { user, fetch } = await submitDraft(pending, keyboard);
+    const preview = screen.getByRole("button", { name: "Preview note" });
+    expect(preview).toBeDisabled();
+    // Don't insert and remove a status row above someone reading the transcript.
+    expect(preview.parentElement).toContainElement(screen.getByRole("status"));
+    const scroll = vi.fn();
+    Object.defineProperty(preview.parentElement, "scrollIntoView", { value: scroll });
+    const transcript = screen.getByTitle("Rendered transcript");
+    if (move === "source") transcript.focus();
+    if (move === "heading") await user.click(screen.getByRole("heading", { name: /Source transcript/ }));
+    if (move === "page") await user.keyboard("{PageUp}");
+    const previous = document.activeElement;
+
+    release(json({ detail }, status));
+    const alert = await screen.findByRole("alert");
+    expect(preview.closest("form")).toContainElement(alert);
+    expect(preview).toBeEnabled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    if (move === "stay") {
+      expect(preview).toHaveFocus();
+      expect(scroll).toHaveBeenCalledExactlyOnceWith({ block: "nearest" });
+    } else {
+      expect(document.activeElement).toBe(previous);
+      expect(scroll).not.toHaveBeenCalled();
+    }
+    expect(screen.getByLabelText("Draft text")).toHaveValue("Draft");
+    expect(screen.getByLabelText("1. span:z")).toBeChecked();
+    expect(screen.getByLabelText("3. span:a")).toBeChecked();
+    expect(fetch).toHaveBeenCalledTimes(2);
+
+    // A previous decision to read elsewhere must not suppress the next rejection.
+    await user.type(screen.getByLabelText("Draft text"), " edit");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    fetch.mockResolvedValueOnce(json({ detail }, status));
+    await user.click(preview);
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(preview).toHaveFocus();
+    expect(scroll).toHaveBeenCalledTimes(move === "stay" ? 2 : 1);
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+}
 
 test("a rejected opening fetch exposes no transcript or private error and does not retry", async () => {
   const user = userEvent.setup();

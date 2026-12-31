@@ -203,6 +203,15 @@ li {
   overflow: auto;
 }
 
+.reading input:not([type="checkbox"]),
+.reading textarea {
+  border-color: #71839b;
+}
+
+.reading-submit {
+  scroll-margin-block: 0.75rem;
+}
+
 .reading button[type="submit"] {
   background: #244783;
   color: white;
