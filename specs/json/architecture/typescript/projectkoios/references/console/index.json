@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.references.architecture.typescript.console",
-  "architecture_version": "0.1.0",
+  "architecture_version": "0.1.1",
   "status": "Draft",
   "title": "References website — TypeScript",
   "sections": [
@@ -21,11 +21,11 @@
       "sections": []
     },
     {
-      "title": "Read-only workspace",
+      "title": "Isolated reading workspace",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "On the isolated reading host, `/reading` mounts only `ReadingWorkspace`. It presents the observed transcript, source provenance and limitations separately from the caller's draft and unwritten preview. The browser neither chooses a collection nor supplies an owner record."
+          "text": "On the isolated reading host, `/reading` mounts `ReadingWorkspace` instead of the processing console. It owns the opening, draft form and preview requests. Its `ReadingPanes` component keeps the incomplete transcript, identities and limitations separate from the editable draft and unwritten preview. It manages layout and keyboard navigation, not evidence or storage. The browser neither chooses a collection nor supplies an owner record."
         }
       ],
       "sections": []
@@ -38,6 +38,7 @@
           "items": [
             "[Schematics](schematics.md)",
             "[Implementation design](implementation.md)",
+            "[Try the isolated reading workspace](../../../../../userguide/components/reference-console.md#try-the-isolated-reading-workspace)",
             "[Bibliography workspace](components/BibliographyWorkspace/index.md)",
             "[Extraction warning review workspace](components/ExtractionWarningReviewWorkspace/index.md)",
             "[Ingestion activity panel](components/IngestionActivity/index.md)",

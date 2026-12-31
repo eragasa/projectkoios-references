@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.references.architecture.typescript.console.schematic",
-  "architecture_version": "0.1.0",
+  "architecture_version": "0.1.1",
   "status": "Draft",
   "title": "References website — TypeScript schematic",
   "sections": [
@@ -27,7 +27,11 @@
         {
           "type": "diagram",
           "notation": "mermaid",
-          "source": "flowchart LR\n    View[ReadingWorkspace] -->|Explicit open| Transport[reading-transport]\n    Transport <-->|Same-origin JSON| Host[Isolated local reading host]\n    Transport --> Evidence[Transcript frame and limitations]\n    Evidence --> Select[Spans in source order]\n    Select --> Form[Caller draft and scope]\n    Form -->|Preview| Transport\n    Transport --> Preview[Unwritten preview frame]\n    Form -->|Edit| Clear[Remove prior preview]"
+          "source": "flowchart LR\n    View[ReadingWorkspace] -->|Open or preview| Transport[reading-transport]\n    Transport <-->|Same-origin JSON| Host[Isolated local reading host]\n    Transport -->|Checked views or failure| View\n    View -->|Form and readonly views| Panes[ReadingPanes]\n    Panes -->|Read transcript in source mode| Source[Sandboxed transcript]\n    Panes -->|Read preview| Note[Separate sandboxed preview]\n    Panes -->|Return to draft| Form[Mounted draft and span selection]\n    Form -->|Edit invalidates preview| View"
+        },
+        {
+          "type": "paragraph",
+          "text": "The frame arrows represent explicit focus transfers, not access to either document. Shift+Tab returns to host controls from the passive reading content. Escape exits source mode only when the host has focus. A delayed rejection must not pull the reader out of either the transcript or its controls."
         }
       ],
       "sections": []

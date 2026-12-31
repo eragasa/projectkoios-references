@@ -17,15 +17,41 @@ Append `/reading` to the printed `http://127.0.0.1:PORT` address. Choose
 Transcript ID and limitations. This does not open a PDF. Page headings and
 span numbers help you navigate; they do not verify the text or its structure.
 
-Select spans in any order; the preview uses source order. Enter a printed
-section (for example `2.9`), pages read, coverage of the selected spans,
-title and synthetic draft text. Pages and coverage are your entries, not
-measurements. **Preview note** reopens the configured evidence and compares
-it with the displayed opening. The preview formats scope and coverage labels
-above your draft. The proposed basename is not a saved file.
+The transcript and draft appear side by side on wide screens and stack on
+narrow screens. Choose **Write draft** to jump to the text box. **Return to
+source** takes you back to the transcript heading. **Focus on source** hides
+the draft without clearing it. Use **Return to draft** to resume editing.
 
-Edits remove the old preview. You can correct a rejected or oversized draft.
-Closing the workspace or losing the opening clears the draft. Do not enter private material. Stop the server with Ctrl+C.
+Select 1–256 spans in any order; the preview uses source order. Enter a
+printed section (for example `2.9`), pages read, coverage of the selected
+spans, title and synthetic draft text. Pages and coverage are your entries,
+not measurements. **Preview note** reopens the configured evidence and
+compares it with the displayed opening. The preview formats scope and
+coverage labels above your draft. The proposed basename is not a saved file.
+
+### Read with the keyboard
+
+- From the transcript heading, press **Tab** for the first span, or
+  **Shift+Tab** for the draft shortcut. Press **Shift+Tab** once more to
+  reach **Focus on source**, then **Enter** to activate it.
+- In source focus mode, tab to **Read transcript** and press **Enter**.
+  Use **Page Down** and **Page Up** to read. Press **Shift+Tab** to return
+  to **Read transcript** before pressing **Escape** to leave focus mode.
+  Escape inside the transcript does not reach the workspace. To resume
+  writing directly, use **Shift+Tab** again from **Read transcript** to
+  reach the draft shortcut when available, then press **Enter**.
+- After a successful preview, tab to **Read preview** and press **Enter**.
+  Use the same page keys. **Shift+Tab** returns to **Read preview**;
+  another **Shift+Tab** reaches **Back to draft**.
+
+Edits remove the old preview. If a draft is invalid or too large, correct it
+and choose **Preview note** again. If you moved back to the source while
+waiting, the workspace leaves you there. Return to the draft to see the
+message beside **Preview note**.
+
+**Close and clear draft** or loss of the opening discards the draft.
+Do not enter private material. Stop the server with Ctrl+C.
+
 The regular processing console below does not enable reading access.
 
 ## Ingestion activity
