@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/projectkoios/references/bibliography-entry-source-asset-link.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.references.bibliography-entry-source-asset-link`
-- Document version: `0.3.3`
+- Document version: `0.3.4`
 - Status: **Draft**
-- Source SHA-256: `3a09a701d1198722f601340b96e0c9c75fd1fc23e5e9265e4d15d71893ed2183`
+- Source SHA-256: `896d02b104ac8144cfb19605fbfe0f25311063899ed3b0ab92cfe65cd1590c8f`
 
 ## Purpose
 
@@ -28,7 +28,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | `proposed-neutral-link-contract` | docs/contracts/bibliography-entry-source-assets.md | `2b9200940eca9a2f7f231935f62283fbf90d1cd73f47f7affc0f6ba987b13435` | 5951 |
 | `document-citation-separation-contract` | docs/contracts/document-citations.md | `458e95ff0b5c1cac72e826d48a22f3610427d248ef9002057ba138c51599bedb` | 8351 |
 | `bibliography-link-architecture-proposal` | specs/json/architecture/projectkoios/references/bibliography/implementation.json | `14265331a8d29946c3bed3ad49b20c8ffb6728e61b0bfcc3acf28e880c7d5cf3` | 4743 |
-| `predecessor-pdf-provision-evidence` | specs/json/tasks/projectkoios/references/workflows/documents/pdf/provision.json | `f6059e1517b011afdc453890661da852b9bfd3689b8d8023408c1891998c8a21` | 42952 |
+| `predecessor-pdf-provision-evidence` | specs/json/tasks/projectkoios/references/workflows/documents/pdf/provision.json | `aa1cc1d2fd197eac4b453e3241f8a3cbf6a2f8e0189c114b2fa295d38d2e1a15` | 42988 |
 
 ## Tasks
 

@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.references.workflows.documents.pdf.provision",
-  "document_version": "0.5.2",
+  "document_version": "0.5.3",
   "status": "Superseded",
   "title": "Legacy reference-PDF provision Workflow compatibility evidence",
   "purpose": "Preserve the completed EEA-4 source, compiler-selection, and pure runtime-admission slices as deterministic Workflow compatibility evidence. Their use of canonical means compiler-canonical for the predecessor fixture; it does not define the current product operation, transfer private PDF receipt custody to References, or implement the current architecture's exact neutral SourceAsset link.",
@@ -87,9 +87,9 @@
     {
       "source_id": "authoritative-consumer-pins",
       "role": "requirements_source",
-      "repository_path": "pyproject.toml",
-      "sha256": "ad43a55cf1c848ba62b3d0eb3731dfbd355cbd6aca92a3b0497de8f02d6684e1",
-      "byte_count": 2242
+      "repository_path": "docs/contracts/evidence/consumer-pins-e1d55cf.toml",
+      "sha256": "80e1ee56a1d8348e5671a53f8eab611429ac72d2407af0ecead69440823b0d42",
+      "byte_count": 2302
     }
   ],
   "tasks": [

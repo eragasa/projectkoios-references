@@ -1,8 +1,8 @@
 # References Workflow consumer-acceptance pilot
 
 This bounded experiment verifies References as a source consumer of exact
-Workflow revision `d4d9739a4c38f3516cbf616c8c671638e99e78cd` and Mothership
-revision `e04fd9a715f3cd8546186fec7fb07bbda41238b1`. It is not installed by the
+Workflow revision `d863837bc1417b931057a40512abadb0b77e05cf` and Mothership
+revision `44c809723a1e073970b9698a4d998e9c62901f6a`. It is not installed by the
 References wheel and is not connected to a website, worker, scheduler, provider,
 or effect host.
 
@@ -41,11 +41,14 @@ production adoption.
 The `workflow-consumer-acceptance` optional extra and workspace lock resolve:
 
 - `projectkoios` from
-  `e04fd9a715f3cd8546186fec7fb07bbda41238b1`;
+  `44c809723a1e073970b9698a4d998e9c62901f6a`;
 - `projectkoios-workflow` from
-  `d4d9739a4c38f3516cbf616c8c671638e99e78cd`; and
+  `d863837bc1417b931057a40512abadb0b77e05cf`; and
 - `projectkoios-workflow-sdk` from the `python/` subdirectory of the same
   Workflow revision.
+
+The superseded PDF-provision compatibility records describe the original
+EEA-4 comparison, not these live pins. Their captured revisions are unchanged.
 
 Workflow is not a mandatory References wheel dependency. The unrelated
 Ingestion `workflow` optional extra remains pinned to its existing restricted
@@ -55,7 +58,7 @@ SNAKES dependency and is not used by this pilot.
 
 ```bash
 uv lock --check
-uv sync --all-extras
+uv sync --locked --all-packages --all-extras --group reference-console
 .venv/bin/python -m experimental.references_workflow.check
 .venv/bin/pytest -q experimental/references_workflow/tests
 ```

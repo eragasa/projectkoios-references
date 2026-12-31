@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.references.architecture.typescript.console.schematic`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `f7addc081c7a33d2727fbf53324f6be5e70e71f80d0e4b0c6dc68130e5b87bed`
+- Source SHA-256: `4147b547fbbb514b82fb610d696b3cf1be79dfafb40094f0d9ea13d137eab258`
 
 ## Reader and progress panel
 
@@ -35,6 +35,20 @@ flowchart LR
 ```
 
 If the progress connection drops, keep the last displayed state and show that it may be stale. On reconnect, replace it with the latest status. Neither connection action changes the ingestion job.
+
+## Separate reading workspace
+
+```mermaid
+flowchart LR
+    View[ReadingWorkspace] -->|Explicit open| Transport[reading-transport]
+    Transport <-->|Same-origin JSON| Host[Isolated local reading host]
+    Transport --> Evidence[Transcript frame and limitations]
+    Evidence --> Select[Spans in source order]
+    Select --> Form[Caller draft and scope]
+    Form -->|Preview| Transport
+    Transport --> Preview[Unwritten preview frame]
+    Form -->|Edit| Clear[Remove prior preview]
+```
 
 ## Read next
 

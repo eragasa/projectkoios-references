@@ -1,0 +1,120 @@
+{
+  "complete": false,
+  "id": "semantic-transcript-document:sha256:294ec509efda46673233e2a91bc44ab5e0c4487b96b633eabb453d8ab1005e8e",
+  "limitations": [
+    "Automated native-PDF transcript; human review has not occurred.",
+    "Text completeness is not established.",
+    "Heading, table, figure, and equation semantics are not established.",
+    "Extraction warning: pdf.low_text_density.",
+    "Page-projection limitation: citation_acceptance_not_established.",
+    "Page-projection limitation: claim_support_not_established.",
+    "Page-projection limitation: proofreading_not_established.",
+    "Page-projection limitation: publication_suitability_not_established.",
+    "Page-projection limitation: rights_not_established.",
+    "Page-projection limitation: scientific_validity_not_established."
+  ],
+  "profile_id": "projectkoios.docs.semantic-transcript:v1",
+  "provenance": [
+    {
+      "source_identity": "reading-managed-artifact-source:sha256:9299d58b21b17f0df0dd5c92b9aed6437a9ebfe0271303b94cc1b15e0d578211",
+      "span_id": "reading-source-span:sha256:25642edb2da9e951867ecb8074db83eb50341159e37f661a0072aaa7d20c55ee",
+      "type": "source_reference"
+    },
+    {
+      "source_identity": "reading-managed-artifact-source:sha256:9299d58b21b17f0df0dd5c92b9aed6437a9ebfe0271303b94cc1b15e0d578211",
+      "span_id": "reading-source-span:sha256:7936cbca50703fe9d4d86b606f6b3d2ba623de6c5102e1ec490a3950b9921742",
+      "type": "source_reference"
+    },
+    {
+      "source_identity": "reading-managed-artifact-source:sha256:9299d58b21b17f0df0dd5c92b9aed6437a9ebfe0271303b94cc1b15e0d578211",
+      "span_id": "reading-source-span:sha256:a42629558b4ff70e5f521f43abeb353c3c16e1dedf14cdd3512a7a8e151fe779",
+      "type": "source_reference"
+    }
+  ],
+  "sections": [
+    {
+      "bibliography": null,
+      "content": [
+        {
+          "content": [
+            {
+              "type": "text",
+              "value": "Zeta fixture text."
+            }
+          ],
+          "source_references": [
+            {
+              "source_identity": "reading-managed-artifact-source:sha256:9299d58b21b17f0df0dd5c92b9aed6437a9ebfe0271303b94cc1b15e0d578211",
+              "span_id": "reading-source-span:sha256:25642edb2da9e951867ecb8074db83eb50341159e37f661a0072aaa7d20c55ee",
+              "type": "source_reference"
+            }
+          ],
+          "type": "paragraph"
+        }
+      ],
+      "id": "page-projection-page:sha256:d8e9c81c54a0df410911d90c4d274c1b3194fd6fe54c89f524bbfdfebf5a45d4",
+      "source_references": [],
+      "title": "Page 1",
+      "type": "document_section"
+    },
+    {
+      "bibliography": null,
+      "content": [
+        {
+          "content": [
+            {
+              "type": "text",
+              "value": "Middle fixture text."
+            }
+          ],
+          "source_references": [
+            {
+              "source_identity": "reading-managed-artifact-source:sha256:9299d58b21b17f0df0dd5c92b9aed6437a9ebfe0271303b94cc1b15e0d578211",
+              "span_id": "reading-source-span:sha256:7936cbca50703fe9d4d86b606f6b3d2ba623de6c5102e1ec490a3950b9921742",
+              "type": "source_reference"
+            }
+          ],
+          "type": "paragraph"
+        }
+      ],
+      "id": "page-projection-page:sha256:b4bd5e26c954d6975a578b92db9f4513e9dfc5cb53b8f37a42e0bb0e42555f06",
+      "source_references": [],
+      "title": "Page 2",
+      "type": "document_section"
+    },
+    {
+      "bibliography": null,
+      "content": [
+        {
+          "content": [
+            {
+              "type": "text",
+              "value": "Alpha fixture text."
+            }
+          ],
+          "source_references": [
+            {
+              "source_identity": "reading-managed-artifact-source:sha256:9299d58b21b17f0df0dd5c92b9aed6437a9ebfe0271303b94cc1b15e0d578211",
+              "span_id": "reading-source-span:sha256:a42629558b4ff70e5f521f43abeb353c3c16e1dedf14cdd3512a7a8e151fe779",
+              "type": "source_reference"
+            }
+          ],
+          "type": "paragraph"
+        }
+      ],
+      "id": "page-projection-page:sha256:27f2112e21f888ba35b19edff73fead9409653d2fa5afd7c31af25201f70a3b7",
+      "source_references": [],
+      "title": "Page 3",
+      "type": "document_section"
+    }
+  ],
+  "source_identity": "reading-managed-artifact-source:sha256:9299d58b21b17f0df0dd5c92b9aed6437a9ebfe0271303b94cc1b15e0d578211",
+  "source_span_ids": [
+    "reading-source-span:sha256:25642edb2da9e951867ecb8074db83eb50341159e37f661a0072aaa7d20c55ee",
+    "reading-source-span:sha256:7936cbca50703fe9d4d86b606f6b3d2ba623de6c5102e1ec490a3950b9921742",
+    "reading-source-span:sha256:a42629558b4ff70e5f521f43abeb353c3c16e1dedf14cdd3512a7a8e151fe779"
+  ],
+  "title": "Migration fixture",
+  "transcript_identity": "semantic-transcript:sha256:a2e77a758eaf16935e18c0a591b88398f46dc84050881aae230a0be68c24bc4f",
+  "type": "semantic_transcript"
+}

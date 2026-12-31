@@ -177,6 +177,37 @@ li {
   font-weight: 700;
 }
 
+.reading-columns {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr));
+  overflow-wrap: anywhere;
+}
+
+.reading-columns section,
+.reading-columns fieldset {
+  min-width: 0;
+}
+
+.reading-columns iframe {
+  background: white;
+  border: 1px solid #8a98af;
+  border-radius: 0.5rem;
+  box-sizing: border-box;
+  height: 60vh;
+  width: 100%;
+}
+
+.reading-spans {
+  max-height: 14rem;
+  overflow: auto;
+}
+
+.reading button[type="submit"] {
+  background: #244783;
+  color: white;
+}
+
 @media (max-width: 48rem) {
   main {
     padding: 2rem 1rem;

@@ -1,4 +1,34 @@
-# Local References console: ingestion activity
+# Local References console
+
+## Try the isolated reading workspace
+
+This example uses invented evidence only. It needs no catalog, PDF, jobs
+folder or provider. From the workspace root, build and run the example:
+
+```bash
+uv sync --locked --all-packages --all-extras --group reference-console
+npm --prefix typescript ci
+npm --prefix typescript --workspace @projectkoios/reference-console run build
+.venv/bin/python -B python/apps/reference-console/tests/reading_fixture.py
+```
+
+Append `/reading` to the printed `http://127.0.0.1:PORT` address. Choose
+**Open transcript** to see the incomplete transcript, its Source ID,
+Transcript ID and limitations. This does not open a PDF. Page headings and
+span numbers help you navigate; they do not verify the text or its structure.
+
+Select spans in any order; the preview uses source order. Enter a printed
+section (for example `2.9`), pages read, coverage of the selected spans,
+title and synthetic draft text. Pages and coverage are your entries, not
+measurements. **Preview note** reopens the configured evidence and compares
+it with the displayed opening. The preview formats scope and coverage labels
+above your draft. The proposed basename is not a saved file.
+
+Edits remove the old preview. You can correct a rejected or oversized draft.
+Closing the workspace or losing the opening clears the draft. Do not enter private material. Stop the server with Ctrl+C.
+The regular processing console below does not enable reading access.
+
+## Ingestion activity
 
 The console lists references with an exact PDF binding in one configured
 collection. Choose a reference to see the last saved processing stage. The

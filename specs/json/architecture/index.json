@@ -79,6 +79,18 @@
       "sections": []
     },
     {
+      "title": "Draft application designs",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Reference reading application](python/projectkoios/references/reading/application/index.md) — scoped transcript opening and in-memory note composition using the adopted core API."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
       "title": "Remaining unmigrated modules",
       "blocks": [
         {

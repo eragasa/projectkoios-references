@@ -1,4 +1,4 @@
-"""Verify References as an exact Workflow d4d9739 consumer."""
+"""Verify References as an exact Workflow d863837 consumer."""
 
 import tomllib
 from dataclasses import replace
@@ -122,22 +122,34 @@ class TestReferencesWorkflowPilot:
         core_requirement: str = (
             "projectkoios @ "
             "git+https://github.com/eragasa/projectkoios.git@"
-            "e04fd9a715f3cd8546186fec7fb07bbda41238b1"
+            "44c809723a1e073970b9698a4d998e9c62901f6a"
         )
-        assert SDK_REVISION == "d4d9739a4c38f3516cbf616c8c671638e99e78cd"
+        assert SDK_REVISION == "d863837bc1417b931057a40512abadb0b77e05cf"
         assert dependencies[0] == core_requirement
         assert "projectkoios-workflow==0.0.0" not in dependencies
         assert pilot_dependencies == [
             "projectkoios-workflow==0.0.0",
             "projectkoios-workflow-sdk==0.2.0a1",
         ]
-        assert sources["projectkoios-workflow"]["rev"] == SDK_REVISION
+        assert sources["projectkoios-workflow"] == {
+            "git": "https://github.com/eragasa/projectkoios-workflow.git",
+            "rev": SDK_REVISION,
+        }
         assert sources["projectkoios-workflow-sdk"] == {
             "git": "https://github.com/eragasa/projectkoios-workflow.git",
             "rev": SDK_REVISION,
             "subdirectory": "python",
         }
         assert ingestion["project"]["dependencies"] == [core_requirement]
+        for member in ("rendering", "pybtex"):
+            manifest: Path = (
+                repository_root
+                / "python/distributions"
+                / member
+                / "pyproject.toml"
+            )
+            metadata = tomllib.loads(manifest.read_text(encoding="utf-8"))
+            assert core_requirement in metadata["project"]["dependencies"]
 
     def test__dependency__uses_the_nominal_mothership_task_hierarchy(
         self,
