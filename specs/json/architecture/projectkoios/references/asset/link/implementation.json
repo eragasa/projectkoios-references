@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.asset.link.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Neutral link construction and replay",
+  "sections": [
+    {
+      "title": "One validation path",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n    W[Standalone bytes] --> D[Bound input and reject duplicate or missing fields]\n    D --> V[Validate claims and replay evidence]\n    F[Explicit caller fields] --> V\n    E[Supplied owner records] --> V\n    V --> H[Hash compact payload without link ID]\n    H --> L[Immutable link]\n    L --> J[Indented JSON with link ID and final LF]\n    J --> M{Byte-identical replay?}\n    W --> M"
+        },
+        {
+          "type": "paragraph",
+          "text": "Both paths require the two snapshot identities, complete owner occurrence order, the exact bound entry and replayed outcome, and matching available evidence. The construction-only evidence argument never enters the compact payload or wire. No source files are rescanned. Only the parser compares input bytes."
+        },
+        {
+          "type": "paragraph",
+          "text": "The reviewed [specification fixture](../../../../../contracts/evidence/bibliography-entry-source-asset-link-0.1.0-oracles.json) uses symbolic owner identities, including `citation-snapshot:verification`. Its wire hash is a format check, not replay evidence. The [correlated oracle](../../../../../../tests/resources/asset/link/correlated-0.1.0.json) instead binds concrete owner hashes computed independently from synthetic JSON. Its two occurrences appear in reverse lexical order, separated in the snapshot by a different group."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Link record](../../../../../../src/python/projectkoios/references/asset/link/record.py)",
+            "[Evidence replay](../../../../../../src/python/projectkoios/references/asset/link/evidence.py)",
+            "[Construction and replay tests](../../../../../../tests/package/projectkoios/references/asset/link/test__BibliographyEntrySourceAssetLink.py)",
+            "[Package index](index.md) and [schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

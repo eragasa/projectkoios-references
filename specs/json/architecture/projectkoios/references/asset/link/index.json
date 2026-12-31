@@ -1,0 +1,32 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.asset.link",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Neutral BibliographyEntry-to-SourceAsset links",
+  "sections": [
+    {
+      "title": "Responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`projectkoios.references.asset.link` verifies a link against supplied owner records. It retains only the exact correlation, not the owner records or asset bytes. It cannot acquire a source, write a link, choose among competing assets or grant processing admission. Applications owns the meaning of the opaque intent ID."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[BibliographyEntrySourceAssetLink](BibliographyEntrySourceAssetLink/index.md)",
+            "[SourceAssetLinkEvidence](SourceAssetLinkEvidence/index.md)",
+            "[Schematic](schematic.md)",
+            "[Implementation and tests](implementation.md)",
+            "[Accepted link contract](../../../../../contracts/bibliography-entry-source-asset-link.md)",
+            "[Availability evidence](../availability/index.md)",
+            "[References](../../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}
