@@ -1,0 +1,24 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.references.architecture.asset.link.sourceassetlinkevidence",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "SourceAssetLinkEvidence",
+  "sections": [
+    {
+      "title": "Construction-only evidence",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Import the frozen input bundle from `projectkoios.references.asset.link.evidence`. Supply the complete citation snapshot, bibliography observation binding, decision state, resolution outcome and availability observation. `validate()` replays the dependencies and requires one path from the source observation to the requested subject. An inactive reference is checked as supplied, never replaced by a successor."
+        },
+        {
+          "type": "paragraph",
+          "text": "The bundle alone proves no link. Each [link](../BibliographyEntrySourceAssetLink/index.md) construction invokes validation and checks the claimed group, ordered occurrences and remaining identities. See the [package](../index.md) and [implementation](../implementation.md)."
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

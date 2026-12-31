@@ -18,6 +18,11 @@ MIGRATED_MODULES = {
         "AssetApplicationOperationRequest",
         "AssetApplicationOperationResult",
     },
+    "asset/availability": {"SourceAssetAvailabilityObservation"},
+    "asset/link": {
+        "BibliographyEntrySourceAssetLink",
+        "SourceAssetLinkEvidence",
+    },
     "bibliography": {
         "BibLaTeXImportError",
         "BibLaTeXUnavailableError",
