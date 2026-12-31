@@ -1,0 +1,40 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Lexical admission",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The command adapter loads Ingestion evidence. Search checks a single publication against explicit operator pins before it opens a database lease. It can calculate a prospective union or stage and activate it against one observed pointer revision. No URI, client construction, command parser or deployment configuration ships in this package."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematic](schematic.md)",
+            "[Implementation](implementation.md)",
+            "[Admission records and failures](contract/index.md)",
+            "[Inclusive page selection](selection/index.md)",
+            "[Selection inventories](inventory/index.md)",
+            "[Active corpus and union](corpus/index.md)",
+            "[Preflight and activation](workflow/index.md)",
+            "[Admission evidence](reports/index.md)",
+            "[Success record schema](schema/index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

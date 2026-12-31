@@ -1,0 +1,32 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.contract.admission-arguments.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "AdmissionArguments",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Holds the source, publication, load and window pins, smoke query and optional activation expectations. The command parser owns validation of the ordered option pairs. The record carries no connection value."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Admission records and failures](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

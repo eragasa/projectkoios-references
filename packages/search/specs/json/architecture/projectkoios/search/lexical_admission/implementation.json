@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Lexical admission — implementation",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The preflight command cannot activate a generation. Admission requires the exact preflight expectations; a matching active generation is replayed without incrementing its revision. Neither command chooses the target from caller data."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    Load --> CheckPins --> Lease --> Observe --> Plan\n    Plan --> Preflight\n    Plan --> Compare --> Stage --> Activate --> Replay"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Lexical admission](index.md)",
+            "[Schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

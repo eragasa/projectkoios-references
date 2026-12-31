@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.corpus.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Active corpus and union — implementation",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Verify required indexes without creating them. Reject duplicate identities, inconsistent overlap and a partial replacement of an existing projection. Sort the union by chunk ID before deriving the prospective generation."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    VerifyIndexes --> Reconstruct --> CheckOverlap --> SortUnion --> Derive"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Active corpus and union](index.md)",
+            "[Schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

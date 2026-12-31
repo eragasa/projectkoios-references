@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.workflow.schematic",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Preflight and activation — schematic",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Both entry points take validated pins, a deferred database context manager and a target supplied by the trusted caller. A database name mismatch fails closed. Never use target labels as proof of authorization."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    OperatorLoader --> Workflow\n    Workflow --> DatabaseLease\n    Workflow --> Corpus\n    Workflow --> Reports"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Preflight and activation](index.md)",
+            "[Implementation](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

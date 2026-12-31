@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.schema.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Success record schema — implementation",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Reject unknown keys, incorrect status, malformed projection counts, excess projections and invalid locator shapes. The command layer separately enforces the encoded line size and redacted failure shape."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    Phase --> CheckKeys --> CheckStatus --> CheckCounts --> CheckLocators"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Success record schema](index.md)",
+            "[Schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

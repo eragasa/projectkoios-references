@@ -1,0 +1,32 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.selection.enrichment-locator.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "EnrichmentLocator",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The operator projects a typed Ingestion entry into its entry, block, page and source evidence identifiers plus an availability flag. Search checks coverage and counts without carrying retained text, paths or a loader dependency."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Inclusive page selection](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

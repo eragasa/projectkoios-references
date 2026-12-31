@@ -1,0 +1,32 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.contract.admission-retrieval-error.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "AdmissionRetrievalError",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The deterministic retrieval replay or target locator validation failed. Admission reports retrieval, exit 8. This does not roll back an earlier activation."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Admission records and failures](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

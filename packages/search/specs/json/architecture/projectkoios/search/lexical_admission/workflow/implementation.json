@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.workflow.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Preflight and activation — implementation",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Load before acquiring the lease. A private admission session binds the checked database, target, document and invocation only for the lease lifetime. Both modes require the existing unique indexes. Preflight rechecks the observed snapshot after planning. Admission checks the generation and revision before planning and again before stage, verifies the expected union, activates by compare and swap, and replays in reverse order."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    Load --> Lease --> Observe --> Plan\n    Plan --> Reobserve --> PreflightReport\n    Plan --> Compare --> Stage --> ActivateOrReplay --> Verify"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Preflight and activation](index.md)",
+            "[Schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

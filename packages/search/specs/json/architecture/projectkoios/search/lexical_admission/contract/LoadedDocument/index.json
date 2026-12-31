@@ -1,0 +1,32 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.contract.loaded-document.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "LoadedDocument",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Retains selected immutable chunks, source and selected identities, physical bounds and measures. Construction copies the validated style names and integer counts, then exposes the owned snapshot as a read-only mapping. A retained loader dictionary cannot change the selection. Only the verified owner-load path establishes correlation."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Admission records and failures](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

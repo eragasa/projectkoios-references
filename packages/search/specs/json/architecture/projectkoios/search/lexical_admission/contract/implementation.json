@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.contract.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Admission records and failures — implementation",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "LoadedDocument copies the loader's style counts before wrapping the copy in a read-only mapping. The loader and consumers cannot edit the frozen document through an alias. Only the operator supplies target labels. The registered invocation and output bounds remain outside this module. Failures distinguish owner, inventory, state, activation, retrieval and output phases."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    Pins --> LoadEvidence --> UnionEvidence\n    LoaderCounts --> Copy --> ReadOnlyCounts --> LoadEvidence\n    LoadEvidence --> Report\n    Target --> Report"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Admission records and failures](index.md)",
+            "[Schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

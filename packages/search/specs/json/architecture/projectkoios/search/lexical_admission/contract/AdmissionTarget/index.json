@@ -1,0 +1,32 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.contract.admission-target.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "AdmissionTarget",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Labels an injected database, storage target and capability in the report. The caller must supply a matching authorized lease. No connection details or discovery logic belong here."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Admission records and failures](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

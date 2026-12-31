@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.contract.schematic",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Admission records and failures — schematic",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The immutable record fields carry values between the strict owner load, window selection, union calculation and verification. Constructing a record is not evidence that those steps ran."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    AdmissionArguments --> LoadedDocument\n    LoadedDocument --> UnionPlan\n    AdmissionTarget --> UnionPlan"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Admission records and failures](index.md)",
+            "[Implementation](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

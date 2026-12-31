@@ -74,29 +74,93 @@ class ReferenceDocumentRenderingCommand:
         mode.add_argument("--check", action="store_true")
         arguments = parser.parse_args(argv)
 
+        # Resolve the caller's checkout alias once, at execution time. Derive
+        # owner boundaries beneath it, never from the selected file's target.
+        workspace: Path = self._root.resolve()
         configuration = JsonDocumentValidator(
-            schema_path=self._root / _CONFIG / "schema/v0/schema.json",
-            source_path=self._root / _CONFIG / "configuration.json",
+            schema_path=workspace / _CONFIG / "schema/v0/schema.json",
+            source_path=workspace / _CONFIG / "configuration.json",
         ).validate()
         family = DocumentFamilyConfiguration.from_mapping(
             values=configuration.values
         ).require(name=DocumentFamilyName.from_wire(arguments.family))
-        paths = (
+        roots: list[Path] = [workspace]
+        if family.document_type is DocumentType.ARCHITECTURE:
+            # The shared renderer confines mirrors to each owner's own docs
+            # tree. Search uses the workspace schema, not a second renderer.
+            roots.append(workspace / "packages/search")
+        if arguments.all:
+            return max(
+                ReferenceDocumentRenderingCommand(repository_root=root)._render(
+                    family=family, arguments=arguments, source=None
+                )
+                for root in roots
+            )
+        # Support both an explicit workspace path and the member-relative
+        # --source command embedded by the renderer in each generated page.
+        selected: Path = (workspace / arguments.source).resolve()
+        owner: Path = workspace
+        for root in roots[1:]:
+            relative: Path = (root / arguments.source).resolve()
+            if not selected.exists() and relative.is_file():
+                selected = relative
+            if selected.is_relative_to(other=root / family.source_root):
+                owner = root
+                break
+        # The family validator still checks the resolved source against the
+        # chosen owner's configured source tree, including schema exclusions.
+        return ReferenceDocumentRenderingCommand(repository_root=owner)._render(
+            family=family, arguments=arguments, source=selected
+        )
+
+    def _render(
+        self,
+        *,
+        family: DocumentFamily,
+        arguments: argparse.Namespace,
+        source: Path | None,
+    ) -> int:
+        """Check one owner's mirror inventory or a selected source.
+
+        Parameters
+        ----------
+        family
+            Configured schema and rendering paths relative to this owner.
+        arguments
+            Parsed write or check mode and selection flags.
+        source
+            Absolute selected source, or None for a complete inventory.
+
+        Returns
+        -------
+        int
+            One for stale or orphaned output, zero for current mirrors.
+
+        Raises
+        ------
+        ValueError
+            A source fails validation or escapes the owner's declared roots.
+        """
+        paths: tuple[Path, ...] = (
             family.source_paths(repository_root=self._root)
-            if arguments.all
-            else (self._root / arguments.source,)
+            if source is None
+            else (source,)
         )
         stale: list[Path] = []
         for path in paths:
-            renderer = self._renderer(family=family, source_path=path)
+            renderer: (
+                ArchitectureDocumentRenderer
+                | PolicyDocumentRenderer
+                | TasksDocumentRenderer
+            ) = self._renderer(family=family, source_path=path)
             if arguments.write:
-                output = renderer.write()
-                print(f"Wrote {output.relative_to(self._root)}")
+                output: Path = renderer.write()
+                print(f"Wrote {output.relative_to(other=self._root)}")
             elif not renderer.check():
-                stale.append(path.relative_to(self._root))
+                stale.append(path.relative_to(other=self._root))
         for path in stale:
             print(f"Document rendering is stale: {path}", file=sys.stderr)
-        orphans = (
+        orphans: tuple[Path, ...] = (
             self._orphaned_mirrors(family=family, source_paths=paths)
             if arguments.check and arguments.all
             else ()

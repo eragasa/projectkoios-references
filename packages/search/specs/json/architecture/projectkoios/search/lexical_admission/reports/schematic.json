@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.reports.schematic",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Admission evidence — schematic",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Reports bind the observed snapshot and union to explicit nonsecret target labels. Retrieval locators carry owner evidence, never chunk text or a connection value."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    UnionPlan --> PreflightRecord\n    UnionPlan --> AdmissionRecord\n    Retriever --> AdmissionRecord\n    AdmissionRecord --> Schema"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Admission evidence](index.md)",
+            "[Implementation](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}
