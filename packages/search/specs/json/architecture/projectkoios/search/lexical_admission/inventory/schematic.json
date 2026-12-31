@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.inventory.schematic",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Selection inventories — schematic",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Canonical inventories retain owner page, block and enrichment evidence independently of the selected chunk manifest."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    Pages --> SelectionIdentity\n    Blocks --> SelectionIdentity\n    Enrichment --> SelectionIdentity\n    Manifest --> SelectionIdentity"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Selection inventories](index.md)",
+            "[Implementation](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

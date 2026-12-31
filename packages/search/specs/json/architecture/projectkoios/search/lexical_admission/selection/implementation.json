@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.selection.implementation",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Inclusive page selection — implementation",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Require contiguous page indices and exact chunk and enrichment coverage of selected blocks. Compare UTF-8 measures with page blocks and validate source and selected inventories separately."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    ChunkAll --> SelectPages --> RequireCoverage --> Measure --> VerifyPins"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Inclusive page selection](index.md)",
+            "[Schematic](schematic.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

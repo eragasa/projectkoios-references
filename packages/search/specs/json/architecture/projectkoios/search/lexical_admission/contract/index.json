@@ -1,0 +1,44 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.contract.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Admission records and failures",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The immutable record fields carry values between the strict owner load, window selection, union calculation and verification. Constructing a record is not evidence that those steps ran."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematic](schematic.md)",
+            "[Implementation](implementation.md)",
+            "[Lexical admission](../index.md)",
+            "[AdmissionArguments](AdmissionArguments/index.md)",
+            "[LoadedDocument](LoadedDocument/index.md)",
+            "[UnionPlan](UnionPlan/index.md)",
+            "[AdmissionTarget](AdmissionTarget/index.md)",
+            "[AdmissionOwnerLoadError](AdmissionOwnerLoadError/index.md)",
+            "[AdmissionInventoryError](AdmissionInventoryError/index.md)",
+            "[AdmissionStateError](AdmissionStateError/index.md)",
+            "[AdmissionCASError](AdmissionCASError/index.md)",
+            "[AdmissionRetrievalError](AdmissionRetrievalError/index.md)",
+            "[AdmissionOutputError](AdmissionOutputError/index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

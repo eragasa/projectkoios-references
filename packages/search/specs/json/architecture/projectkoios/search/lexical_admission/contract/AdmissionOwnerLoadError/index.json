@@ -1,0 +1,32 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.contract.admission-owner-load-error.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "AdmissionOwnerLoadError",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The source artifact, load request or typed result could not be established. The operator reports owner-load, exit 3, without exposing the underlying exception."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Admission records and failures](../index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

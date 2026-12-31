@@ -1,0 +1,38 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.lexical-admission.corpus.schematic",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Active corpus and union — schematic",
+  "sections": [
+    {
+      "title": "Contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Read and verify the observed generation through the Mongo projector. Reconstruct stored chunks and preserve the entire active corpus, not just matching pages."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n    Snapshot --> ActiveChunks --> UnionPlan\n    LoadedDocument --> UnionPlan\n    Projector --> UnionPlan"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Navigation",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Active corpus and union](index.md)",
+            "[Implementation](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}
