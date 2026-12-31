@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/typescript/projectkoios/references/console/implementation.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.references.architecture.typescript.console.implementation`
-- Architecture version: `0.1.0`
+- Architecture version: `0.1.1`
 - Status: **Draft**
-- Source SHA-256: `65983611d037359685d584fd8c7f0ed9e397c7995002200c2fb869fd7d289b83`
+- Source SHA-256: `a3efcfc808de93141e94a418838b8ffbf68a0bd9cc9e9446c05db0f100684222`
 
 ## Package boundaries
 
@@ -32,7 +32,13 @@
 
 `src/web/main.tsx` selects `ReadingWorkspace.tsx` on `/reading` instead of mounting the ordinary console. `reading-transport.ts` sends explicit same-origin POSTs without credentials, caching or redirects. It checks bounded transport fields and opening correlation, and returns readonly views. A single classification of the response status and closed code supplies the message and draft-retention decision. Only invalid preview input and oversized requests permit correction in place. Unknown responses and transport failures clear the opening. It does not implement a semantic document, transcript, note or permission model. Neither input is sent to Pi.
 
-The workspace labels the transcript incomplete and shows both semantic identities, limitations and ordered span IDs. Checkboxes submit positions in source order, regardless of click order. The caller supplies printed numbering, pages read, coverage of selected spans, title and text. Span numbers aid navigation. The automatically formatted scope and coverage labels report caller entries, not verified reading. Separate sandboxed frames display escaped server presentations. Editing invalidates the preview; an unavailable or stale opening clears the workspace. The browser does not save a draft, infer adoption, or claim reading completion. `tests/e2e/reading.spec.ts` drives the built console against synthetic evidence, checks literal markup and request order, and blocks non-local requests.
+`ReadingWorkspace` owns the form. It submits 1–256 checked positions in source order, regardless of click order. The caller supplies printed numbering, pages read, coverage of selected spans, title and text. The automatically formatted scope and coverage labels report caller entries, not verified reading. Editing invalidates the preview; an unavailable or stale opening clears the workspace. The browser does not save a draft, infer adoption, or claim reading completion.
+
+`ReadingPanes.tsx` presents the incomplete transcript, identities and limitations alongside the draft. `reading.css` follows the system color scheme and stacks the panes at widths up to 60rem. Source focus hides the editor without unmounting its fields or replacing the transcript. Returning reveals the same draft before focusing it, preserving text selection. The selected spans do not establish text anchors.
+
+The source and preview use separate empty-sandbox, no-referrer frames for escaped server presentations. The host does not inspect their contents. In source mode, Read transcript explicitly focuses the existing frame; Read preview does the same for the note. With passive content, Shift+Tab returns to the corresponding host button. Escape is handled in the host panes, not inside a frame. Outside source mode, the source heading leads directly to the span controls in the tested keyboard path.
+
+Pending preview status and corrective errors stay beside Preview note. For an editable rejection the workspace focuses and reveals that action only if the reader has not navigated away and the form is visible. Leaving the form, scrolling or navigating by keyboard while waiting suppresses automatic recovery movement. Source mode instead signals that the draft needs attention. A new explicit submission resets the guard; there is no automatic retry.
 
 ## Development toolchain
 
@@ -44,6 +50,8 @@ The workspace labels the transcript incomplete and shows both semantic identitie
 ## Browser checks
 
 Check import direction and reject private cross-package imports, browser-to-server imports, and browser Pi-SDK imports in typed lint, dependency, type, and production-build checks. Component tests use a deterministic fake service to verify exact revision and passage attachment, separate private-text permission, matching bounded response display, and that independently accepted processing outlives the panel. Use Playwright, axe, and real loopback Chrome with public or synthetic fixtures to verify server-sent updates, reconnect, keyboard and accessible-name behavior, and that viewing progress never starts a job. Confirm that no response exposes local paths, credentials, or private source text in errors. Automated accessibility checks complement rather than replace manual review.
+
+Run `bash tools/check_document_workspace_browser.sh` separately from the workspace gate. `typescript/tests/e2e/reading.spec.ts` exercises the built console and synthetic loopback backend, including literal markup and request order. `reading-keyboard.spec.ts` intercepts transport with long synthetic passages and compares rendered crops at fixed host geometry to verify keyboard scrolling, re-entry and draft return in both layouts. Component tests alone cannot demonstrate scrolling inside a frame.
 
 ## Read next
 

@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/typescript/projectkoios/references/console/schematics.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.references.architecture.typescript.console.schematic`
-- Architecture version: `0.1.0`
+- Architecture version: `0.1.1`
 - Status: **Draft**
-- Source SHA-256: `4147b547fbbb514b82fb610d696b3cf1be79dfafb40094f0d9ea13d137eab258`
+- Source SHA-256: `60b88bff531e9a960641b5debdbbb8cd555f9f49c0697dbc64b3bbadb335a01f`
 
 ## Reader and progress panel
 
@@ -40,15 +40,17 @@ If the progress connection drops, keep the last displayed state and show that it
 
 ```mermaid
 flowchart LR
-    View[ReadingWorkspace] -->|Explicit open| Transport[reading-transport]
+    View[ReadingWorkspace] -->|Open or preview| Transport[reading-transport]
     Transport <-->|Same-origin JSON| Host[Isolated local reading host]
-    Transport --> Evidence[Transcript frame and limitations]
-    Evidence --> Select[Spans in source order]
-    Select --> Form[Caller draft and scope]
-    Form -->|Preview| Transport
-    Transport --> Preview[Unwritten preview frame]
-    Form -->|Edit| Clear[Remove prior preview]
+    Transport -->|Checked views or failure| View
+    View -->|Form and readonly views| Panes[ReadingPanes]
+    Panes -->|Read transcript in source mode| Source[Sandboxed transcript]
+    Panes -->|Read preview| Note[Separate sandboxed preview]
+    Panes -->|Return to draft| Form[Mounted draft and span selection]
+    Form -->|Edit invalidates preview| View
 ```
+
+The frame arrows represent explicit focus transfers, not access to either document. Shift+Tab returns to host controls from the passive reading content. Escape exits source mode only when the host has focus. A delayed rejection must not pull the reader out of either the transcript or its controls.
 
 ## Read next
 

@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/projectkoios/references/reference-reading-application.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.references.reference-reading-application`
-- Document version: `0.1.1`
+- Document version: `0.1.2`
 - Status: **Draft**
-- Source SHA-256: `a09cb2c0c20a6e3ea3b67ee35b1d935eedbe1783f95f80a66abb5af767650a35`
+- Source SHA-256: `5bb8ef0106af98b4d0cb8fd3a04eb57c8213443f65c8043cbd6508fb49716213`
 
 ## Purpose
 
@@ -31,7 +31,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | `page-projection-publication-contract` | packages/ingestion/docs/contracts/page-projection-publication.md | `aaaf0aa57e7a87c8e9762c197706636bceef404f59b24b9348729af671805957` | 11648 |
 | `text-provenance-policy` | docs/text-provenance-and-scientific-authority.md | `b11a7d697936718548a855e8b98c314970e8ad1d8b197962a0ed97d49d3bd746` | 8495 |
 | `reference-console-architecture` | specs/json/architecture/python/projectkoios/references/console/implementation.json | `b37589457d0ac4dac327d0246fe85f7af6349ec145b3e69d5cf4483740bccc8e` | 12991 |
-| `reference-console-browser` | specs/json/architecture/typescript/projectkoios/references/console/implementation.json | `65983611d037359685d584fd8c7f0ed9e397c7995002200c2fb869fd7d289b83` | 9049 |
+| `reference-console-browser` | specs/json/architecture/typescript/projectkoios/references/console/implementation.json | `a3efcfc808de93141e94a418838b8ffbf68a0bd9cc9e9446c05db0f100684222` | 10874 |
 | `current-core-pin-baseline` | pyproject.toml | `f414eae4c58862135aab13667d605eba8257bd432f9807335f5d0b279343d550` | 2242 |
 | `target-core-reading-note-contract` | docs/contracts/reference-reading-core-prerequisite.md | `0f0f7b77ca7270bc633a3e03a13cf8e994193f1586de5f3bf9e04c4b00e72502` | 6691 |
 

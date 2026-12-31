@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 
+import { ReadingPanes } from "./ReadingPanes.js";
 import {
   failureMessage, failureOutcome, openReading, previewReading,
   type PreviewView, type ReadingView,
@@ -11,6 +12,7 @@ export function ReadingWorkspace() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState(0);
+  const draft = useRef<HTMLTextAreaElement>(null);
   const previewButton = useRef<HTMLButtonElement>(null);
   const previewActions = useRef<HTMLDivElement>(null);
 
@@ -40,7 +42,8 @@ export function ReadingWorkspace() {
     }
     // A sandboxed transcript is visible to the host only as the focused frame.
     const active = document.activeElement;
-    if (!error || movedAway.current || (active !== document.body && !button.form?.contains(active))) return;
+    if (!error || movedAway.current || button.closest("[hidden]") ||
+        (active !== document.body && !button.form?.contains(active))) return;
     button.focus({ preventScroll: true });
     previewActions.current?.scrollIntoView?.({ block: "nearest" });
   }, [view, error, busy]);
@@ -85,28 +88,21 @@ export function ReadingWorkspace() {
   }
 
   return <main className="reading">
-    <p className="eyebrow">References console · Local only</p>
-    <h1>Reading workspace</h1>
-    <p>Inspect the configured transcript and preview your own text. Nothing is saved or sent to a provider.</p>
-    <button type="button" disabled={busy} onClick={view ? clear : () => void open()}>
-      {view ? "Close and clear draft" : "Open transcript"}
-    </button>
-    {busy && !view && <p role="status">Checking the exact opening…</p>}
-    {!view && error && <p role="alert">{error}</p>}
-    {view && <div className="reading-columns">
-      <section aria-labelledby="transcript-heading">
-        <h2 id="transcript-heading">Source transcript (incomplete)</h2>
-        <p>Page headings help you navigate. They do not establish the source’s structure or verify the text.</p>
-        <dl>
-          <dt>Source ID</dt><dd>{view.source}</dd>
-          <dt>Transcript ID</dt><dd>{view.transcript}</dd>
-        </dl>
-        <h3>Limitations</h3>
-        {view.limitations.length ? <ul>{view.limitations.map((item, index) =>
-          <li key={index}>{item}</li>)}</ul> : <p>No limitations supplied.</p>}
-        <iframe title="Rendered transcript" sandbox="" referrerPolicy="no-referrer" srcDoc={view.html} />
-      </section>
-      <section aria-labelledby="draft-heading">
+    <header className="reading-header">
+      <div className="reading-bar">
+        <strong>Project Koios</strong>
+        <h1>Reading workspace</h1>
+        <span>Local only · Not saved</span>
+        {view && <button type="button" disabled={busy} onClick={clear}>Close and clear draft</button>}
+      </div>
+    </header>
+    {!view ? <section className="reading-start" aria-labelledby="opening-heading">
+      <h2 id="opening-heading">Read a transcript and draft a note</h2>
+      <p>Inspect the configured transcript and preview your own text. Nothing is saved or sent to a provider.</p>
+      {busy && <p role="status">Checking the exact opening…</p>}
+      {error && <p role="alert">{error}</p>}
+      <button type="button" className="reading-primary" disabled={busy} onClick={() => void open()}>Open transcript</button>
+    </section> : <ReadingPanes view={view} draft={draft} busy={busy} rejected={Boolean(error)} preview={preview}>
         <h2 id="draft-heading">Your draft</h2>
         <form autoComplete="off" spellCheck={false} onSubmit={(event) => void compose(event)}
           onChange={(event) => {
@@ -122,30 +118,24 @@ export function ReadingWorkspace() {
                 <span>{index + 1}. {span}</span>
               </label>)}
             </div>
-            <p aria-live="polite">{selected} selected · submitted in source order</p>
+            <p className="reading-hint" aria-live="polite">{selected} selected · submitted in source order
+              {selected > 256 && <strong> · Remove {selected - 256} to preview.</strong>}
+            </p>
           </fieldset>
-          <fieldset disabled={busy}>
-            <legend>Note details</legend>
+          <fieldset disabled={busy} className="reading-details" aria-label="Note details">
             <label>Printed section (e.g. 2.9)<input name="section" required maxLength={8} pattern="[1-9][0-9]?(\.[1-9][0-9]?){0,2}" /></label>
             <label>Pages read (as entered)<input name="pages" required maxLength={512} /></label>
             <label>Coverage of selected spans (as entered)<input name="coverage" required maxLength={512} /></label>
             <label>Note title<input name="title" required maxLength={256} /></label>
-            <label>Draft text<textarea name="draft" rows={6} required maxLength={16000} spellCheck={false} /></label>
+            <label className="reading-text">Draft text<textarea ref={draft} name="draft" rows={6} required maxLength={16000} spellCheck={false} /></label>
           </fieldset>
           <div ref={previewActions} className="reading-submit">
             {/* Replacing status here avoids shifting the transcript during recovery. */}
             {busy && <p role="status">Checking the exact opening…</p>}
             {error && <p role="alert">{error}</p>}
-            <button ref={previewButton} type="submit" disabled={busy || !selected || selected > 256}>Preview note</button>
+            <button className="reading-primary" ref={previewButton} type="submit" disabled={busy || !selected || selected > 256}>Preview note</button>
           </div>
         </form>
-        {preview && <div aria-live="polite">
-          <h3>Unwritten preview</h3>
-          <p>{preview.filename} · Not saved. No authorship, review or acceptance is implied.</p>
-          <p>The reading scope and coverage labels are formatted automatically from your entries. Your draft follows them.</p>
-          <iframe title="Rendered note preview" sandbox="" referrerPolicy="no-referrer" srcDoc={preview.html} />
-        </div>}
-      </section>
-    </div>}
+    </ReadingPanes>}
   </main>;
 }

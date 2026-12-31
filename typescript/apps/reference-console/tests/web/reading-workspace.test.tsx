@@ -215,3 +215,64 @@ test("an edit invalidates a matching unwritten preview", async () => {
   expect(screen.queryByTitle("Rendered note preview")).not.toBeInTheDocument();
   expect(screen.getByLabelText("Draft text")).toHaveValue("Draft");
 });
+
+test("the source heading leads directly to spans and back to the writing shortcut", async () => {
+  const user = userEvent.setup();
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(json(view)));
+  render(<ReadingWorkspace />);
+  await user.tab();
+  await user.keyboard("{Enter}");
+  expect(await screen.findByRole("heading", { name: /Source transcript/ })).toHaveFocus();
+  await user.tab();
+  expect(screen.getByLabelText("1. span:z")).toHaveFocus();
+  await user.tab({ shift: true });
+  expect(screen.getByRole("button", { name: "Write draft" })).toHaveFocus();
+  await user.keyboard("{Enter}");
+  expect(screen.getByLabelText("Draft text")).toHaveFocus();
+});
+
+test("returning from focused reading keeps the mounted source, draft and text selection", async () => {
+  const user = userEvent.setup();
+  const fetch = vi.fn().mockResolvedValueOnce(json(view));
+  vi.stubGlobal("fetch", fetch);
+  render(<ReadingWorkspace />);
+  await user.click(screen.getByRole("button", { name: "Open transcript" }));
+  const frame = await screen.findByTitle("Rendered transcript");
+  const draft = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Draft text" });
+  await user.click(screen.getByLabelText("3. span:a"));
+  await user.type(draft, "Invented excerpt");
+  draft.setSelectionRange(2, 7);
+  await user.click(screen.getByRole("button", { name: "Return to source" }));
+  expect(screen.getByRole("heading", { name: /Source transcript/ })).toHaveFocus();
+  await user.click(screen.getByRole("button", { name: "Focus on source" }));
+  expect(draft).not.toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Return to draft" }));
+  expect(draft).toHaveFocus();
+  expect(draft).toHaveValue("Invented excerpt");
+  expect([draft.selectionStart, draft.selectionEnd]).toEqual([2, 7]);
+  expect(screen.getByTitle("Rendered transcript")).toBe(frame);
+  expect(screen.getByLabelText("3. span:a")).toBeChecked();
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+test.each([["invalid-request", 422], ["request-too-large", 413]] as const)(
+  "focused reading defers %s until the reader explicitly returns", async (detail, status) => {
+    let release!: (response: Response) => void;
+    const { user, fetch } = await submitDraft(new Promise<Response>((resolve) => { release = resolve; }));
+    const button = screen.getByRole("button", { name: "Preview note" });
+    const scroll = vi.fn();
+    Object.defineProperty(button.parentElement, "scrollIntoView", { value: scroll });
+    await user.click(screen.getByRole("button", { name: "Focus on source" }));
+    expect(screen.getByRole("button", { name: "Return to draft" })).toBeDisabled();
+    release(json({ detail }, status));
+    expect(await screen.findByText("Check your draft after exiting focus.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Exit focus" })).toHaveFocus();
+    expect(scroll).not.toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("button", { name: "Focus on source" })).toHaveFocus();
+    expect(screen.getByRole("alert")).toBeVisible();
+    expect(screen.getByLabelText("Draft text")).toHaveValue("Draft");
+    expect(screen.getByLabelText("3. span:a")).toBeChecked();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  },
+);

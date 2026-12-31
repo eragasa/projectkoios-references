@@ -1,3 +1,5 @@
+@import "./reading.css";
+
 :root {
   font-family: system-ui, sans-serif;
   color: #172033;
@@ -175,46 +177,6 @@ li {
 [role="alert"] {
   color: #9d1c1c;
   font-weight: 700;
-}
-
-.reading-columns {
-  display: grid;
-  gap: 1.25rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr));
-  overflow-wrap: anywhere;
-}
-
-.reading-columns section,
-.reading-columns fieldset {
-  min-width: 0;
-}
-
-.reading-columns iframe {
-  background: white;
-  border: 1px solid #8a98af;
-  border-radius: 0.5rem;
-  box-sizing: border-box;
-  height: 60vh;
-  width: 100%;
-}
-
-.reading-spans {
-  max-height: 14rem;
-  overflow: auto;
-}
-
-.reading input:not([type="checkbox"]),
-.reading textarea {
-  border-color: #71839b;
-}
-
-.reading-submit {
-  scroll-margin-block: 0.75rem;
-}
-
-.reading button[type="submit"] {
-  background: #244783;
-  color: white;
 }
 
 @media (max-width: 48rem) {

@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/typescript/projectkoios/references/console/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.references.architecture.typescript.console`
-- Architecture version: `0.1.0`
+- Architecture version: `0.1.1`
 - Status: **Draft**
-- Source SHA-256: `7405b4939547f80f7807addab822ca4f207f7993c3586419fb93ad5a15a33337`
+- Source SHA-256: `a144386efb65b48411d0b22580deeffe6b66403220efea5fd778e4cc91b98122`
 
 ## Proposed design
 
@@ -17,14 +17,15 @@ The React app is a private TypeScript workspace package at `typescript/apps/refe
 
 The Pi panel shows the exact binding, source revision, and passage before submission and requires separate permission for private source text. Browser code calls a bounded FastAPI projection and never imports the Pi SDK. The existing server-side Pi harness receives only the configured typed intake, binding, and processing tools; a model/provider remains unavailable until the operator configures and approves that service.
 
-## Read-only workspace
+## Isolated reading workspace
 
-On the isolated reading host, `/reading` mounts only `ReadingWorkspace`. It presents the observed transcript, source provenance and limitations separately from the caller's draft and unwritten preview. The browser neither chooses a collection nor supplies an owner record.
+On the isolated reading host, `/reading` mounts `ReadingWorkspace` instead of the processing console. It owns the opening, draft form and preview requests. Its `ReadingPanes` component keeps the incomplete transcript, identities and limitations separate from the editable draft and unwritten preview. It manages layout and keyboard navigation, not evidence or storage. The browser neither chooses a collection nor supplies an owner record.
 
 ## Read next
 
 - [Schematics](schematics.md)
 - [Implementation design](implementation.md)
+- [Try the isolated reading workspace](../../../../../userguide/components/reference-console.md#try-the-isolated-reading-workspace)
 - [Bibliography workspace](components/BibliographyWorkspace/index.md)
 - [Extraction warning review workspace](components/ExtractionWarningReviewWorkspace/index.md)
 - [Ingestion activity panel](components/IngestionActivity/index.md)
