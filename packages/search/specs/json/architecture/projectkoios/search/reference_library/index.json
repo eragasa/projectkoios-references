@@ -1,0 +1,43 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.architecture.reference-library.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "CONTROL reference library",
+  "sections": [
+    {
+      "title": "Contract and boundaries",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`projectkoios.search.reference_library` joins References catalog decisions to validated page projections for in-memory CONTROL reads. References remains the owner of the registry and all metadata. No live ingestion, persistence, public search, private file lookup or consumer dependency is introduced."
+        },
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart LR\n  R[References reader] --> C[CONTROL snapshot]\n  B[Explicit crosswalk] --> C\n  I[Typed page projections] --> C\n  C --> D[Catalog with coverage]\n  C --> S[Ranked page hits]"
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Schematic](schematic.md)",
+            "[Implementation](implementation.md)",
+            "[ControlReferenceLibrary](ControlReferenceLibrary/index.md)",
+            "[LibraryCrosswalk](LibraryCrosswalk/index.md)",
+            "[CoverageBinding](CoverageBinding/index.md)",
+            "[IndexedProjection](IndexedProjection/index.md)",
+            "[CoverageStatus](CoverageStatus/index.md)",
+            "[LibraryDocument](LibraryDocument/index.md)",
+            "[LibraryHit](LibraryHit/index.md)",
+            "[LibraryWindow](LibraryWindow/index.md)",
+            "[LibraryUnavailable](LibraryUnavailable/index.md)",
+            "[InvalidLibraryEvidence](InvalidLibraryEvidence/index.md)",
+            "[InvalidLibraryQuery](InvalidLibraryQuery/index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

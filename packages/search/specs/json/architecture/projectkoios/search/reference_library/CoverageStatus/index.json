@@ -1,0 +1,27 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.architecture.reference-library.coverage-status.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class CoverageStatus",
+  "sections": [
+    {
+      "title": "Contract and boundaries",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Use exact members `INDEXED`, `PENDING` and `EXCLUDED`. Neither a missing index row nor absent search text selects a status. The string value is for explicit downstream mapping, not authority."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Reference library](../index.md)",
+            "[Implementation](../implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

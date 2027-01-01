@@ -1,0 +1,27 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.architecture.reference-library.indexed-projection.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class IndexedProjection",
+  "sections": [
+    {
+      "title": "Contract and boundaries",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Bind the index-side catalog ID and filename to a `PageProjectionChunkingRequest`. Search reconstructs that existing typed request and compares its producer result to the separate decision pin. No discovery or publication lookup occurs; extra entries are errors."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Reference library](../index.md)",
+            "[Implementation](../implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

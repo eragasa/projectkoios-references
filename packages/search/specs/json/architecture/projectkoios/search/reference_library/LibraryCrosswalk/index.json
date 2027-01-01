@@ -1,0 +1,27 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.architecture.reference-library.library-crosswalk.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class LibraryCrosswalk",
+  "sections": [
+    {
+      "title": "Contract and boundaries",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The exact `registry_id` must match the reconstructed current registry. Supply one `CoverageBinding` per document, in any order. A surrounding owner must independently authorize this association. Never build it by walking an index, comparing titles or coercing Ingestion IDs."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Reference library](../index.md)",
+            "[Implementation](../implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

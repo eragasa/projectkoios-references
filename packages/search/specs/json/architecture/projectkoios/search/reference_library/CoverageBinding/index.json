@@ -1,0 +1,27 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.architecture.reference-library.coverage-binding.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class CoverageBinding",
+  "sections": [
+    {
+      "title": "Contract and boundaries",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Bind a single catalog `document_id` and case-sensitive `filename` to a `CoverageStatus`. An indexed row requires a unique exact `page_projection_result_id`; other rows must omit it. Full validation takes place at snapshot admission, not record creation."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Reference library](../index.md)",
+            "[Implementation](../implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.architecture.reference-library.library-document.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class LibraryDocument",
+  "sections": [
+    {
+      "title": "Contract and boundaries",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "One References metadata record paired with independent status, reason and counts. Indexed pages include blanks; searchable pages have nonempty normalized block text. Non-indexed counts are both zero. Coverage is neither publication eligibility nor resource availability. The metadata is an owner record, not an HTTP serialization."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Reference library](../index.md)",
+            "[Implementation](../implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

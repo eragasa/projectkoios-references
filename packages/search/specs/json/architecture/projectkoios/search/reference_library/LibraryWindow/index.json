@@ -1,0 +1,27 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.architecture.reference-library.library-window.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class LibraryWindow",
+  "sections": [
+    {
+      "title": "Contract and boundaries",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Retain the exact query, requested bounds, total matched pages, contiguous ranked hits and optional next offset. An empty result is successful. `next_offset` is the end of this window only when more matches exist and that offset does not exceed 1000."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Reference library](../index.md)",
+            "[Implementation](../implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}
