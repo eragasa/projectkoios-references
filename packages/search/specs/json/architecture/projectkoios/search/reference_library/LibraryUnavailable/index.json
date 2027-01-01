@@ -1,0 +1,27 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.architecture.reference-library.library-unavailable.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class LibraryUnavailable",
+  "sections": [
+    {
+      "title": "Contract and boundaries",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A missing crosswalk or index, catalog storage failure or unavailable catalog prevents construction. Do not turn this failure into an empty result. No nested diagnostic is forwarded."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Reference library](../index.md)",
+            "[Implementation](../implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.architecture.reference-library.schematic",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Reference library boundaries",
+  "sections": [
+    {
+      "title": "Contract and boundaries",
+      "blocks": [
+        {
+          "type": "diagram",
+          "notation": "mermaid",
+          "source": "flowchart TD\n  P[PUBLIC] --> R[References PUBLIC reader only]\n  C[CONTROL] --> A[Verify exact registry and decisions]\n  I[Separate indexed projections] --> A\n  A --> V{Complete and fresh?}\n  V -->|no| E[Typed failure]\n  V -->|yes| S[Immutable snapshot]\n  S --> D[Metadata and coverage]\n  S --> Q[Bounded literal search]"
+        },
+        {
+          "type": "paragraph",
+          "text": "The PUBLIC adapter never constructs this private snapshot. The existing References reader publishes no metadata. CONTROL reads cover all registry entries before exact detail filtering. Downstream composition must separately verify source and transcript resources by both document ID and filename."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Module](index.md)",
+            "[Implementation](implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.architecture.reference-library.library-hit.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class LibraryHit",
+  "sections": [
+    {
+      "title": "Contract and boundaries",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "One physical page per result. Rank is absolute and one-based. Score sums nonoverlapping occurrences of distinct folded terms. The document ID, filename and title are from the same admitted catalog row. Physical page is one-based, printed label optional, and the excerpt is plain text to escape at presentation time. No file or transcript access is conveyed."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Reference library](../index.md)",
+            "[Implementation](../implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

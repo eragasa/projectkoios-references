@@ -1,0 +1,27 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.search.architecture.reference-library.control-reference-library.index",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Class ControlReferenceLibrary",
+  "sections": [
+    {
+      "title": "Contract and boundaries",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Only construct this snapshot in CONTROL. Supply the configured References reader, a complete trusted crosswalk, and a separate immutable tuple of index entries. Construction reads the full registry once and either admits all records or raises a typed failure. `documents()` returns registry order; `document(document_id=...)` selects by exact key or raises `ReferenceDocumentNotFound`. `search(query=..., limit=20, offset=0)` never reopens sources. Replace the entire snapshot to refresh; construction does not authenticate callers or establish admission authority."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "[Reference library](../index.md)",
+            "[Implementation](../implementation.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}
